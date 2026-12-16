@@ -107,7 +107,7 @@ Minh (Nguyễn Minh Phụng) giao kênh cho Claude: Claude lên chiến lược,
    - `from fx import *` để dùng bộ hiệu ứng.
 4. **Kiểm tra trước khi render:** vẽ thử 1 khung ở giữa mỗi cảnh bằng `frame(fn, t, d)`, ghép thành một ảnh và xem bằng Read. Sửa lỗi bố cục, chữ bị che, nhân vật lệch.
 5. **Render:** `python3 make.py epNN_<ten> /home/claude/out/HatGao_TapNN.mp4 --seed NN` (bản 1080p, không cần cờ `--small`). Thời gian render khoảng 1 phút.
-6. **Kiểm duyệt tự động (bắt buộc):** `python3 engine/kiem_duyet_tu_dong.py /home/claude/out/HatGao_TapNN.mp4 --ra /home/claude/out/TapNN_kiem_duyet` (khoảng 7 giây). Mục nào dưới 4 thì sửa trước khi gửi agent Kiểm duyệt (xem mục 3b). Xem `bang_khung.png` bằng Read, cắt thêm ảnh độ phân giải gốc cho chữ bật.
+6. **Kiểm duyệt tự động (bắt buộc):** đứng trong thư mục engine như khi chạy `make.py`, chạy `python3 kiem_duyet_tu_dong.py /home/claude/out/HatGao_TapNN.mp4 --ra /home/claude/out/TapNN_kiem_duyet` (khoảng 7 giây). Mục có điểm dưới 4 thì sửa trước khi gửi agent Kiểm duyệt (xem mục 3b). Hai mục chữ chỉ là cảnh báo: xem `bang_khung.png` bằng Read để xác nhận, cắt thêm ảnh độ phân giải gốc cho chữ bật.
 7. **Kiểm duyệt độc lập** bằng agent riêng (xem mục 0, vai 3). Chỉ gửi Minh khi đạt hoặc đã hết 2 vòng sửa.
 8. **Quản lý kênh – đóng gói** và ghi Nhật ký kênh (xem mục 0, vai 1).
 9. **Gửi Minh:**
@@ -122,14 +122,15 @@ Minh (Nguyễn Minh Phụng) giao kênh cho Claude: Claude lên chiến lược,
 Chạy trên mọi video thành phẩm TRƯỚC khi gửi agent Kiểm duyệt (Cổng 3). Gửi kèm `bao_cao.md` và `bang_khung.png` cho agent.
 
 ```bash
-python3 engine/kiem_duyet_tu_dong.py out/HatGao_Tap03.mp4 --ra out/Tap03_kiem_duyet
-# mã thoát 0 = ĐẠT, 1 = CHƯA ĐẠT
+cd <thư mục engine>        # cùng chỗ chạy make.py
+python3 kiem_duyet_tu_dong.py /home/claude/out/HatGao_Tap03.mp4 --ra /home/claude/out/Tap03_kiem_duyet
+# mã thoát 0 = ĐẠT, 1 = CHƯA ĐẠT (chỉ tính các mục đo tự động)
 ```
 
 Đầu ra trong thư mục `--ra`:
 - `bao_cao.md`: điểm 1–5 từng mục kèm số đo, kết luận theo chuẩn Cổng 3 (trung bình ≥ 4, không mục nào < 3).
 - `bao_cao.json`: số đo đầy đủ, dùng để ghi Nhật ký tập.
-- `bang_khung.png`: khung mỗi 0,5 giây (đổi bằng `--buoc`), khung vàng là vùng an toàn Shorts.
+- `bang_khung.png`: khung mỗi 0,5 giây (đổi bằng `--buoc`). Khung vàng là vùng an toàn Shorts. Hộp xanh là vùng công cụ nhận là chữ, hộp đỏ là vùng đó lấn giao diện YouTube.
 
 | Mục | Cách đo | Chuẩn |
 |---|---|---|
@@ -137,8 +138,8 @@ python3 engine/kiem_duyet_tu_dong.py out/HatGao_Tap03.mp4 --ra out/Tap03_kiem_du
 | Khoảng lặng | ffmpeg `silencedetect` (-45 dB, ≥ 0,5 s) | không có |
 | Đứng hình | % điểm ảnh đổi giữa 2 khung < 0,02% liên tục > 1,5 s | không có (trừ dừng có chủ ý) |
 | Chuyển động giây đầu | % điểm ảnh đổi trung bình trong giây đầu | ≥ 0,15% (điểm 5 khi ≥ 1%) |
-| Tương phản chữ bật | tìm nét sáng sát nét tối, tỉ lệ WCAG | ≥ 4,5:1 |
-| Vùng an toàn | chữ không lấn: trên 8%, dưới 20%, trái 4%, phải 14% | không lấn |
+| Tương phản chữ bật (chỉ cảnh báo) | tìm nét sáng sát nét tối, tỉ lệ WCAG | ≥ 4,5:1 |
+| Vùng an toàn (chỉ cảnh báo) | chữ không lấn: trên 8%, dưới 20%, trái 4%, phải 14% | không lấn |
 
 **Sửa độ to (dùng 2 lượt, đừng dùng loudnorm 1 lượt):** loudnorm 1 lượt làm đỉnh vượt 0 dBTP (đã gặp ở Tập 2 ngày 17/12). Cách đúng:
 
@@ -149,7 +150,7 @@ ffmpeg -i in.mp4 -c:v copy -af "loudnorm=I=-14:TP=-2:LRA=11:measured_I=..:measur
 ```
 
 Lưu ý:
-- Chỉ nhận ra chữ dạng dòng ngang (rộng/cao ≥ 2) có nét sáng sát nét tối. Mặt nhân vật và khăn ca rô gần vuông nên bị loại (sửa 17/12, trước đó báo nhầm vùng an toàn). Nếu báo "Không phát hiện chữ", Kiểm duyệt tự xem bảng khung.
+- Bộ nhận chữ chưa đủ tin: nó vẫn có thể nhận nhầm mặt nhân vật, khăn ca rô của Hạt Nếp, mép bánh tét là chữ (Kiểm duyệt phát hiện 17/12). Vì vậy Tương phản và Vùng an toàn có điểm "–", chỉ cảnh báo, không tính vào kết luận. Agent Kiểm duyệt xem hộp đỏ trên bảng khung: là chữ thật thì bắt sửa, là nhân vật hay đạo cụ thì bỏ qua. Nếu báo "Không phát hiện chữ", Kiểm duyệt tự xem bảng khung.
 - Không dùng ffmpeg `freezedetect`: nó lấy trung bình cả khung nên bỏ sót nhân vật nhỏ đang chuyển động.
 - Công cụ đo khách quan, không thay agent Kiểm duyệt: câu chuyện, cảm xúc, đúng thiết kế nhân vật vẫn do agent chấm.
 - Kiểm chứng 17/12: Tập 1 → 4,83 ĐẠT; Tập 2 bản đầu → -22 LUFS (lỗi thật, bản đầu đã bỏ sót), sau khi sửa → 4,83 ĐẠT; video mẫu lỗi cố ý (`thu_nghiem/DX04/tao_video_thu.py`) → 2,5 CHƯA ĐẠT.

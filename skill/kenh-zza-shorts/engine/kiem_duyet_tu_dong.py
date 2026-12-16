@@ -206,7 +206,7 @@ def ngoai_vung_an_toan(hop, w, h):
 
 
 # ---------------- 7. Bảng khung -------------------------------------------------------
-def ve_bang_khung(khung_mau, duong_dan, cot=6, rong_o=180):
+def ve_bang_khung(khung_mau, duong_dan, cot=6, rong_o=180, hop_theo_t=None):
     if not khung_mau:
         return
     h0, w0 = khung_mau[0][1].shape[:2]
@@ -217,6 +217,12 @@ def ve_bang_khung(khung_mau, duong_dan, cot=6, rong_o=180):
     for k, (t, f) in enumerate(khung_mau):
         r, c = divmod(k, cot)
         o = cv2.resize(f, (rong_o, cao_o), interpolation=cv2.INTER_AREA)
+        # hộp chữ công cụ nhận ra: xanh = trong vùng an toàn, đỏ = lấn vùng giao diện
+        tl = rong_o / float(w0)
+        for b in (hop_theo_t or {}).get(t, []):
+            x, y, ww, hh = [int(v * tl) for v in b[:4]]
+            mau = (0, 0, 255) if ngoai_vung_an_toan(b, w0, h0) > 0.25 else (0, 200, 0)
+            cv2.rectangle(o, (x, y), (x + ww, y + hh), mau, 1)
         # khung vùng an toàn (vàng mảnh)
         cv2.rectangle(o, (int(rong_o * va["trai"]), int(cao_o * va["tren"])),
                       (int(rong_o * (1 - va["phai"])), int(cao_o * (1 - va["duoi"]))),
@@ -264,22 +270,43 @@ def cham(kq):
     diem = 5 if cd >= 1.0 else 4 if cd >= 0.5 else 3 if cd >= CHUYEN_DONG_GIAY_DAU else 2 if cd >= 0.03 else 1
     d["Chuyển động giây đầu"] = (diem, f"{cd:.2f}% điểm ảnh đổi mỗi khung (tối thiểu {CHUYEN_DONG_GIAY_DAU})")
 
+    # Hai mục chữ CHỈ CẢNH BÁO (điểm None, không tính vào kết luận): bộ nhận chữ còn có thể
+    # nhận nhầm mặt nhân vật, khăn ca rô, bánh tét là chữ (Kiểm duyệt phát hiện 17/12).
+    # Kiểm duyệt xem bang_khung.png: hộp xanh = trong vùng an toàn, hộp đỏ = lấn giao diện.
     chu = kq["chu"]
     if not chu["so_hop"]:
-        d["Tương phản chữ bật"] = (None, "Không phát hiện chữ bật trắng viền tối – Kiểm duyệt tự xem")
-        d["Vùng an toàn"] = (None, "Không phát hiện chữ – Kiểm duyệt tự xem")
+        d["Tương phản chữ bật"] = (None, "Không phát hiện chữ bật – Kiểm duyệt tự xem bảng khung")
+        d["Vùng an toàn"] = (None, "Không phát hiện chữ – Kiểm duyệt tự xem bảng khung")
     else:
         tp = chu["tuong_phan_thap_nhat"]
-        diem = 5 if tp >= 7 else 4 if tp >= TUONG_PHAN_TOI_THIEU else 3 if tp >= 3 else 2 if tp >= 2 else 1
-        d["Tương phản chữ bật"] = (diem, f"thấp nhất {tp:.1f}:1 tại {chu['thoi_diem_tp_thap']}s (chuẩn ≥ {TUONG_PHAN_TOI_THIEU}:1)")
+        canh = "CẢNH BÁO: " if tp < TUONG_PHAN_TOI_THIEU else ""
+        d["Tương phản chữ bật"] = (None, f"{canh}thấp nhất {tp:.1f}:1 tại {chu['thoi_diem_tp_thap']}s "
+                                         f"(chuẩn ≥ {TUONG_PHAN_TOI_THIEU}:1) – xác nhận hộp đó là chữ trên bảng khung")
         vp = chu["vi_pham_vung_an_toan"]
-        diem = 5 if not vp else 3 if len(vp) <= 2 else 2
-        d["Vùng an toàn"] = (diem, "Chữ nằm trong vùng an toàn" if not vp else
-                             "Chữ lấn vùng giao diện tại: " + ", ".join(f"{t}s" for t in vp[:8]))
+        d["Vùng an toàn"] = (None, "Không thấy hộp chữ lấn giao diện" if not vp else
+                             "CẢNH BÁO: hộp đỏ lấn giao diện tại " + ", ".join(f"{t}s" for t in vp[:8]) +
+                             " – Kiểm duyệt xem bảng khung: là chữ thật thì sửa, là nhân vật/đạo cụ thì bỏ qua")
     co_diem = [v[0] for v in d.values() if v[0] is not None]
     tb = sum(co_diem) / len(co_diem)
     dat = tb >= 4 and min(co_diem) >= 3
     return d, round(tb, 2), dat
+
+
+def do_chu(khung_mau):
+    """Đo chữ bật trên các khung mẫu. Trả về (tóm tắt, {thời điểm: [hộp]})."""
+    tp_min, t_min, vp, so_hop, hop_theo_t = None, None, [], 0, {}
+    for t, f in khung_mau:
+        h, w = f.shape[:2]
+        hop = tim_chu(f)
+        hop_theo_t[t] = hop
+        so_hop += len(hop)
+        for b in hop:
+            if tp_min is None or b[4] < tp_min:
+                tp_min, t_min = b[4], t
+        if any(ngoai_vung_an_toan(b, w, h) > 0.25 for b in hop):
+            vp.append(t)
+    return ({"so_hop": so_hop, "tuong_phan_thap_nhat": tp_min,
+             "thoi_diem_tp_thap": t_min, "vi_pham_vung_an_toan": vp}, hop_theo_t)
 
 
 def kiem_duyet(video, thu_muc, buoc=0.5):
@@ -294,20 +321,9 @@ def kiem_duyet(video, thu_muc, buoc=0.5):
     cd = [v for t, v in cdong if t <= 1.0]
     kq["chuyen_dong_giay_dau"] = round(float(np.mean(cd)) if cd else 0.0, 3)
 
-    tp_min, t_min, vp, so_hop = None, None, [], 0
-    for t, f in khung_mau:
-        h, w = f.shape[:2]
-        hop = tim_chu(f)
-        so_hop += len(hop)
-        for b in hop:
-            if tp_min is None or b[4] < tp_min:
-                tp_min, t_min = b[4], t
-        if any(ngoai_vung_an_toan(b, w, h) > 0.25 for b in hop):
-            vp.append(t)
-    kq["chu"] = {"so_hop": so_hop, "tuong_phan_thap_nhat": tp_min,
-                 "thoi_diem_tp_thap": t_min, "vi_pham_vung_an_toan": vp}
+    kq["chu"], hop_theo_t = do_chu(khung_mau)
     anh = os.path.join(thu_muc, "bang_khung.png")
-    ve_bang_khung(khung_mau, anh)
+    ve_bang_khung(khung_mau, anh, hop_theo_t=hop_theo_t)
     diem, tb, dat = cham(kq)
     kq["diem"] = {k: {"diem": v[0], "ghi_chu": v[1]} for k, v in diem.items()}
     kq["diem_trung_binh"], kq["dat"] = tb, dat
@@ -323,8 +339,9 @@ def kiem_duyet(video, thu_muc, buoc=0.5):
             "| Mục | Điểm (1–5) | Số đo |", "|---|---|---|"]
     for k, v in diem.items():
         dong.append(f"| {k} | {'–' if v[0] is None else v[0]} | {v[1]} |")
-    dong += ["", f"**Điểm trung bình: {tb} – {'ĐẠT' if dat else 'CHƯA ĐẠT'}** "
-                 "(chuẩn Cổng 3: TB ≥ 4 và không mục nào < 3)"]
+    dong += ["", f"**Điểm trung bình (các mục đo tự động): {tb} – {'ĐẠT' if dat else 'CHƯA ĐẠT'}** "
+                 "(chuẩn Cổng 3: TB ≥ 4 và không mục nào < 3).",
+             "Mục có điểm \"–\" là cảnh báo, không tính vào kết luận: Kiểm duyệt tự xác nhận trên bảng khung."]
     with open(os.path.join(thu_muc, "bao_cao.md"), "w", encoding="utf-8") as fp:
         fp.write("\n".join(dong) + "\n")
     return kq
