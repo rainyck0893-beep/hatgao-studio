@@ -47,6 +47,32 @@ with tempfile.TemporaryDirectory() as td:
         except Exception as e:
             loi.append(f'sfx.py: {e}')
 
+# Công cụ kiểm duyệt tự động (ĐX04): video mẫu tốt phải ĐẠT, video lỗi phải CHƯA ĐẠT
+with tempfile.TemporaryDirectory() as td:
+    try:
+        tao = os.path.join(ROOT, 'thu_nghiem', 'DX04', 'tao_video_thu.py')
+        subprocess.run([sys.executable, tao, td], check=True, capture_output=True, cwd=td)
+        import kiem_duyet_tu_dong as kd
+        tot = kd.kiem_duyet(os.path.join(td, 'tot.mp4'), os.path.join(td, 'kd_tot'))
+        xau = kd.kiem_duyet(os.path.join(td, 'loi.mp4'), os.path.join(td, 'kd_loi'))
+        assert tot['dat'], f"video tốt bị chấm CHƯA ĐẠT ({tot['diem_trung_binh']})"
+        assert not xau['dat'], f"video lỗi bị chấm ĐẠT ({xau['diem_trung_binh']})"
+        print(f"  OK  kiem_duyet_tu_dong.py: tốt {tot['diem_trung_binh']}, lỗi {xau['diem_trung_binh']}")
+        # Ca thử Kiểm duyệt yêu cầu 17/12: khung thật có Hạt Nếp đứng sát đáy (mặt, khăn ca rô)
+        # không được làm video CHƯA ĐẠT – mục chữ chỉ là cảnh báo.
+        import cv2
+        anh = cv2.imread(os.path.join(ROOT, 'tests', 'du_lieu', 'hatnep_sat_day.jpg'))
+        chu, _ = kd.do_chu([(0.0, anh)])
+        kq_gia = {"thong_tin": {"co_am_thanh": True},
+                  "am_thanh": {"lufs": -14.0, "dinh_dbtp": -2.0, "lra": 5.0, "khoang_lang": []},
+                  "dung_hinh": [], "chuyen_dong_giay_dau": 2.0, "chu": chu}
+        _, tb_gia, dat_gia = kd.cham(kq_gia)
+        assert dat_gia, f"nhân vật sát đáy làm video CHƯA ĐẠT ({tb_gia})"
+        print(f"  OK  nhân vật sát đáy không chặn kết luận (hộp nghi lấn: {len(chu['vi_pham_vung_an_toan'])} khung, chỉ cảnh báo)")
+    except Exception as e:
+        loi.append(f'kiem_duyet_tu_dong.py: {e}')
+        print(f'  LỖI kiem_duyet_tu_dong.py: {e}')
+
 print(f'Thời gian: {time.time() - t0:.1f} giây')
 if loi:
     print('KẾT QUẢ: KHÔNG ĐẠT')
