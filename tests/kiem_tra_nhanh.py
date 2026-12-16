@@ -47,6 +47,21 @@ with tempfile.TemporaryDirectory() as td:
         except Exception as e:
             loi.append(f'sfx.py: {e}')
 
+# Công cụ kiểm duyệt tự động (ĐX04): video mẫu tốt phải ĐẠT, video lỗi phải CHƯA ĐẠT
+with tempfile.TemporaryDirectory() as td:
+    try:
+        tao = os.path.join(ROOT, 'thu_nghiem', 'DX04', 'tao_video_thu.py')
+        subprocess.run([sys.executable, tao, td], check=True, capture_output=True, cwd=td)
+        import kiem_duyet_tu_dong as kd
+        tot = kd.kiem_duyet(os.path.join(td, 'tot.mp4'), os.path.join(td, 'kd_tot'))
+        xau = kd.kiem_duyet(os.path.join(td, 'loi.mp4'), os.path.join(td, 'kd_loi'))
+        assert tot['dat'], f"video tốt bị chấm CHƯA ĐẠT ({tot['diem_trung_binh']})"
+        assert not xau['dat'], f"video lỗi bị chấm ĐẠT ({xau['diem_trung_binh']})"
+        print(f"  OK  kiem_duyet_tu_dong.py: tốt {tot['diem_trung_binh']}, lỗi {xau['diem_trung_binh']}")
+    except Exception as e:
+        loi.append(f'kiem_duyet_tu_dong.py: {e}')
+        print(f'  LỖI kiem_duyet_tu_dong.py: {e}')
+
 print(f'Thời gian: {time.time() - t0:.1f} giây')
 if loi:
     print('KẾT QUẢ: KHÔNG ĐẠT')

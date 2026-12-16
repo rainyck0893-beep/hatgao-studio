@@ -107,7 +107,7 @@ Minh (Nguyễn Minh Phụng) giao kênh cho Claude: Claude lên chiến lược,
    - `from fx import *` để dùng bộ hiệu ứng.
 4. **Kiểm tra trước khi render:** vẽ thử 1 khung ở giữa mỗi cảnh bằng `frame(fn, t, d)`, ghép thành một ảnh và xem bằng Read. Sửa lỗi bố cục, chữ bị che, nhân vật lệch.
 5. **Render:** `python3 make.py epNN_<ten> /home/claude/out/HatGao_TapNN.mp4 --seed NN` (bản 1080p, không cần cờ `--small`). Thời gian render khoảng 1 phút.
-6. **Xem lại:** cắt 6 khung từ file thành phẩm (`ffmpeg -ss`), xem bằng Read.
+6. **Kiểm duyệt tự động (bắt buộc):** `python3 engine/kiem_duyet_tu_dong.py /home/claude/out/HatGao_TapNN.mp4 --ra /home/claude/out/TapNN_kiem_duyet` (khoảng 7 giây). Mục nào dưới 4 thì sửa trước khi gửi agent Kiểm duyệt (xem mục 3b). Xem `bang_khung.png` bằng Read, cắt thêm ảnh độ phân giải gốc cho chữ bật.
 7. **Kiểm duyệt độc lập** bằng agent riêng (xem mục 0, vai 3). Chỉ gửi Minh khi đạt hoặc đã hết 2 vòng sửa.
 8. **Quản lý kênh – đóng gói** và ghi Nhật ký kênh (xem mục 0, vai 1).
 9. **Gửi Minh:**
@@ -116,6 +116,43 @@ Minh (Nguyễn Minh Phụng) giao kênh cho Claude: Claude lên chiến lược,
    - Kèm cách đăng nhanh: tải file → mở app YouTube → nút + → Tạo video ngắn → chọn file → dán tiêu đề, mô tả.
    - Cuối tin nhắn, nhờ Minh nếu tiện: trả lời "đã đăng" sau khi đăng; gửi ảnh chụp số liệu video hôm qua trong app YouTube Studio (lượt xem, tỉ lệ xem/vuốt qua).
 10. Khi Minh trả lời: cập nhật Trạng thái "Đã đăng", Giờ đăng và số liệu vào Nhật ký kênh.
+
+## 3b. Kiểm duyệt tự động (ĐX04) – `engine/kiem_duyet_tu_dong.py`
+
+Chạy trên mọi video thành phẩm TRƯỚC khi gửi agent Kiểm duyệt (Cổng 3). Gửi kèm `bao_cao.md` và `bang_khung.png` cho agent.
+
+```bash
+python3 engine/kiem_duyet_tu_dong.py out/HatGao_Tap03.mp4 --ra out/Tap03_kiem_duyet
+# mã thoát 0 = ĐẠT, 1 = CHƯA ĐẠT
+```
+
+Đầu ra trong thư mục `--ra`:
+- `bao_cao.md`: điểm 1–5 từng mục kèm số đo, kết luận theo chuẩn Cổng 3 (trung bình ≥ 4, không mục nào < 3).
+- `bao_cao.json`: số đo đầy đủ, dùng để ghi Nhật ký tập.
+- `bang_khung.png`: khung mỗi 0,5 giây (đổi bằng `--buoc`), khung vàng là vùng an toàn Shorts.
+
+| Mục | Cách đo | Chuẩn |
+|---|---|---|
+| Độ to âm thanh | ffmpeg `ebur128=peak=true` | -14 LUFS ±2, đỉnh ≤ -1 dBTP |
+| Khoảng lặng | ffmpeg `silencedetect` (-45 dB, ≥ 0,5 s) | không có |
+| Đứng hình | % điểm ảnh đổi giữa 2 khung < 0,02% liên tục > 1,5 s | không có (trừ dừng có chủ ý) |
+| Chuyển động giây đầu | % điểm ảnh đổi trung bình trong giây đầu | ≥ 0,15% (điểm 5 khi ≥ 1%) |
+| Tương phản chữ bật | tìm nét sáng sát nét tối, tỉ lệ WCAG | ≥ 4,5:1 |
+| Vùng an toàn | chữ không lấn: trên 8%, dưới 20%, trái 4%, phải 14% | không lấn |
+
+**Sửa độ to (dùng 2 lượt, đừng dùng loudnorm 1 lượt):** loudnorm 1 lượt làm đỉnh vượt 0 dBTP (đã gặp ở Tập 2 ngày 17/12). Cách đúng:
+
+```bash
+J=$(ffmpeg -hide_banner -i in.mp4 -af loudnorm=I=-14:TP=-2:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
+# lấy input_i, input_tp, input_lra, input_thresh, target_offset từ J rồi:
+ffmpeg -i in.mp4 -c:v copy -af "loudnorm=I=-14:TP=-2:LRA=11:measured_I=..:measured_TP=..:measured_LRA=..:measured_thresh=..:offset=..:linear=true,aresample=44100" -c:a aac -b:a 192k out.mp4
+```
+
+Lưu ý:
+- Chỉ nhận ra chữ dạng dòng ngang (rộng/cao ≥ 2) có nét sáng sát nét tối. Mặt nhân vật và khăn ca rô gần vuông nên bị loại (sửa 17/12, trước đó báo nhầm vùng an toàn). Nếu báo "Không phát hiện chữ", Kiểm duyệt tự xem bảng khung.
+- Không dùng ffmpeg `freezedetect`: nó lấy trung bình cả khung nên bỏ sót nhân vật nhỏ đang chuyển động.
+- Công cụ đo khách quan, không thay agent Kiểm duyệt: câu chuyện, cảm xúc, đúng thiết kế nhân vật vẫn do agent chấm.
+- Kiểm chứng 17/12: Tập 1 → 4,83 ĐẠT; Tập 2 bản đầu → -22 LUFS (lỗi thật, bản đầu đã bỏ sót), sau khi sửa → 4,83 ĐẠT; video mẫu lỗi cố ý (`thu_nghiem/DX04/tao_video_thu.py`) → 2,5 CHƯA ĐẠT.
 
 ## 4. Đăng video
 
@@ -132,6 +169,6 @@ Minh (Nguyễn Minh Phụng) giao kênh cho Claude: Claude lên chiến lược,
 
 ## 6. Giới hạn cần nói thật với Minh
 
-- Video do Claude vẽ bằng code nên nét đơn giản, không chi tiết như video AI của Gemini/Veo.
+- Video do đội tự vẽ bằng code nên nét còn đơn giản; chất lượng nâng dần qua Xưởng công cụ (3D, âm thanh).
 - Không có giọng đọc tiếng Việt. Nếu Minh muốn có giọng, Minh dùng chức năng chuyển văn bản thành giọng nói trong CapCut.
 - Claude không đọc được số liệu YouTube nếu Minh không gửi ảnh chụp màn hình.
