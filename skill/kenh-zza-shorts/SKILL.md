@@ -106,7 +106,7 @@ Minh (Nguyễn Minh Phụng) giao kênh cho Claude: Claude lên chiến lược,
    - Cuối file khai báo `SCENES = [(scene1, giây), ...]`, `MOOD = 'vui'` và `SFX = [...]` (xem chuẩn sinh động ở mục 1).
    - `from fx import *` để dùng bộ hiệu ứng.
 4. **Kiểm tra trước khi render:** vẽ thử 1 khung ở giữa mỗi cảnh bằng `frame(fn, t, d)`, ghép thành một ảnh và xem bằng Read. Sửa lỗi bố cục, chữ bị che, nhân vật lệch.
-5. **Render:** `python3 make.py epNN_<ten> /home/claude/out/HatGao_TapNN.mp4 --seed NN` (bản 1080p, không cần cờ `--small`). Thời gian render khoảng 1 phút.
+5. **Render:** `python3 make.py epNN_<ten> /home/claude/out/HatGao_TapNN.mp4 --seed NN` (bản 1080p, không cần cờ `--small`). Thời gian render khoảng 1 phút với cảnh giấy cũ; khoảng 4–5 phút cho video 30 giây dùng bộ ánh sáng (mục 3c).
 6. **Kiểm duyệt tự động (bắt buộc):** đứng trong thư mục engine như khi chạy `make.py`, chạy `python3 kiem_duyet_tu_dong.py /home/claude/out/HatGao_TapNN.mp4 --ra /home/claude/out/TapNN_kiem_duyet` (khoảng 7 giây). Mục có điểm dưới 4 thì sửa trước khi gửi agent Kiểm duyệt (xem mục 3b). Hai mục chữ chỉ là cảnh báo: xem `bang_khung.png` bằng Read để xác nhận, cắt thêm ảnh độ phân giải gốc cho chữ bật.
 7. **Kiểm duyệt độc lập** bằng agent riêng (xem mục 0, vai 3). Chỉ gửi Minh khi đạt hoặc đã hết 2 vòng sửa.
 8. **Quản lý kênh – đóng gói** và ghi Nhật ký kênh (xem mục 0, vai 1).
@@ -204,6 +204,14 @@ Dùng cho MỌI tập mới. Cảnh không còn là một tờ giấy phẳng: d
 3. Nón bay trễ theo người.
 4. Tiếp đất: nén thân, ghe chòng chành, nước bắn (`dust` màu xanh nhạt).
 5. Máy quay đẩy vào khoảng 1,7 lần và rung nhẹ.
+
+**Chạy cảnh mẫu:** `cd skill/kenh-zza-shorts/engine && PYTHONPATH=../../../thu_nghiem/DX08 python3 make.py canh_mau_chonoi /home/claude/out/mau.mp4 --seed 8`.
+
+**Lưu ý:**
+- `zoom` phải ≥ 1 (công cụ tự chặn): muốn thấy rộng hơn thì vẽ cảnh rộng hơn, đừng kéo ra dưới 1.
+- Mỗi `Canh` chiếm khoảng 420 MB RAM. Các cảnh cùng bối cảnh dùng chung một `Canh`; tối đa khoảng 6 `Canh` cho một tập.
+- Đặt nhân vật và xuồng cách đáy khung trên 330 px (vùng an toàn).
+- Video vẫn phải đo độ to (mục 3b) và chỉnh loudnorm 2 lượt nếu lệch.
 
 **Thời gian:** dựng cảnh tĩnh khoảng 3–5 giây; mỗi khung 1080×1920 mất khoảng 0,2–0,3 giây; cảnh 5 giây mất khoảng 45 giây, nên video 30 giây mất khoảng 4–5 phút trên 2 lõi CPU.
 
