@@ -111,7 +111,7 @@ def small_grain(c, x, y, r, ang, col=(1, 1, 1), a=1.0, outline=True):
 
 # ---------------------------------------------------------------- the character
 def grain(c, x, y, s, rot=0.0, eyes=1.0, smile=0.6, wave=0.0, arm_up=0.0,
-          squash=1.0, look=0.0, hat_tilt=0.0, legs_sit=False, mouth=None, brows=None, star=False):
+          squash=1.0, look=0.0, hat_tilt=0.0, legs_sit=False, mouth=None, brows=None, star=False, kieu_mat=None, non_dy=0.0):
     """s ~ height of body in px/100"""
     c.save()
     c.translate(x, y); c.rotate(rot)
@@ -150,6 +150,11 @@ def grain(c, x, y, s, rot=0.0, eyes=1.0, smile=0.6, wave=0.0, arm_up=0.0,
     g.add_color_stop_rgba(1, 0.90, 0.86, 0.77, 1)
     c.set_source(g); c.fill_preserve()
     c.set_source_rgba(*ink); c.set_line_width(3.2); c.stroke()
+    # bóng vành nón đổ xuống trán (mềm, theo khối thân)
+    c.save(); ellipse(c, 0, 0, 34, 50); c.clip()
+    bg_ = cairo.LinearGradient(0, -50, 0, -14)
+    bg_.add_color_stop_rgba(0, 0.45, 0.32, 0.22, 0.42); bg_.add_color_stop_rgba(1, 0.45, 0.32, 0.22, 0)
+    c.rectangle(-40, -52, 80, 40); c.set_source(bg_); c.fill(); c.restore()
     # little grain tip mark
     c.set_source_rgba(0.75, 0.68, 0.55, 0.6); c.set_line_width(2)
     c.move_to(-4, 46); c.curve_to(-2, 49, 2, 49, 4, 46); c.stroke()
@@ -157,9 +162,9 @@ def grain(c, x, y, s, rot=0.0, eyes=1.0, smile=0.6, wave=0.0, arm_up=0.0,
     ellipse(c, -15, -22, 5, 9); c.set_source_rgba(1, 1, 1, 0.9); c.fill()
     # face (biểu cảm dùng chung trong fx.py)
     from fx import face
-    face(c, eyes=eyes, smile=smile, look=look, mouth=mouth, brows=brows, star=star)
+    face(c, eyes=eyes, smile=smile, look=look, mouth=mouth, brows=brows, star=star, kieu_mat=kieu_mat)
     # non la (conical hat)
-    c.save(); c.translate(0, -36); c.rotate(hat_tilt)
+    c.save(); c.translate(0, -36 + non_dy); c.rotate(hat_tilt)
     c.move_to(0, -58)
     c.line_to(-62, 2)
     c.curve_to(-30, 12, 30, 12, 62, 2)
@@ -317,7 +322,9 @@ def frame(fn, t, dur, bg='#fbf3e2'):
     """Render one frame of scene fn at local time t -> BGR uint8 with paper texture."""
     s, c = new_surface()
     c.set_source_rgba(*rgb(bg)); c.paint()
-    fn(c, t, dur)
+    r = fn(c, t, dur)
+    if isinstance(r, np.ndarray):      # cảnh dựng bằng anh_sang.Canh trả thẳng ảnh BGR (ĐX08)
+        return r
     a = surface_to_array(s)
     bgr = np.ascontiguousarray(a[:, :, :3])
     return cv2.multiply(bgr, TEX3, scale=1 / 255.0)

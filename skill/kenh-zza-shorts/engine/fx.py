@@ -34,21 +34,35 @@ def squash_from_hop(t, period=0.5, amount=0.18):
 
 # ---------------------------------------------------------------- face
 def face(c, eyes=1.0, smile=0.6, look=0.0, mouth=None, brows=None, star=False,
-         ex=12, ey=-4, erx=6.2, ery=8.5, cx=22, cy=9, my=10, cheek=0.55):
+         ex=12, ey=-4, erx=6.2, ery=8.5, cx=22, cy=9, my=10, cheek=0.55, kieu_mat=None):
     """Vẽ mặt trong toạ độ cục bộ của nhân vật (đơn vị 100 = chiều cao thân).
     eyes: 1 mở, 0.1 ngủ, -1 cười híp, 0.45 lim dim (mí nửa).
-    mouth: None (theo smile) | 'o' ngạc nhiên | 'wide' cười lớn | 'wavy' lo lắng | 'yawn' ngáp.
+    mouth: None (theo smile) | 'o' ngạc nhiên | 'wide' cười lớn | 'wavy' lo lắng | 'yawn' ngáp
+           | 'hoang' hoảng hốt (há to, thấy răng trên + lưỡi) | 'cuoi_to' cười ha hả (há to + lưỡi).
+    kieu_mat: None | 'tron' mắt trợn tròng trắng to, con ngươi nhỏ (hoảng).
     brows: None | 'up' | 'angry' | 'worried'.  star: mắt sao lấp lánh."""
     lx = look * 4
     c.save()
     c.set_line_cap(cairo.LINE_CAP_ROUND)
     for sx in (-ex, ex):
+        if kieu_mat == 'tron':
+            ellipse(c, sx + lx * 0.3, ey - 1, erx * 1.75, ery * 1.35); c.set_source_rgba(1, 1, 1, 1); c.fill_preserve()
+            c.set_source_rgba(*INK); c.set_line_width(2.6); c.stroke()
+            ellipse(c, sx + lx, ey, erx * 0.55, ery * 0.5); c.set_source_rgba(*INK); c.fill()
+            ellipse(c, sx + lx - 1.2, ey - 1.5, erx * 0.18, ery * 0.15); c.set_source_rgba(1, 1, 1, 1); c.fill()
+            continue
         if star:
             star4(c, sx + lx, ey, ery * 1.25, 1, col=(1, 0.78, 0.15))
             star4(c, sx + lx, ey, ery * 0.6, 1, col=(1, 0.95, 0.6))
         elif eyes >= 0.9 or (0.18 < eyes < 0.9 and eyes != 0.45):
             ellipse(c, sx + lx, ey, erx, ery * eyes); c.set_source_rgba(*INK); c.fill()
-            ellipse(c, sx + lx - 2, ey - 3 * eyes, erx * 0.36, ery * 0.3 * eyes); c.set_source_rgba(1, 1, 1, 1); c.fill()
+            if eyes >= 0.9:   # tròng nâu ấm + 2 đốm sáng (mắt long lanh)
+                c.save(); ellipse(c, sx + lx, ey, erx, ery * eyes); c.clip()
+                g = cairo.RadialGradient(sx + lx, ey + ery * 0.45, 0.5, sx + lx, ey + ery * 0.45, ery * 0.9)
+                g.add_color_stop_rgba(0, 0.62, 0.38, 0.2, 1); g.add_color_stop_rgba(1, 0.62, 0.38, 0.2, 0)
+                c.set_source(g); c.paint(); c.restore()
+            ellipse(c, sx + lx - 2, ey - 3 * eyes, erx * 0.4, ery * 0.32 * eyes); c.set_source_rgba(1, 1, 1, 1); c.fill()
+            ellipse(c, sx + lx + 2.2, ey + 3 * eyes, erx * 0.17, ery * 0.13 * eyes); c.set_source_rgba(1, 1, 1, 0.9); c.fill()
         elif eyes == 0.45:
             # lim dim: nửa dưới con ngươi + mí mắt nặng trĩu
             c.save(); c.rectangle(sx - 10, ey, 20, 20); c.clip()
@@ -74,7 +88,27 @@ def face(c, eyes=1.0, smile=0.6, look=0.0, mouth=None, brows=None, star=False,
             c.set_source_rgba(*INK); c.stroke()
     for sx in (-cx, cx):
         ellipse(c, sx, cy, 7, 4.5); c.set_source_rgba(1, 0.5, 0.58, cheek); c.fill()
-    if mouth == 'o':
+    if mouth in ('hoang', 'cuoi_to'):
+        rong, sau = (11, 22) if mouth == 'hoang' else (13, 19)
+        if mouth == 'hoang':
+            c.move_to(-rong, my + 2); c.curve_to(-rong, my - 4, rong, my - 4, rong, my + 2)
+            c.curve_to(rong + 1, my + sau * 0.9, -rong - 1, my + sau * 0.9, -rong, my + 2)
+        else:
+            c.move_to(-rong, my - 1); c.curve_to(-rong + 1, my + sau, rong - 1, my + sau, rong, my - 1); c.close_path()
+        c.set_source_rgba(0.5, 0.15, 0.17, 1); c.fill_preserve()
+        c.save(); c.clip()
+        ellipse(c, 0, my + sau * 0.72, rong * 0.75, sau * 0.32); c.set_source_rgba(1, 0.45, 0.5, 1); c.fill()
+        if mouth == 'hoang':
+            c.rectangle(-rong, my - 6, rong * 2, 6.5); c.set_source_rgba(1, 1, 1, 1); c.fill()
+        c.restore()
+        c.set_source_rgba(*INK); c.set_line_width(2.6)
+        if mouth == 'hoang':
+            c.move_to(-rong, my + 2); c.curve_to(-rong, my - 4, rong, my - 4, rong, my + 2)
+            c.curve_to(rong + 1, my + sau * 0.9, -rong - 1, my + sau * 0.9, -rong, my + 2)
+        else:
+            c.move_to(-rong, my - 1); c.curve_to(-rong + 1, my + sau, rong - 1, my + sau, rong, my - 1); c.close_path()
+        c.stroke()
+    elif mouth == 'o':
         ellipse(c, 0, my + 5, 5, 6.5); c.set_source_rgba(0.5, 0.18, 0.18, 1); c.fill_preserve()
         c.set_source_rgba(*INK); c.set_line_width(2.5); c.stroke()
     elif mouth == 'yawn':
@@ -258,3 +292,27 @@ def sweat(c, x, y, r):
     c.move_to(x, y - r * 1.8); c.curve_to(x + r, y - r * 0.4, x + r, y + r, x, y + r)
     c.curve_to(x - r, y + r, x - r, y - r * 0.4, x, y - r * 1.8)
     c.set_source_rgba(0.55, 0.78, 0.95, 0.95); c.fill(); c.restore()
+
+
+def mo_hoi(c, x, y, r, a=1.0):
+    """Giọt mồ hôi xanh to có viền và đốm sáng (kiểu hoạt hình)."""
+    c.save()
+    c.move_to(x, y - r * 1.9); c.curve_to(x + r * 1.05, y - r * 0.4, x + r * 1.05, y + r, x, y + r)
+    c.curve_to(x - r * 1.05, y + r, x - r * 1.05, y - r * 0.4, x, y - r * 1.9)
+    g = cairo.LinearGradient(x - r, y - r, x + r, y + r)
+    g.add_color_stop_rgba(0, 0.75, 0.9, 1, a); g.add_color_stop_rgba(1, 0.3, 0.6, 0.92, a)
+    c.set_source(g); c.fill_preserve()
+    c.set_source_rgba(0.2, 0.42, 0.7, 0.9 * a); c.set_line_width(max(1.5, r * 0.12)); c.stroke()
+    ellipse(c, x - r * 0.35, y - r * 0.1, r * 0.18, r * 0.35); c.set_source_rgba(1, 1, 1, 0.9 * a); c.fill()
+    c.restore()
+
+
+def vet_mo(c, cx, cy, r, a0, a1, n=3, mau=(0.42, 0.3, 0.2), a=0.55, day=4):
+    """Vệt mờ chuyển động: các cung mảnh nối tiếp nhau phía sau tay/chân vung nhanh
+    (quét từ góc a0 đến a1 quanh tâm khớp cx, cy, bán kính r)."""
+    c.save(); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for i in range(n):
+        rr = r * (0.75 + 0.25 * i / max(1, n - 1))
+        c.new_sub_path(); c.arc(cx, cy, rr, min(a0, a1), max(a0, a1))
+        c.set_source_rgba(*mau, a * (1 - i / (n + 1))); c.set_line_width(day * (1 - 0.25 * i)); c.stroke()
+    c.restore()

@@ -73,6 +73,20 @@ with tempfile.TemporaryDirectory() as td:
         loi.append(f'kiem_duyet_tu_dong.py: {e}')
         print(f'  LỖI kiem_duyet_tu_dong.py: {e}')
 
+# Bộ ánh sáng 2.5D (ĐX08): dựng cảnh mẫu chợ nổi, vẽ 2 khung (thường + đẩy máy vào)
+try:
+    sys.path.insert(0, os.path.join(ROOT, 'thu_nghiem', 'DX08'))
+    import canh_mau_chonoi as cmn
+    from core import frame as _frame
+    for _t in (1.8, 3.3):
+        _f = _frame(cmn.scene1, _t, 5.0)
+        assert _f.shape == (1920, 1080, 3) and _f.dtype.name == 'uint8', f'khung sai kích thước {_f.shape}'
+        assert 40 < _f.mean() < 230, f'khung quá tối/sáng ({_f.mean():.0f})'
+    print('  OK  anh_sang.py + nen_chi_tiet.py: cảnh mẫu chợ nổi (2 khung)')
+except Exception as e:
+    loi.append(f'anh_sang.py: {e}')
+    print(f'  LỖI anh_sang.py: {e}')
+
 print(f'Thời gian: {time.time() - t0:.1f} giây')
 if loi:
     print('KẾT QUẢ: KHÔNG ĐẠT')

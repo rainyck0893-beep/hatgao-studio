@@ -58,7 +58,13 @@ def nep(c, x, y, s, rot=0.0, eyes=1.0, smile=0.6, wave=0.0, arm_up=0.0, squash=1
     for sx in (-13, 13):
         if eyes > 0.18:
             ellipse(c, sx + ex0, 0, 6.5, 8.8 * eyes); c.set_source_rgba(0.18, 0.13, 0.1, 1); c.fill()
-            ellipse(c, sx + ex0 - 2, -3 * eyes, 2.3, 2.7 * eyes); c.set_source_rgba(1, 1, 1, 1); c.fill()
+            if eyes >= 0.9:
+                c.save(); ellipse(c, sx + ex0, 0, 6.5, 8.8 * eyes); c.clip()
+                g = cairo.RadialGradient(sx + ex0, 4, 0.5, sx + ex0, 4, 8)
+                g.add_color_stop_rgba(0, 0.62, 0.38, 0.2, 1); g.add_color_stop_rgba(1, 0.62, 0.38, 0.2, 0)
+                c.set_source(g); c.paint(); c.restore()
+            ellipse(c, sx + ex0 - 2, -3 * eyes, 2.6, 2.9 * eyes); c.set_source_rgba(1, 1, 1, 1); c.fill()
+            ellipse(c, sx + ex0 + 2.2, 3 * eyes, 1.1, 1.2 * eyes); c.set_source_rgba(1, 1, 1, 0.9); c.fill()
         elif eyes >= 0:
             c.move_to(sx - 6, 1); c.curve_to(sx - 2, 4, sx + 2, 4, sx + 6, 1)
             c.set_source_rgba(0.18, 0.13, 0.1, 1); c.set_line_width(3); c.stroke()
