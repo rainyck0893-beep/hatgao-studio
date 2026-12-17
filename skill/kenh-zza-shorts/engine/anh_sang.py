@@ -126,17 +126,22 @@ class Lop:
     (có thì tạo bóng phản chiếu). suong/mo: None = tự tính theo z."""
     mau_suong = _hex('#f4dcc6')
 
-    def __init__(self, ve, z=1.0, mat_nuoc=None, phan_chieu=0.5, suong=None, mo=None):
+    def __init__(self, ve, z=1.0, mat_nuoc=None, phan_chieu=0.5, suong=None, mo=None, k=None):
         self.z = z; self.par = 1.0 / z
-        a = _ve_cairo(ve).astype(np.float32)
-        h = (1 - math.exp(-0.12 * (z - 1))) if suong is None and z > 1 else (suong or 0.0)
+        self.k = k if k is not None else (2 if z < 2 else 1)       # lớp gần vẽ gấp đôi để zoom vẫn nét
+        a = _ve_cairo(ve) if self.k == 1 else _ve_cairo(lambda c: (c.scale(self.k, self.k), ve(c)),
+                                                          WW * self.k, H * self.k, LE * self.k)
+        a = a.astype(np.float32)
+        h = (1 - math.exp(-0.16 * (z - 1))) if suong is None and z > 1 else (suong or 0.0)
         if h > 0:
             al = a[:, :, 3:4] / 255.0
             a[:, :, :3] = a[:, :, :3] * (1 - h) + Lop.mau_suong * al * h
-        sig = mo if mo is not None else (2.4 * math.log(z) if z > 1.2 else (5.5 * -math.log(z) if z < 0.85 else 0))
+        sig = mo if mo is not None else (1.1 * math.log(z) if z > 1.2 else (5.5 * -math.log(z) if z < 0.85 else 0))
         if sig > 0.3:
-            a = cv2.GaussianBlur(a, (0, 0), sig)
-        self.img = np.clip(a, 0, 255).astype(np.uint8)
+            a = cv2.GaussianBlur(a, (0, 0), sig * self.k)
+        a = np.clip(a, 0, 255).astype(np.uint8)
+        self.big = a if self.k > 1 else None
+        self.img = a if self.k == 1 else cv2.resize(a, (WW, H), interpolation=cv2.INTER_AREA)
         self.y0, self.y1 = _hang_co_noi_dung(self.img)
         self.refl = None
         if mat_nuoc is not None:
@@ -150,6 +155,18 @@ class Lop:
             r[:, :, :3] = r[:, :, :3] * 0.82 + _hex('#5f8f9a') * (r[:, :, 3:4] / 255.0) * 0.18
             self.refl = np.clip(r, 0, 255).astype(np.uint8)
             self.ry0, self.ry1 = yw, min(H, yw + n)
+
+    def bien(self, may_x, zoom, tam, rung):
+        """Ảnh lớp đã đặt vào khung theo máy quay (trượt may_x, zoom quanh tam, rung), có thị sai theo z."""
+        if zoom == 1.0 and rung == (0.0, 0.0):
+            return self.cat(may_x), self.y0, self.y1
+        p = self.par; ze = 1 + (zoom - 1) * p; cx, cy = tam
+        src = self.big if self.big is not None else self.img; k = self.k
+        M = np.float32([[ze / k, 0, (-LE - may_x * p - cx) * ze + cx + rung[0] * p],
+                        [0, ze / k, -cy * ze + cy + rung[1] * p]])
+        out = cv2.warpAffine(src, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+        y0 = max(0, int((self.y0 - cy) * ze + cy + rung[1] * p) - 2); y1 = min(H, int((self.y1 - cy) * ze + cy + rung[1] * p) + 2)
+        return out, y0, y1
 
     def cat(self, may_x, anh=None):
         x0 = int(round(LE + may_x * self.par)); x0 = max(0, min(2 * LE, x0))
@@ -167,13 +184,14 @@ def to_bong_nhan_vat(a, huong=(0.55, -0.85), manh=1.0, co=1.0):
     def dich(m, d):
         M = np.float32([[1, 0, dx * d], [0, 1, dy * d]])
         return cv2.warpAffine(m, M, (m.shape[1], m.shape[0]), borderValue=0)
-    xa = al * (1 - dich(al, 16 * co)); xa = cv2.GaussianBlur(xa, (0, 0), 7 * co) * al
-    vien = al * (1 - dich(al, -5 * co)); vien = cv2.GaussianBlur(vien, (0, 0), 1.6 * co) * al
+    xa = al * (1 - dich(al, 22 * co)); xa = cv2.GaussianBlur(xa, (0, 0), 9 * co) * al
+    vien = al * (1 - dich(al, -7 * co)); vien = cv2.GaussianBlur(vien, (0, 0), 2.0 * co) * al
     f = a.astype(np.float32)
-    toi = (1 - 0.42 * manh * xa)[..., None]
+    toi = (1 - 0.5 * manh * xa)[..., None]
     f[:, :, :3] *= toi
-    f[:, :, :3] += (np.float32([40, 55, 95]) * 0.25 * manh * xa[..., None]) * (al[..., None])   # bóng ấm hơi tím-nâu
-    f[:, :, :3] += np.float32([150, 215, 255]) * (1.0 * manh) * vien[..., None]
+    f[:, :, :3] += (np.float32([70, 45, 60]) * 0.35 * manh * xa[..., None]) * (al[..., None])   # bóng ấm hơi tím-nâu
+    v = np.clip(1.6 * manh * vien, 0, 0.85)[..., None]                    # viền nắng vàng cam (thấy cả trên nền trắng)
+    f[:, :, :3] = f[:, :, :3] * (1 - v) + np.float32([95, 185, 255]) * al[..., None] * v
     return np.clip(f, 0, 255).astype(np.uint8)
 
 
@@ -233,8 +251,11 @@ class Canh:
         w[:3] = cv2.addWeighted(w[:3], 0.4, np.full_like(w[:3], 245), 0.6, 0)
         khung[ct:] = w
 
-    def _nv(self, khung, ve, huong_nang, co_nv):
+    def _nv(self, khung, ve, huong_nang, co_nv, zoom=1.0, tam=(540, 960), rung=(0.0, 0.0), may_x=0.0, z=1.0):
         s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(s)
+        p = 1.0 / z; ze = 1 + (zoom - 1) * p
+        c.translate(tam[0] + rung[0] * p, tam[1] + rung[1] * p); c.scale(ze, ze); c.translate(-tam[0] - may_x * p, -tam[1])
+        co_nv = co_nv * ze
         ve(c); s.flush()
         a = np.frombuffer(s.get_data(), np.uint8).reshape(H, W, 4)
         ys, xs = np.where(a[:, :, 3] > 0)
@@ -245,10 +266,12 @@ class Canh:
             tam = np.ascontiguousarray(khung[y0:y1, x0:x1]); _ghep(tam, crop); khung[y0:y1, x0:x1] = tam
 
     def ve(self, t, ve_nhan_vat=None, ve_chu=None, may_x=0.0, zoom=1.0, tam_zoom=(540, 960), bong=(),
-           huong_nang=(0.55, -0.85), co_nv=1.0, rung=(0.0, 0.0), ve_truoc=None):
+           huong_nang=(0.55, -0.85), co_nv=1.0, rung=(0.0, 0.0), ve_truoc=None, ve_xa=()):
         """Dựng 1 khung BGR. ve_nhan_vat(c): nhân vật đứng SAU các lớp 'truoc' (ví dụ trong lòng ghe);
         ve_truoc(c): nhân vật/vật động đứng TRƯỚC mọi lớp. Cả hai đều được tô bóng.
-        bong: [(x, y, rx, ry, đậm)] bóng tiếp xúc dưới chân/đáy vật (toạ độ khung)."""
+        bong: [(x, y, rx, ry, đậm)] bóng tiếp xúc dưới chân/đáy vật (toạ độ khung).
+        ve_xa: [(z, ham)] vật động ở độ sâu z (người trên ghe xa…): đi đúng thị sai của lớp z."""
+        Z, tam = zoom, tam_zoom
         x0 = int(round(LE + may_x * 0.04)); x0 = max(0, min(2 * LE, x0))
         khung = np.ascontiguousarray(self.sky[:, x0:x0 + W])
         # lớp xa (z ≥ 3) phần trên chân trời dựng trước nước
@@ -258,26 +281,36 @@ class Canh:
         if self.nuoc:
             self._nuoc(khung, t, may_x)
         for l in self.lop:
-            if l.z >= 3:
-                if l.y1 > self.ct + 40:
-                    _ghep(khung, l.cat(may_x), self.ct + 40, l.y1)
-            else:
-                _ghep(khung, l.cat(may_x), l.y0, l.y1)
-        # bóng tiếp xúc (mềm)
+            if l.z >= 3 and l.y1 > self.ct + 40:
+                _ghep(khung, l.cat(may_x), self.ct + 40, l.y1)
+        # nền xa + nước đẩy theo máy quay với thị sai nhỏ
+        if Z != 1.0 or rung != (0.0, 0.0):
+            ze = 1 + (Z - 1) * 0.3; cx, cy = tam
+            M = np.float32([[ze, 0, (1 - ze) * cx + rung[0] * 0.3], [0, ze, (1 - ze) * cy + rung[1] * 0.3]])
+            khung = cv2.warpAffine(khung, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        for l in self.lop:
+            if l.z < 3:
+                img, y0, y1 = l.bien(may_x, Z, tam, rung)
+                _ghep(khung, img, y0, y1)
+        for zz, ham in sorted(ve_xa, key=lambda q: -q[0]):
+            self._nv(khung, ham, huong_nang, co_nv * 0.6, Z, tam, rung, may_x, z=zz)
+        # bóng tiếp xúc (mềm), theo máy quay
         if bong:
-            m = np.zeros((H, W), np.uint8)
+            m = np.zeros((H, W), np.uint8); cx, cy = tam
             for (bx, by, rx, ry, dam) in bong:
-                cv2.ellipse(m, (int(bx), int(by)), (int(rx), int(ry)), 0, 0, 360, int(255 * dam), -1, cv2.LINE_AA)
-            m = cv2.GaussianBlur(m, (0, 0), 9)
+                bx = (bx - may_x - cx) * Z + cx + rung[0]; by = (by - cy) * Z + cy + rung[1]
+                cv2.ellipse(m, (int(bx), int(by)), (int(rx * Z), int(ry * Z)), 0, 0, 360, int(255 * dam), -1, cv2.LINE_AA)
+            m = cv2.GaussianBlur(m, (0, 0), 9 * Z)
             k = cv2.merge([255 - (m.astype(np.uint16) * 200 // 255).astype(np.uint8)] * 3)
             khung = cv2.multiply(khung, k, scale=1 / 255.0)
         # nhân vật
         if ve_nhan_vat is not None:
-            self._nv(khung, ve_nhan_vat, huong_nang, co_nv)
+            self._nv(khung, ve_nhan_vat, huong_nang, co_nv, Z, tam, rung, may_x)
         for l in self.truoc:
-            _ghep(khung, l.cat(may_x), l.y0, l.y1)
+            img, y0, y1 = l.bien(may_x, Z, tam, rung)
+            _ghep(khung, img, y0, y1)
         if ve_truoc is not None:
-            self._nv(khung, ve_truoc, huong_nang, co_nv)
+            self._nv(khung, ve_truoc, huong_nang, co_nv, Z, tam, rung, may_x)
         # màu + tối viền + hào quang
         khung = cv2.LUT(khung, self.lut)
         if self.bh != 1.0:
@@ -289,13 +322,17 @@ class Canh:
             sang = cv2.subtract(nho, np.full_like(nho, 205))
             sang = cv2.GaussianBlur(sang, (0, 0), 9)
             khung = cv2.add(khung, cv2.resize(cv2.multiply(sang, np.full_like(sang, int(255 * self.hq)), scale=1 / 255.0 * 1.6), (W, H)))
-        if zoom != 1.0 or rung != (0.0, 0.0):
-            cx, cy = tam_zoom
-            M = np.float32([[zoom, 0, (1 - zoom) * cx + rung[0]], [0, zoom, (1 - zoom) * cy + rung[1]]])
-            khung = cv2.warpAffine(khung, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         if ve_chu is not None:
             b = np.empty((H, W, 4), np.uint8); b[:, :, :3] = khung; b[:, :, 3] = 255
             s = cairo.ImageSurface.create_for_data(memoryview(b.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4)
             ve_chu(cairo.Context(s)); s.flush()
             khung = np.ascontiguousarray(b[:, :, :3])
         return khung
+
+
+def khung_may(diem, vi_tri=(540, 1100), zoom=1.0, rung=(0.0, 0.0)):
+    """Đặt máy quay theo nhân vật: điểm 'diem' (toạ độ cảnh) hiện ở 'vi_tri' trên khung, phóng 'zoom'.
+    Trả về dict để truyền thẳng vào Canh.ve(**...). Nội suy diem/vi_tri/zoom theo thời gian = máy quay
+    lia, đẩy vào, kéo ra mượt; các lớp tự có thị sai theo độ sâu."""
+    fx, fy = diem; sx, sy = vi_tri
+    return dict(may_x=fx - sx, zoom=zoom, tam_zoom=(sx, sy), rung=(rung[0], -(fy - sy) * zoom + rung[1]))

@@ -274,9 +274,25 @@ def hang_nha(c, x0, x1, y_nuoc, rng, cao=(110, 190), so=None):
             wx = x + 18 + k * 60; wy = yb - h * 0.62
             c.rectangle(wx, wy, 30, 34); c.set_source_rgb(*rgb('#3a2a20')[:3]); c.fill()
             c.rectangle(wx - 6, wy, 6, 34); c.rectangle(wx + 30, wy, 6, 34); c.set_source_rgb(*_mix(mv, (0.3, 0.5, 0.5), 0.5)); c.fill()
+        kieu = rng.random()
+        if kieu < 0.4:   # nhà 2 tầng có ban công lan can
+            yb2 = yb - h * 0.5
+            c.rectangle(x - 6, yb2 - 6, w + 12, 10); c.set_source_rgb(*_mix(mv, (0.2, 0.1, 0.05), 0.45)); c.fill()
+            c.set_source_rgba(0.95, 0.92, 0.85, 0.9); c.set_line_width(2)
+            c.move_to(x - 4, yb2 - 26); c.line_to(x + w + 4, yb2 - 26); c.stroke()
+            for k in range(int(w / 10) + 1):
+                c.move_to(x - 4 + k * 10, yb2 - 26); c.line_to(x - 4 + k * 10, yb2 - 6); c.stroke()
+            # chậu cây, quần áo phơi
+            for k in range(rng.randint(1, 3)):
+                px = x + rng.uniform(10, w - 20)
+                khoi_tron(c, px, yb2 - 34, 10, 9, rng.choice(['#5f9a4a', '#d0574a', '#e8b03a']), vien=False)
         # mái
         mm = rgb(rng.choice(mau_mai))[:3]
-        c.move_to(x - 14, yb - h + 6); c.line_to(x + w * 0.5, yb - h - h * 0.38); c.line_to(x + w + 14, yb - h + 6); c.close_path()
+        if kieu > 0.78:   # mái tôn bằng (mái chái)
+            c.move_to(x - 16, yb - h + 4); c.line_to(x + w + 16, yb - h - 28); c.line_to(x + w + 16, yb - h - 18); c.line_to(x - 16, yb - h + 14)
+        else:
+            c.move_to(x - 14, yb - h + 6); c.line_to(x + w * 0.5, yb - h - h * 0.38); c.line_to(x + w + 14, yb - h + 6)
+        c.close_path()
         g = cairo.LinearGradient(x, yb - h - h * 0.38, x + w, yb - h)
         g.add_color_stop_rgb(0, *_mix(mm, (1, 0.9, 0.75), 0.3)); g.add_color_stop_rgb(1, *_mix(mm, (0, 0, 0), 0.25))
         c.set_source(g); c.fill()

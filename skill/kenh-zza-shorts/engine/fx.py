@@ -56,7 +56,13 @@ def face(c, eyes=1.0, smile=0.6, look=0.0, mouth=None, brows=None, star=False,
             star4(c, sx + lx, ey, ery * 0.6, 1, col=(1, 0.95, 0.6))
         elif eyes >= 0.9 or (0.18 < eyes < 0.9 and eyes != 0.45):
             ellipse(c, sx + lx, ey, erx, ery * eyes); c.set_source_rgba(*INK); c.fill()
-            ellipse(c, sx + lx - 2, ey - 3 * eyes, erx * 0.36, ery * 0.3 * eyes); c.set_source_rgba(1, 1, 1, 1); c.fill()
+            if eyes >= 0.9:   # tròng nâu ấm + 2 đốm sáng (mắt long lanh)
+                c.save(); ellipse(c, sx + lx, ey, erx, ery * eyes); c.clip()
+                g = cairo.RadialGradient(sx + lx, ey + ery * 0.45, 0.5, sx + lx, ey + ery * 0.45, ery * 0.9)
+                g.add_color_stop_rgba(0, 0.62, 0.38, 0.2, 1); g.add_color_stop_rgba(1, 0.62, 0.38, 0.2, 0)
+                c.set_source(g); c.paint(); c.restore()
+            ellipse(c, sx + lx - 2, ey - 3 * eyes, erx * 0.4, ery * 0.32 * eyes); c.set_source_rgba(1, 1, 1, 1); c.fill()
+            ellipse(c, sx + lx + 2.2, ey + 3 * eyes, erx * 0.17, ery * 0.13 * eyes); c.set_source_rgba(1, 1, 1, 0.9); c.fill()
         elif eyes == 0.45:
             # lim dim: nửa dưới con ngươi + mí mắt nặng trĩu
             c.save(); c.rectangle(sx - 10, ey, 20, 20); c.clip()

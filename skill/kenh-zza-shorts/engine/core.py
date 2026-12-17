@@ -150,6 +150,11 @@ def grain(c, x, y, s, rot=0.0, eyes=1.0, smile=0.6, wave=0.0, arm_up=0.0,
     g.add_color_stop_rgba(1, 0.90, 0.86, 0.77, 1)
     c.set_source(g); c.fill_preserve()
     c.set_source_rgba(*ink); c.set_line_width(3.2); c.stroke()
+    # bóng vành nón đổ xuống trán (mềm, theo khối thân)
+    c.save(); ellipse(c, 0, 0, 34, 50); c.clip()
+    bg_ = cairo.LinearGradient(0, -50, 0, -14)
+    bg_.add_color_stop_rgba(0, 0.45, 0.32, 0.22, 0.42); bg_.add_color_stop_rgba(1, 0.45, 0.32, 0.22, 0)
+    c.rectangle(-40, -52, 80, 40); c.set_source(bg_); c.fill(); c.restore()
     # little grain tip mark
     c.set_source_rgba(0.75, 0.68, 0.55, 0.6); c.set_line_width(2)
     c.move_to(-4, 46); c.curve_to(-2, 49, 2, 49, 4, 46); c.stroke()
