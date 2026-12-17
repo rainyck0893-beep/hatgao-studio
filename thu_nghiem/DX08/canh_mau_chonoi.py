@@ -1,7 +1,6 @@
 """ĐX08 – cảnh mẫu 5 giây: chợ nổi lúc bình minh, Hạt Gạo chèo xuồng, Hạt Nếp trên ghe hàng
 cạnh cây bẹo. Dùng đủ bộ ánh sáng + nền chi tiết + biểu cảm mới. Chạy từ thư mục engine:
-    cd skill/kenh-zza-shorts/engine && python3 make.py ../../../thu_nghiem/DX08/canh_mau_chonoi out.mp4
-(make.py nạp module theo tên, nên chép file này vào engine hoặc thêm đường dẫn vào sys.path.)"""
+    cd skill/kenh-zza-shorts/engine && PYTHONPATH=../../../thu_nghiem/DX08 python3 make.py canh_mau_chonoi out.mp4 --seed 8"""
 import math, random, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'skill', 'kenh-zza-shorts', 'engine'))
 from core import *

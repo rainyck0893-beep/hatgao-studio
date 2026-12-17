@@ -290,7 +290,7 @@ class Canh:
         ve_truoc(c): nhân vật/vật động đứng TRƯỚC mọi lớp. Cả hai đều được tô bóng.
         bong: [(x, y, rx, ry, đậm)] bóng tiếp xúc dưới chân/đáy vật (toạ độ khung).
         ve_xa: [(z, ham)] vật động ở độ sâu z (người trên ghe xa…): đi đúng thị sai của lớp z."""
-        Z, tam = zoom, tam_zoom
+        Z, tam = max(1.0, zoom), tam_zoom      # zoom < 1 làm lộ mép soi gương → chặn
         x0 = int(round(LE + may_x * 0.04)); x0 = max(0, min(2 * LE, x0))
         khung = np.ascontiguousarray(self.sky[:, x0:x0 + W])
         # lớp xa (z ≥ 3) phần trên chân trời dựng trước nước
