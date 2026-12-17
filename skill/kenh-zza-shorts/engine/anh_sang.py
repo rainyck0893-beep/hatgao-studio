@@ -126,12 +126,20 @@ class Lop:
     (có thì tạo bóng phản chiếu). suong/mo: None = tự tính theo z."""
     mau_suong = _hex('#f4dcc6')
 
-    def __init__(self, ve, z=1.0, mat_nuoc=None, phan_chieu=0.5, suong=None, mo=None, k=None):
+    def __init__(self, ve, z=1.0, mat_nuoc=None, phan_chieu=0.5, suong=None, mo=None, k=None, chat_lieu=0.0):
         self.z = z; self.par = 1.0 / z
         self.k = k if k is not None else (2 if z < 2 else 1)       # lớp gần vẽ gấp đôi để zoom vẫn nét
         a = _ve_cairo(ve) if self.k == 1 else _ve_cairo(lambda c: (c.scale(self.k, self.k), ve(c)),
                                                           WW * self.k, H * self.k, LE * self.k)
         a = a.astype(np.float32)
+        if chat_lieu > 0:     # vân/nhiễu chất liệu: hạt mịn + vệt ngang (gỗ, vách, mái) – nhân trong vùng có hình
+            hh, ww = a.shape[:2]; r = np.random.default_rng(int(z * 100))
+            min_ = cv2.GaussianBlur(r.normal(0, 1, (hh, ww)).astype(np.float32), (0, 0), 0.9 * self.k)
+            vet = cv2.GaussianBlur(r.normal(0, 1, (hh // 8, ww // 2)).astype(np.float32), (0, 0), sigmaX=2.5, sigmaY=0.6)
+            vet = cv2.resize(vet, (ww, hh), interpolation=cv2.INTER_CUBIC)
+            bl = cv2.resize(r.normal(0, 1, (max(2, hh // 60), max(2, ww // 60))).astype(np.float32), (ww, hh), interpolation=cv2.INTER_CUBIC)
+            m = 1 + chat_lieu * (0.07 * min_ + 0.10 * vet + 0.08 * bl)
+            a[:, :, :3] *= m[..., None]
         h = (1 - math.exp(-0.16 * (z - 1))) if suong is None and z > 1 else (suong or 0.0)
         if h > 0:
             al = a[:, :, 3:4] / 255.0
@@ -149,10 +157,21 @@ class Lop:
             src = self.img[top:yw][::-1].astype(np.float32)          # lật quanh mặt nước
             r = np.zeros_like(self.img, np.float32); n = min(len(src), H - yw)
             r[yw:yw + n] = src[:n]
-            r = cv2.GaussianBlur(r, (0, 0), sigmaX=2.0, sigmaY=5.0)
-            fade = np.clip(1 - (np.arange(H, dtype=np.float32) - yw) / 420.0, 0, 1)[:, None, None]
-            r *= phan_chieu * fade
-            r[:, :, :3] = r[:, :, :3] * 0.82 + _hex('#5f8f9a') * (r[:, :, 3:4] / 255.0) * 0.18
+            r = cv2.GaussianBlur(r, (0, 0), sigmaX=2.0, sigmaY=4.0)
+            yy = np.arange(H, dtype=np.float32) - yw
+            fade = np.clip(1 - yy / 380.0, 0, 1)
+            # vệt gợn: dải sáng/tối xen kẽ dày dần theo khoảng cách → bóng gãy như mặt nước thật
+            rr = np.random.default_rng(int(yw))
+            gon = np.clip(0.66 + 0.34 * np.sin(yy * (0.2 - 0.00018 * np.clip(yy, 0, 400)) + 2.2 * np.sin(yy * 0.037) + rr.uniform(0, 6)) * (0.6 + 0.4 * np.sin(yy * 0.011)), 0, 1)
+            gon = (gon * fade)[:, None, None]
+            r *= phan_chieu * gon
+            r[:, :, :3] = r[:, :, :3] * 0.68 + _hex('#5f8f9a') * (r[:, :, 3:4] / 255.0) * 0.32
+            # vệt tối mép nước ngay dưới vật
+            al_tren = (self.img[max(0, yw - 6):yw, :, 3].max(axis=0) > 40).astype(np.float32)
+            if al_tren.any():
+                mep = np.zeros((H, WW), np.float32); mep[yw:yw + 10] = al_tren
+                mep = cv2.GaussianBlur(mep, (0, 0), sigmaX=6, sigmaY=4) * 150
+                r[:, :, 3] = np.maximum(r[:, :, 3], mep)            # premultiplied: màu ~0 = tối
             self.refl = np.clip(r, 0, 255).astype(np.uint8)
             self.ry0, self.ry1 = yw, min(H, yw + n)
 

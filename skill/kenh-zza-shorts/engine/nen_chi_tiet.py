@@ -300,6 +300,19 @@ def hang_nha(c, x0, x1, y_nuoc, rng, cao=(110, 190), so=None):
         for k in range(int(w / 12)):
             px = x - 14 + k * 12
             c.move_to(px, yb - h + 6); c.line_to(x + w * 0.5 + (px - x - w * 0.5) * 0.2, yb - h - h * 0.3); c.stroke()
+        # vết rỉ trên mái
+        for k in range(rng.randint(2, 6)):
+            rx_ = x + rng.uniform(0, w); ry_ = yb - h - rng.uniform(-4, h * 0.25)
+            ellipse(c, rx_, ry_, rng.uniform(4, 12), rng.uniform(2, 5)); c.set_source_rgba(0.45, 0.22, 0.1, 0.35); c.fill()
+        # dây phơi quần áo
+        if rng.random() < 0.45:
+            dy_ = yb - h * 0.2
+            c.move_to(x + 6, dy_); c.curve_to(x + w * 0.3, dy_ + 8, x + w * 0.7, dy_ + 8, x + w - 6, dy_)
+            c.set_source_rgba(0.2, 0.15, 0.1, 0.8); c.set_line_width(1.2); c.stroke()
+            for k in range(rng.randint(2, 5)):
+                qx = x + 14 + k * (w - 28) / 5
+                rrect(c, qx, dy_ + 4, rng.uniform(10, 18), rng.uniform(16, 26), 2)
+                c.set_source_rgb(*rgb(rng.choice(['#e06b5a', '#f2d06b', '#6aa3d8', '#ffffff', '#8bc48a']))[:3]); c.fill()
         # mái che bạt
         if rng.random() < 0.65:
             mb = rgb(rng.choice(mau_bat))[:3]

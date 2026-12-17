@@ -111,7 +111,7 @@ def small_grain(c, x, y, r, ang, col=(1, 1, 1), a=1.0, outline=True):
 
 # ---------------------------------------------------------------- the character
 def grain(c, x, y, s, rot=0.0, eyes=1.0, smile=0.6, wave=0.0, arm_up=0.0,
-          squash=1.0, look=0.0, hat_tilt=0.0, legs_sit=False, mouth=None, brows=None, star=False, kieu_mat=None):
+          squash=1.0, look=0.0, hat_tilt=0.0, legs_sit=False, mouth=None, brows=None, star=False, kieu_mat=None, non_dy=0.0):
     """s ~ height of body in px/100"""
     c.save()
     c.translate(x, y); c.rotate(rot)
@@ -164,7 +164,7 @@ def grain(c, x, y, s, rot=0.0, eyes=1.0, smile=0.6, wave=0.0, arm_up=0.0,
     from fx import face
     face(c, eyes=eyes, smile=smile, look=look, mouth=mouth, brows=brows, star=star, kieu_mat=kieu_mat)
     # non la (conical hat)
-    c.save(); c.translate(0, -36); c.rotate(hat_tilt)
+    c.save(); c.translate(0, -36 + non_dy); c.rotate(hat_tilt)
     c.move_to(0, -58)
     c.line_to(-62, 2)
     c.curve_to(-30, 12, 30, 12, 62, 2)

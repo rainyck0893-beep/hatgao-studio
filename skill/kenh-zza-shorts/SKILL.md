@@ -155,6 +155,64 @@ Lưu ý:
 - Công cụ đo khách quan, không thay agent Kiểm duyệt: câu chuyện, cảm xúc, đúng thiết kế nhân vật vẫn do agent chấm.
 - Kiểm chứng 17/12: Tập 1 → 4,83 ĐẠT; Tập 2 bản đầu → -22 LUFS (lỗi thật, bản đầu đã bỏ sót), sau khi sửa → 4,83 ĐẠT; video mẫu lỗi cố ý (`thu_nghiem/DX04/tao_video_thu.py`) → 2,5 CHƯA ĐẠT.
 
+## 3c. Ánh sáng, chiều sâu và nền chi tiết (ĐX08) – `engine/anh_sang.py`, `engine/nen_chi_tiet.py`
+
+Dùng cho MỌI tập mới. Cảnh không còn là một tờ giấy phẳng: dựng thành nhiều lớp theo độ sâu, có trời mây, nắng, sương xa, nước phản chiếu, bóng đổ, viền nắng trên nhân vật và máy quay 2.5D. **Mẫu đầy đủ, chạy được:** `thu_nghiem/DX08/canh_mau_chonoi.py` (chợ nổi 5 giây). Đọc file mẫu trước khi viết tập.
+
+**Các bước trong file tập:**
+1. `import anh_sang as AS, nen_chi_tiet as N`.
+2. Viết các hàm vẽ lớp tĩnh `def _ve(c): ...` bằng cairo. Có thể dùng đạo cụ sẵn:
+   - Ghe và xuồng: `N.ghe_go`, `N.xuong_nho`, `N.mai_cheo`.
+   - Chợ: `N.cay_beo`, `N.dong_trai_cay`, `N.trai_khom`, `N.trai_bi`, `N.trai_dua`, `N.khoai_lang`.
+   - Bờ sông: `N.hang_nha`, `N.hang_cay`, `N.luc_binh`.
+   - Khối tròn có tô bóng: `N.khoi_tron`.
+   Vật ở xa thì `c.scale(0.5, 0.5)` rồi vẽ.
+3. Dựng cảnh **một lần** (lưu vào biến toàn cục, xem `_canh()` trong mẫu):
+   ```python
+   CANH = AS.Canh(AS.troi(mat_troi=(790, 640), chan_troi=860, bang_mau='binh_minh'),   # 'trua' | 'hoang_hon'
+                  lop=[AS.Lop(_bo_xa, z=6, mat_nuoc=860, chat_lieu=0.6),        # z lớn = xa: tự phủ sương + nhòe
+                       AS.Lop(_ghe_xa, z=3.2, mat_nuoc=1000, chat_lieu=0.8),    # mat_nuoc → có bóng phản chiếu
+                       AS.Lop(_ghe_lon, z=1.05, mat_nuoc=1365, mo=0, chat_lieu=1.0)],
+                  truoc=[AS.Lop(_than_ghe_lon, z=1.0, mo=0), AS.Lop(_luc_binh_gan, z=0.55)],  # lớp che trước nhân vật
+                  chan_troi=860, mat_troi=(790, 640))
+   ```
+4. Hàm cảnh **trả về ảnh** (core.frame dùng thẳng, không phủ giấy):
+   ```python
+   def scene1(c, t, dur):
+       cam = AS.khung_may(diem=(gx, 1430), vi_tri=(480, 1180), zoom=1.7)   # nhân vật ở đâu trên khung, phóng bao nhiêu
+       return CANH.ve(t, ve_nhan_vat=nv_sau, ve_truoc=nv_truoc, ve_chu=chu,   # nv_sau: đứng sau lớp 'truoc' (trong lòng ghe)
+                      ve_xa=[(1.8, khach_tren_ghe_xa)],                      # vật động ở độ sâu z (đi đúng thị sai)
+                      bong=[(x, y_chan, rx, ry, 0.4)],                       # bóng tiếp xúc dưới chân / đáy xuồng
+                      huong_nang=(0.45, -0.9), co_nv=1.6, **cam)
+   ```
+   - `nv_sau(c)`, `nv_truoc(c)`, `chu(c)`, `khach_tren_ghe_xa(c)` là hàm vẽ cairo, toạ độ cảnh.
+   - Chữ (`caption_pop`, `pop_text`) luôn đặt trong `ve_chu`, để không bị nhòe hay bị zoom.
+   - Nhân vật tự được tô bóng và viền nắng theo `huong_nang` (hướng tới mặt trời).
+5. **Máy quay:** nội suy `diem`, `vi_tri`, `zoom` theo thời gian (dùng `ease`), ví dụ cận → lùi toàn cảnh → đẩy vào mặt lúc cao trào. Rung máy thì truyền `rung=(dx, dy)` vào `khung_may`. Giữ nhân vật chính trong khoảng 1/3 khung, không để bị cắt.
+
+**Biểu cảm và hiệu ứng mới:**
+- `grain(..., mouth='hoang', kieu_mat='tron')`: hoảng hốt.
+- `mouth='cuoi_to'`: cười ha hả.
+- `non_dy=`: nón bay trễ theo người, âm là bay lên.
+- `fx.mo_hoi(c, x, y, r)`: giọt mồ hôi xanh.
+- `fx.vet_mo(c, cx, cy, r, a0, a1)`: vệt mờ khi vung tay.
+- Mắt mặc định đã có tròng nâu và 2 đốm sáng.
+
+**Diễn xuất chuẩn cho pha phản ứng** (xem mẫu, giây 2,2–3,4):
+1. Lấy đà: nén thân 25–30% trong khoảng 0,25 giây.
+2. Bật: duỗi thân, giữ ở đỉnh vài khung.
+3. Nón bay trễ theo người.
+4. Tiếp đất: nén thân, ghe chòng chành, nước bắn (`dust` màu xanh nhạt).
+5. Máy quay đẩy vào khoảng 1,7 lần và rung nhẹ.
+
+**Thời gian:** dựng cảnh tĩnh khoảng 3–5 giây; mỗi khung 1080×1920 mất khoảng 0,2–0,3 giây; cảnh 5 giây mất khoảng 45 giây, nên video 30 giây mất khoảng 4–5 phút trên 2 lõi CPU.
+
+**Mức đạt** (Kiểm duyệt độc lập chấm so với mẫu Gemini 17/12, 5 hạng mục): vòng 1 48% → vòng 4 **65%**. Còn thiếu:
+- Mặt nước: phản chiếu còn dạng sọc, cần nhiễu tự nhiên hơn.
+- Độ khối nhân vật: tay chân còn là que, viền dày.
+- Chi tiết nhà xa.
+- Chuyển tiếp từ nén sang duỗi cần thêm 2–3 khung.
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.
