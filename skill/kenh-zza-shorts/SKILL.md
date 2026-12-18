@@ -221,6 +221,44 @@ Dùng cho MỌI tập mới. Cảnh không còn là một tờ giấy phẳng: d
 - Chi tiết nhà xa.
 - Chuyển tiếp từ nén sang duỗi cần thêm 2–3 khung.
 
+## 3d. Viết tập NGẮN bằng thư viện (ĐX07) – `engine/boi_canh.py`, `engine/dao_cu.py`
+
+**Bắt buộc từ nay: dùng lại thư viện, không chép lại đạo cụ/bối cảnh vào file tập.** Mẫu: `thu_nghiem/DX07/canh_ngan_chonoi.py`. Mẫu dài khoảng 3.200 ký tự, cho ra cùng cảnh với bản 11.000 ký tự.
+
+```python
+from core import *; from fx import *
+from dao_cu import giot, giot_nho, khach, vet_toc, hat_mua, hoi_nuoc, tia_set, chop, cum_may, bui_lua, sun_face
+import boi_canh as BC, nen_chi_tiet as N
+def scene1(c, t, dur):
+    j = BC.nhay(t, 2.2)                                   # lấy đà → bật → giữ đỉnh → tiếp đất (dy, squash, non_dy, bay, dat)
+    cam = BC.may(t, [(0, (300, 1430), (470, 1250), 1.5), (1.4, (620, 1250), (540, 1180), 1.0)], rung=BC.rung(t, 3.05))
+    return BC.lay('cho_noi').ve(t, ve_nhan_vat=..., ve_truoc=..., ve_chu=..., huong_nang=BC.THONG_TIN['cho_noi']['huong_nang'], **cam)
+```
+
+**Bối cảnh có sẵn** (`BC.lay(ten)`, toạ độ gợi ý trong `BC.THONG_TIN[ten]`):
+- `cho_noi`: chợ nổi bình minh, ghe hàng có cây bẹo, xuồng, khách.
+- `bau_troi`: trời trưa nhiều mây, đám mây lớn làm "nhà".
+- `ruong_lua`: ruộng lúa, bờ ruộng, nước ruộng.
+- `song`: sông, nhà sàn, lục bình.
+- `bien`: biển, đảo xa. Sóng động thì gọi `BC.song_sau(c, t)` trong ve_nhan_vat (trả về độ cao sóng `yy(x)`) và `BC.song_truoc(c, t)` cuối ve_truoc.
+
+**Nhân vật và đạo cụ dùng chung** (`dao_cu`):
+- `giot`: Giọt Mưa, có lọn xoăn trên đỉnh.
+- `giot_nho`: giọt nước phụ.
+- `khach`: khách chợ tí hon có 4 kiểu đầu, biết chỉ tay.
+- Hiệu ứng: `vet_toc`, `hat_mua`, `hoi_nuoc`, `tia_set`, `chop`.
+- Đạo cụ: `cum_may`, `bui_lua`, `song`, `sun_face`.
+- Đạo cụ nền nằm trong `nen_chi_tiet`. Hạt Nếp: `from ep01_hatnep import nep`.
+
+**Bối cảnh mới (vd. căn bếp, rừng tràm):**
+1. Viết hàm dựng trong `boi_canh.py` theo mẫu `_song()`, thêm vào `_DUNG` và `THONG_TIN`.
+2. Đạo cụ mới đưa vào `dao_cu.py` hoặc `nen_chi_tiet.py`.
+3. Gửi cả file qua Hộp thư mã để Xưởng đưa vào kho.
+
+Lần sau chỉ cần `BC.lay('ten_moi')`.
+
+**Gửi Hộp thư mã:** chỉ gửi file tập (ngắn) và phần thư viện mới thêm, không gửi lại thư viện cũ.
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.

@@ -87,6 +87,23 @@ except Exception as e:
     loi.append(f'anh_sang.py: {e}')
     print(f'  LỖI anh_sang.py: {e}')
 
+# Thư viện tập ngắn (ĐX07): 5 bối cảnh dựng được + cảnh mẫu viết ngắn vẽ được
+try:
+    import boi_canh as _BC
+    for _ten in ('cho_noi', 'bau_troi', 'ruong_lua', 'song', 'bien'):
+        _f = _BC.lay(_ten).ve(1.0, **_BC.may(1.0, [(0, (540, 1200), (540, 1100), 1.0)]))
+        assert _f.shape == (1920, 1080, 3), f'{_ten}: khung sai {_f.shape}'
+        if _ten != 'cho_noi':
+            del _BC._CACHE[_ten]          # giải phóng RAM
+    sys.path.insert(0, os.path.join(ROOT, 'thu_nghiem', 'DX07'))
+    import canh_ngan_chonoi as _cn
+    _f = _frame(_cn.scene1, 3.3, 5.0)
+    assert _f.shape == (1920, 1080, 3)
+    print('  OK  boi_canh.py + dao_cu.py: 5 bối cảnh + cảnh mẫu viết ngắn')
+except Exception as e:
+    loi.append(f'boi_canh.py: {e}')
+    print(f'  LỖI boi_canh.py: {e}')
+
 print(f'Thời gian: {time.time() - t0:.1f} giây')
 if loi:
     print('KẾT QUẢ: KHÔNG ĐẠT')
