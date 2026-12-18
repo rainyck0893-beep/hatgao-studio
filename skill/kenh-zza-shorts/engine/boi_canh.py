@@ -1,0 +1,278 @@
+"""ĐX07 – Bối cảnh dựng sẵn + máy quay theo mốc + diễn xuất mẫu. Mục tiêu: mỗi tập chỉ còn kịch bản ngắn.
+
+    import boi_canh as BC
+    canh = BC.lay('cho_noi')                     # 'cho_noi' | 'ruong_lua' | 'song' | 'bien' | 'bau_troi' (dựng 1 lần, tự nhớ)
+    cam = BC.may(t, [(0, (300, 1430), (470, 1250), 1.5), (1.4, (620, 1250), (540, 1180), 1.0)])   # mốc: (giây, điểm, vị trí khung, zoom)
+    j = BC.nhay(t, 2.2)                          # lấy đà → bật → giữ đỉnh → tiếp đất: j['dy'], j['squash'], j['non_dy'], j['bay']
+    return canh.ve(t, ve_truoc=..., ve_chu=..., **cam)
+
+BC.THONG_TIN[ten] ghi các mốc toạ độ hữu ích của từng bối cảnh (mặt nước, chỗ đứng, chỗ ghe…).
+Bối cảnh mới: viết hàm dựng như dưới đây rồi thêm vào _DUNG; mọi tập sau dùng lại được."""
+import math, random
+from core import ease, lerp
+import anh_sang as AS
+import nen_chi_tiet as N
+from dao_cu import cum_may, bui_lua, song
+
+_CACHE = {}
+THONG_TIN = {
+    'cho_noi': dict(chan_troi=860, mat_troi=(790, 640), ghe_lon_y=1200, nep_tren_ghe=(900, 1055), xuong=(270, 1500, 1585),
+                    khach_xa_z=1.8, khach_xa=[(150, 1035), (218, 1048), (285, 1030)], khach_gan=[(700, 1150), (1040, 1160)],
+                    bong_ghe_lon=(860, 1372, 420, 16), huong_nang=(0.45, -0.9),
+                    ghi_chu='xuồng: nhân vật ở (x, 1500), vẽ N.xuong_nho(c, x-10, 1585, 480, 92, rng) SAU nhân vật; ghe lớn che chân người đứng trên ghe'),
+    'ruong_lua': dict(chan_troi=880, mat_troi=(820, 470), bo_ruong_y=1478, mat_nuoc_ruong=1548, huong_nang=(0.45, -0.9),
+                      ghi_chu='đứng trên bờ ruộng bên trái (x < 560, chân y≈1520); nước ruộng bên phải (x > 600, y≈1548)'),
+    'song': dict(chan_troi=860, mat_troi=(300, 560), mat_nuoc=1480, huong_nang=(-0.5, -0.85),
+                 ghi_chu='trôi trên mặt sông y≈1480; lục bình lớn gần máy quay ở 2 góc dưới'),
+    'bien': dict(chan_troi=1000, mat_troi=(780, 650), mat_song=1370, huong_nang=(0.5, -0.85),
+                 ghi_chu='sóng động: vẽ BC.song_sau(c, t) trong ve_nhan_vat (trả về yy(x) – độ cao sóng) và BC.song_truoc(c, t) cuối ve_truoc'),
+    'bau_troi': dict(may_nha=(540, 400), huong_nang=(0.5, -0.85),
+                     ghi_chu='trời trưa đầy mây; đám mây lớn ở (540, 400) – chỗ ngồi y≈215; rơi xuống: máy quay theo nhân vật'),
+}
+
+
+# ------------------------------------------------------------------ chợ nổi (cảnh mẫu ĐX08)
+def _cho_noi():
+    CT, GY = 860, 1200
+
+    def bo_xa(c):
+        rng = random.Random(11); c.save(); c.scale(0.5, 0.5)
+        N.hang_cay(c, -380, 2500, CT * 2 - 40, rng, cao=(200, 320)); N.hang_nha(c, -360, 2480, CT * 2, rng, cao=(120, 200)); c.restore()
+
+    def bo_trung(c):
+        rng = random.Random(14); c.save(); c.scale(0.8, 0.8)
+        N.hang_cay(c, -260, 330, 1215, rng, cao=(220, 320)); N.hang_nha(c, -250, 300, 1240, rng, cao=(170, 240)); c.restore()
+
+    def ghe_xa(c):
+        rng = random.Random(5)
+        for x, s in ((40, 0.42), (520, 0.38), (1020, 0.44)):
+            c.save(); c.translate(x, 975); c.scale(s, s); N.ghe_go(c, 0, 0, 760, 140, rng, mau='#6e4428'); c.restore()
+
+    def ghe_giua(c):
+        rng = random.Random(9); c.save(); c.translate(-40, 1085); c.scale(0.62, 0.62); N.ghe_go(c, 0, 0, 760, 150, rng, mau='#7d4b2b'); c.restore()
+
+    def lb_xa(c):
+        rng = random.Random(32)
+        for x, y, sz in ((160, 1240, 60), (520, 1330, 70), (1000, 1420, 60)):
+            N.luc_binh(c, x, y, sz, rng, hoa=False)
+
+    def ghe_lon_sau(c):
+        rng = random.Random(21); N.cay_beo(c, 620, GY + 10, 660, rng); N.ghe_go(c, 860, GY, 820, 170, rng, mau='#7a4a2a')
+
+    def ghe_lon_truoc(c):
+        N.ghe_go(c, 860, GY, 820, 170, random.Random(21), mau='#7a4a2a', mui=False, hang=False)
+
+    def lb_giua(c):
+        rng = random.Random(33)
+        for x, y, sz in ((560, 1720, 120), (1010, 1650, 90)):
+            N.luc_binh(c, x, y, sz, rng)
+
+    def lb_gan(c):
+        rng = random.Random(31)
+        for x, y, sz in ((900, 1830, 170), (80, 1880, 130), (620, 1905, 110)):
+            N.luc_binh(c, x, y, sz, rng)
+
+    return AS.Canh(AS.troi(mat_troi=(790, 640), chan_troi=CT, seed=4),
+                   lop=[AS.Lop(bo_xa, z=6, mat_nuoc=CT, phan_chieu=0.55, chat_lieu=0.6),
+                        AS.Lop(ghe_xa, z=3.2, mat_nuoc=1000, chat_lieu=0.8), AS.Lop(bo_trung, z=2.4, mat_nuoc=992, chat_lieu=1.0),
+                        AS.Lop(ghe_giua, z=1.8, mat_nuoc=1150, chat_lieu=1.0), AS.Lop(lb_xa, z=1.4),
+                        AS.Lop(ghe_lon_sau, z=1.05, mat_nuoc=GY + 165, mo=0, chat_lieu=1.0)],
+                   truoc=[AS.Lop(ghe_lon_truoc, z=1.0, mo=0, chat_lieu=1.0), AS.Lop(lb_giua, z=0.8), AS.Lop(lb_gan, z=0.55)],
+                   chan_troi=CT, mat_troi=(790, 640))
+
+
+# ------------------------------------------------------------------ bầu trời (Tập 4)
+def _bau_troi():
+    def may_xa(c):
+        rng = random.Random(41); c.save(); c.scale(0.5, 0.5)
+        for i in range(16):
+            cum_may(c, rng.uniform(-300, 2500), rng.uniform(300, 3600), rng.uniform(260, 420), rng, bong='#d6e2f0')
+        c.restore()
+
+    def may_giua(c):
+        rng = random.Random(42)
+        for (x, y, w) in ((80, 760, 360), (930, 1150, 330), (120, 1600, 300), (880, 1900, 380)):
+            cum_may(c, x, y, w, rng)
+
+    def may_lon(c):
+        rng = random.Random(43)
+        cum_may(c, 540, 400, 1150, rng, so=13); cum_may(c, 980, 1350, 420, rng); cum_may(c, 60, 1850, 460, rng)
+
+    def may_gan(c):
+        rng = random.Random(44); cum_may(c, -60, 1150, 520, rng); cum_may(c, 1120, 1720, 560, rng)
+
+    return AS.Canh(AS.troi(mat_troi=(860, 260), chan_troi=1900, bang_mau='trua', seed=6),
+                   lop=[AS.Lop(may_xa, z=4.5), AS.Lop(may_giua, z=1.8), AS.Lop(may_lon, z=1.0, mo=0)],
+                   truoc=[AS.Lop(may_gan, z=0.6)], chan_troi=1900, mat_troi=(860, 260), nuoc=False, hao_quang=0.25)
+
+
+# ------------------------------------------------------------------ ruộng lúa (Tập 4)
+def _ruong_lua():
+    import cairocffi as cairo
+    from core import rgb
+    CT = 880
+
+    def cay_xa(c):
+        rng = random.Random(51); c.save(); c.scale(0.5, 0.5); N.hang_cay(c, -380, 2500, CT * 2, rng, cao=(200, 340)); c.restore()
+
+    def lua_xa(c):
+        rng = random.Random(52)
+        for row in range(7):
+            y = 925 + row * row * 6 + row * 18
+            for x in range(-160 + (row % 2) * 30, 1250, 58 - row * 3):
+                bui_lua(c, x + rng.uniform(-6, 6), y, 22 + row * 6, rng)
+
+    def lua_giua(c):
+        rng = random.Random(53)
+        for row in range(4):
+            y = 1210 + row * 70
+            for x in range(-150 + (row % 2) * 50, 1250, 110):
+                if x > 600 or y < 1300:
+                    bui_lua(c, x + rng.uniform(-10, 10), y, 70 + row * 18, rng)
+
+    def bo_ruong(c):
+        rng = random.Random(54)
+        c.move_to(-170, 1480); c.line_to(560, 1470); c.curve_to(600, 1500, 610, 1560, 590, 1620); c.line_to(-170, 1640); c.close_path()
+        g = cairo.LinearGradient(0, 1460, 0, 1640)
+        g.add_color_stop_rgba(0, *rgb('#a98256')); g.add_color_stop_rgba(1, *rgb('#7e5b37'))
+        c.set_source(g); c.fill()
+        for i in range(40):
+            x = rng.uniform(-160, 560); y = 1478 + rng.uniform(-4, 6)
+            c.move_to(x, y); c.line_to(x + rng.uniform(-8, 8), y - rng.uniform(12, 30))
+            c.set_source_rgba(*rgb('#6f9a3a')); c.set_line_width(4); c.stroke()
+
+    def lua_gan(c):
+        rng = random.Random(55)
+        for x in (-60, 40, 980, 1090, 1180):
+            bui_lua(c, x, 1930, 260, rng)
+
+    return AS.Canh(AS.troi(mat_troi=(820, 470), chan_troi=CT, bang_mau='trua', seed=8),
+                   lop=[AS.Lop(cay_xa, z=6, mat_nuoc=CT, phan_chieu=0.5, chat_lieu=0.5),
+                        AS.Lop(lua_xa, z=2.6), AS.Lop(lua_giua, z=1.5), AS.Lop(bo_ruong, z=1.0, mo=0, chat_lieu=0.8)],
+                   truoc=[AS.Lop(lua_gan, z=0.6)], chan_troi=CT, mat_troi=(820, 470),
+                   mau_nuoc_xa='#d5e6cf', mau_nuoc_gan='#8db58a')
+
+
+# ------------------------------------------------------------------ sông (Tập 4)
+def _song():
+    CT = 860
+
+    def bo_xa(c):
+        rng = random.Random(11); c.save(); c.scale(0.5, 0.5)
+        N.hang_cay(c, -380, 2500, CT * 2 - 40, rng, cao=(200, 320)); N.hang_nha(c, -360, 2480, CT * 2, rng, cao=(120, 200)); c.restore()
+
+    def bo_trung(c):
+        rng = random.Random(14); c.save(); c.scale(0.8, 0.8)
+        N.hang_cay(c, 900, 1500, 1215, rng, cao=(220, 320)); N.hang_nha(c, 950, 1500, 1240, rng, cao=(170, 240)); c.restore()
+
+    def xuong_xa(c):
+        rng = random.Random(5); c.save(); c.translate(120, 990); c.scale(0.4, 0.4); N.ghe_go(c, 0, 0, 760, 140, rng, mau='#6e4428'); c.restore()
+
+    def lb_xa(c):
+        rng = random.Random(32)
+        for x, y, sz in ((160, 1180, 60), (560, 1260, 70), (980, 1330, 60)):
+            N.luc_binh(c, x, y, sz, rng, hoa=False)
+
+    def lb_gan(c):
+        rng = random.Random(31)
+        for x, y, sz in ((1000, 1860, 170), (60, 1900, 140)):
+            N.luc_binh(c, x, y, sz, rng)
+
+    return AS.Canh(AS.troi(mat_troi=(300, 560), chan_troi=CT, bang_mau='trua', seed=4),
+                   lop=[AS.Lop(bo_xa, z=6, mat_nuoc=CT, phan_chieu=0.55, chat_lieu=0.6),
+                        AS.Lop(xuong_xa, z=3.2, mat_nuoc=1000, chat_lieu=0.8),
+                        AS.Lop(bo_trung, z=2.4, mat_nuoc=992, chat_lieu=1.0), AS.Lop(lb_xa, z=1.4)],
+                   truoc=[AS.Lop(lb_gan, z=0.55)], chan_troi=CT, mat_troi=(300, 560))
+
+
+# ------------------------------------------------------------------ biển (Tập 4)
+def _bien():
+    CT, SUN = 1000, (780, 650)
+
+    def dao_xa(c):
+        rng = random.Random(61); c.save(); c.scale(0.5, 0.5)
+        for (x, w, h) in ((150, 700, 210), (650, 520, 150), (2050, 600, 190)):
+            for k in range(7):
+                N.khoi_tron(c, x + (k - 3) * w / 9, CT * 2 - h * (1 - abs(k - 3) / 4.5) * 0.6, w / 6, h * (1 - abs(k - 3) / 5),
+                            rng.choice(['#6f9a7a', '#7aa384', '#628c70']), vien=False, sang=0.4, toi=0.3)
+        c.restore()
+
+    def thuyen_xa(c):
+        rng = random.Random(62); c.save(); c.translate(980, 1062); c.scale(0.33, 0.33); N.ghe_go(c, 0, 0, 760, 140, rng, mau='#8a4a2a'); c.restore()
+
+    return AS.Canh(AS.troi(mat_troi=SUN, chan_troi=CT, bang_mau='trua', seed=12),
+                   lop=[AS.Lop(dao_xa, z=6, mat_nuoc=CT, phan_chieu=0.5, chat_lieu=0.4),
+                        AS.Lop(thuyen_xa, z=3.0, mat_nuoc=1075, chat_lieu=0.8)],
+                   chan_troi=CT, mat_troi=SUN, mau_nuoc_xa='#a9d6e6', mau_nuoc_gan='#3f8db3')
+
+
+def song_sau(c, t):
+    """Hai dải sóng phía sau nhân vật (bối cảnh 'bien'). Trả về yy(x): độ cao mặt sóng chính."""
+    song(c, t, 1210, 16, 380, 2.2, '#5fa8c8', '#3d86ad', pha=1.0)
+    return song(c, t, 1370, 26, 520, 2.6, '#4c9cc4', '#2f7aa6', pha=0.3)
+
+
+def song_truoc(c, t):
+    """Dải sóng trước nhân vật (che chân) – gọi cuối ve_truoc."""
+    song(c, t, 1560, 30, 600, 3.0, '#3f8fba', '#2a6f99', pha=2.1)
+
+
+_DUNG = {'cho_noi': _cho_noi, 'bau_troi': _bau_troi, 'ruong_lua': _ruong_lua, 'song': _song, 'bien': _bien}
+
+
+def lay(ten):
+    """Bối cảnh dựng sẵn (dựng lần đầu khoảng 3–5 giây, ~420 MB; các cảnh cùng bối cảnh dùng chung)."""
+    if ten not in _CACHE:
+        _CACHE[ten] = _DUNG[ten]()
+    return _CACHE[ten]
+
+
+# ------------------------------------------------------------------ máy quay theo mốc
+def may(t, moc, rung=(0.0, 0.0)):
+    """moc: [(giây, (fx, fy) điểm cảnh, (sx, sy) vị trí trên khung, zoom ≥ 1), ...] theo thứ tự thời gian.
+    Giữa 2 mốc nội suy mượt (ease). Trả về dict truyền vào canh.ve(**...)."""
+    if t <= moc[0][0]:
+        _, F, S, Z = moc[0]
+    elif t >= moc[-1][0]:
+        _, F, S, Z = moc[-1]
+    else:
+        for (t0, F0, S0, Z0), (t1, F1, S1, Z1) in zip(moc, moc[1:]):
+            if t0 <= t <= t1:
+                k = ease((t - t0) / max(1e-6, t1 - t0))
+                F = (lerp(F0[0], F1[0], k), lerp(F0[1], F1[1], k)); S = (lerp(S0[0], S1[0], k), lerp(S0[1], S1[1], k)); Z = lerp(Z0, Z1, k)
+                break
+    return AS.khung_may(F, S, max(1.0, Z), rung)
+
+
+def rung(t, t0, manh=12, dai=0.45):
+    """Rung máy tắt dần sau thời điểm t0 (tiếp đất, sấm…). Truyền vào may(..., rung=BC.rung(t, 3.05))."""
+    if not (t0 < t < t0 + dai):
+        return (0.0, 0.0)
+    k = (t0 + dai - t) / dai
+    return (manh * k * math.sin(t * 71), manh * 0.8 * k * math.cos(t * 59))
+
+
+# ------------------------------------------------------------------ diễn xuất mẫu
+def nhay(t, t0, cao=220, da=0.25, bay=0.6, dap=0.35):
+    """Pha nhảy chuẩn bắt đầu tại t0: lấy đà (nén 30%) → bật (duỗi, giữ đỉnh) → tiếp đất (nén) → ổn định.
+    Trả về dict: dy (cộng vào y nhân vật, âm = lên), squash, non_dy (nón bay trễ), bay (True khi đang trên không),
+    dat (True ngay lúc tiếp đất – để bắn nước/rung máy)."""
+    x = t - t0
+    out = dict(dy=0.0, squash=1.0, non_dy=0.0, bay=False, dat=False)
+    if x < 0:
+        return out
+    if x < da:
+        p = x / da; out.update(dy=30 * ease(p), squash=1 - 0.3 * ease(p))
+    elif x < da + bay:
+        p = (x - da) / bay
+        h = math.sin(math.pi * min(1.0, p * 1.15)) if p < 0.43 else (1.0 if p < 0.57 else math.sin(math.pi * (0.5 + (p - 0.57) / 0.86)))
+        out.update(dy=-cao * h, squash=1.2 - 0.2 * min(1, p * 2.2), bay=True)
+        out['non_dy'] = 10 * math.sin(math.pi * min(1, p / 0.42)) if p < 0.42 else -48 * math.sin(math.pi * (p - 0.42) / 0.58 * 0.9)
+    elif x < da + bay + dap:
+        p = (x - da - bay) / dap
+        out.update(dy=14 * math.sin(math.pi * p), squash=1 - 0.2 * math.sin(math.pi * p) * (1 - p), dat=p < 0.15)
+        out['non_dy'] = -48 * math.sin(math.pi * 0.9) * (1 - p)
+    else:
+        y = x - da - bay - dap
+        out.update(squash=1 + 0.03 * math.sin(y * 25) * max(0, 1 - y), non_dy=6 * math.sin(y * 22) * math.exp(-y * 6))
+    return out
