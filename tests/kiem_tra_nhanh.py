@@ -88,6 +88,24 @@ with tempfile.TemporaryDirectory() as td:
         loi.append(f'kiem_duyet_tu_dong.py: {e}')
         print(f'  LỖI kiem_duyet_tu_dong.py: {e}')
 
+# ĐX05: âm thanh lớp + nhạc chủ đề (chỉ tổng hợp âm, không render hình)
+try:
+    import numpy as np, am_thanh2 as A2, nhac_hatgao as NH, tempfile as _tf
+    for k in A2.NEN:
+        x = A2.NEN[k](2.0); assert np.isfinite(x).all() and 0.01 < np.sqrt((x ** 2).mean()) < 0.2, k
+    for ten in A2.BANK:
+        assert np.isfinite(A2.am(ten)).all(), ten
+    assert len(A2.am('hihi@giot')) < len(A2.am('hihi@gao')) < len(A2.am('hihi@caphe'))
+    nh = NH.tao(6.0, [(0.0, 'chu_ky'), (2.0, 'nen', 4.0), (4.0, 'ket')])
+    assert np.isfinite(nh).all() and np.abs(nh).max() > 0.5
+    with _tf.TemporaryDirectory() as td5:
+        A2.tron(os.path.join(td5, 'a.wav'), 6.0, [(1.0, 'oa@nep'), (2.0, 'go')], nhac_mang=nh, lang=[(3.0, 3.5)], nen_kieu='dong_que')
+        assert os.path.getsize(os.path.join(td5, 'a.wav')) > 900000
+    print('  OK  am_thanh2.py + nhac_hatgao.py: 4 nền, 14 âm, giọng riêng nhân vật, nhạc chủ đề, trộn 6 s')
+except Exception as e:
+    loi.append(f'ĐX05 âm thanh: {e}')
+    print(f'  LỖI ĐX05 âm thanh: {e}')
+
 # Bộ ánh sáng 2.5D (ĐX08): dựng cảnh mẫu chợ nổi, vẽ 2 khung (thường + đẩy máy vào)
 try:
     sys.path.insert(0, os.path.join(ROOT, 'thu_nghiem', 'DX08'))
