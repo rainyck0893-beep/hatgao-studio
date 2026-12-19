@@ -15,6 +15,15 @@ Dùng trong file tập (xem SKILL.md mục 3c):
                        bong=[(400, 1278, 70, 14, 0.45)], ve_chu=lambda c: caption_pop(c, '...', t, 0.2, 4.5),
                        may_x=40 * t)          # máy quay trượt sang phải 40 px/giây
 Hàm scene trả về ảnh BGR – core.frame() dùng thẳng ảnh này (không phủ giấy).
+
+MÁY VẼ NỀN MÀU NƯỚC (nâng cấp 19/12, mặc định TẮT nên tập cũ không đổi):
+    troi(..., mau_nuoc=1.0)          trời loang màu: vệt nước loang to nhỏ, mép loang đậm (hoa nước), mây mềm hơn
+    Lop(..., mau_nuoc=1.0)           lớp kiểu màu nước: mép lượn run tay, màu đọng đậm ở mép, hạt màu lắng, màu trong hơn
+    Lop(..., nguoc=(dx, dy, 0.8))    nắng ngược: viền sáng ấm ở mép lớp phía mặt trời (dx, dy: hướng tới mặt trời)
+    Lop(..., phan_chieu_nhieu=True)  bóng nước gãy theo nhiễu kéo ngang (thay các dải sọc đều)
+    Canh(..., giay=1.0)              vân giấy vẽ màu nước (thớ + hạt) phủ cả khung, nâng đáy tối như màu loãng
+    Canh.xuat_lop(thu_muc)           xuất từng lớp ra PNG để xem/kiểm tra chiều sâu
+Bối cảnh dựng sẵn dùng máy vẽ này: boi_canh 'cho_noi_vang'.
 """
 import math
 import numpy as np
@@ -64,6 +73,52 @@ def _hang_co_noi_dung(a):
     return (int(rows[0]), int(rows[-1]) + 1) if len(rows) else (0, 0)
 
 
+# ------------------------------------------------------------------ màu nước (19/12)
+def _nhieu_mem(h, w, co, seed, keo=(1.0, 1.0)):
+    """Nhiễu mượt -1..1, hạt cỡ 'co' px; keo=(sx, sy) kéo dãn hạt theo trục (vd. (4, 1) = vệt ngang)."""
+    r = np.random.default_rng(seed)
+    gh, gw = max(2, int(h / (co * keo[1]))), max(2, int(w / (co * keo[0])))
+    g = cv2.resize(r.normal(0, 1, (gh, gw)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
+    return g / (np.abs(g).max() + 1e-6)
+
+
+def mau_nuoc_lop(a, manh=1.0, seed=0, k=1):
+    """Biến lớp BGRA premultiplied (float32) thành kiểu màu nước: mép lượn run tay, màu đọng ở mép,
+    loang + hạt màu lắng, màu trong (pha nước) hơn. k: hệ số phóng của lớp (Lop.k)."""
+    hh, ww = a.shape[:2]
+    # 1) mép lượn: dời điểm ảnh theo nhiễu mượt (biên độ ~3 px)
+    dx = _nhieu_mem(hh, ww, 26 * k, seed + 1) * 3.0 * k * manh
+    dy = _nhieu_mem(hh, ww, 26 * k, seed + 2) * 3.0 * k * manh
+    yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32)
+    a = cv2.remap(a, xx + dx, yy + dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    al = a[:, :, 3] / 255.0
+    # 2) màu đọng ở mép mảng màu (vệt sậm mảnh phía trong mép)
+    mep = np.clip(al - cv2.GaussianBlur(al, (0, 0), 3.5 * k), 0, 1)
+    tong = cv2.GaussianBlur(np.abs(cv2.Laplacian(cv2.GaussianBlur(a[:, :, :3].mean(axis=2), (0, 0), 1.5 * k), cv2.CV_32F)), (0, 0), 1.2 * k)
+    tong = np.clip(tong / (np.percentile(tong[al > 0.5], 97) + 1e-6) if np.any(al > 0.5) else tong * 0, 0, 1)
+    dam = 1 - manh * (0.55 * mep + 0.12 * tong)
+    # 3) loang (vệt nước to) + hạt màu lắng (nhỏ)
+    loang = _nhieu_mem(hh, ww, 90 * k, seed + 3) * 0.10 + _nhieu_mem(hh, ww, 34 * k, seed + 4) * 0.05
+    hat = cv2.GaussianBlur(np.random.default_rng(seed + 5).normal(0, 1, (hh, ww)).astype(np.float32), (0, 0), 0.8 * k) * 0.04
+    dam = dam * (1 + manh * (loang + hat))
+    f = a[:, :, :3] * dam[..., None]
+    # 4) màu trong hơn: pha nhẹ về màu giấy (theo alpha, giữ premultiplied)
+    giay = np.float32([226, 240, 248])
+    f = f * (1 - 0.06 * manh) + giay * al[..., None] * 0.06 * manh
+    a[:, :, :3] = np.clip(f, 0, 255)
+    return a
+
+
+def van_giay(h, w, seed=7):
+    """Hệ số nhân vân giấy màu nước (H, W, 1) quanh 1: hạt mịn + thớ giấy + gợn lớn."""
+    r = np.random.default_rng(seed)
+    min_ = cv2.GaussianBlur(r.normal(0, 1, (h, w)).astype(np.float32), (0, 0), 0.9)
+    tho = cv2.GaussianBlur(r.normal(0, 1, (h, w)).astype(np.float32), (0, 0), sigmaX=6, sigmaY=1.2)
+    lon = _nhieu_mem(h, w, 160, seed + 1)
+    v = 1 + 0.030 * min_ / (np.abs(min_).std() * 3 + 1e-6) + 0.035 * tho / (np.abs(tho).std() * 3 + 1e-6) + 0.025 * lon
+    return v[..., None].astype(np.float32)
+
+
 # ------------------------------------------------------------------ trời
 BANG_MAU = {
     'binh_minh': dict(dinh='#86b2dc', giua='#f2cdb8', chan='#fde3bd', nang='#fff3d2', may_sang='#ffd7c2', may_toi='#d49fb0'),
@@ -72,8 +127,9 @@ BANG_MAU = {
 }
 
 
-def troi(mat_troi=(760, 640), chan_troi=820, bang_mau='binh_minh', may=True, seed=1):
-    """Ảnh trời BGR rộng WW: chuyển màu đỉnh→chân trời, quầng mặt trời, mây mềm sáng viền."""
+def troi(mat_troi=(760, 640), chan_troi=820, bang_mau='binh_minh', may=True, seed=1, mau_nuoc=0.0):
+    """Ảnh trời BGR rộng WW: chuyển màu đỉnh→chân trời, quầng mặt trời, mây mềm sáng viền.
+    mau_nuoc > 0: nền loang kiểu màu nước (vệt loang, mép loang đậm, mây nhoè)."""
     m = BANG_MAU[bang_mau]
     ys = np.linspace(0, 1, H, dtype=np.float32)[:, None]
     f = np.clip(ys * H / max(1, chan_troi), 0, 1)
@@ -115,6 +171,15 @@ def troi(mat_troi=(760, 640), chan_troi=820, bang_mau='binh_minh', may=True, see
         gan_nang = np.clip(1 - d / 700.0, 0, 1)[..., None]
         may_col = may_col + (nang - may_col) * gan_nang * 0.5
         img = img * (1 - mat * 0.9) + may_col * mat * 0.9
+    if mau_nuoc > 0:      # loang màu nước: vệt loang to + "hoa nước" (mép loang đậm) + mây nhoè vào nền
+        q = 4; h4, w4 = H // q, WW // q
+        n1 = _nhieu_mem(h4, w4, 70, seed + 11, keo=(1.6, 1.0)); n2 = _nhieu_mem(h4, w4, 22, seed + 12)
+        hoa = np.abs(n1 - 0.25) < 0.045                                  # đường viền vệt loang
+        hoa = cv2.GaussianBlur(hoa.astype(np.float32), (0, 0), 1.2)
+        k = (1 + mau_nuoc * (0.07 * n1 + 0.03 * n2) - mau_nuoc * 0.10 * hoa)
+        k = cv2.resize(k, (WW, H), interpolation=cv2.INTER_CUBIC)[..., None]
+        img = img * k
+        img = cv2.GaussianBlur(img, (0, 0), 2.2 * mau_nuoc)              # mây và nền nhoè như vẽ ướt
     # đĩa mặt trời
     img += (np.clip(1 - d / 46.0, 0, 1) ** 0.6)[..., None] * (255 - img) * 0.95
     return np.clip(img, 0, 255).astype(np.uint8)
@@ -126,7 +191,10 @@ class Lop:
     (có thì tạo bóng phản chiếu). suong/mo: None = tự tính theo z."""
     mau_suong = _hex('#f4dcc6')
 
-    def __init__(self, ve, z=1.0, mat_nuoc=None, phan_chieu=0.5, suong=None, mo=None, k=None, chat_lieu=0.0):
+    def __init__(self, ve, z=1.0, mat_nuoc=None, phan_chieu=0.5, suong=None, mo=None, k=None, chat_lieu=0.0,
+                 mau_nuoc=0.0, nguoc=None, phan_chieu_nhieu=False):
+        """mau_nuoc: 0..1 kiểu màu nước (mau_nuoc_lop). nguoc=(dx, dy, manh): viền nắng ngược phía mặt trời.
+        phan_chieu_nhieu: bóng nước gãy theo nhiễu thay vì sọc đều."""
         self.z = z; self.par = 1.0 / z
         self.k = k if k is not None else (2 if z < 2 else 1)       # lớp gần vẽ gấp đôi để zoom vẫn nét
         a = _ve_cairo(ve) if self.k == 1 else _ve_cairo(lambda c: (c.scale(self.k, self.k), ve(c)),
@@ -140,6 +208,14 @@ class Lop:
             bl = cv2.resize(r.normal(0, 1, (max(2, hh // 60), max(2, ww // 60))).astype(np.float32), (ww, hh), interpolation=cv2.INTER_CUBIC)
             m = 1 + chat_lieu * (0.07 * min_ + 0.10 * vet + 0.08 * bl)
             a[:, :, :3] *= m[..., None]
+        if mau_nuoc > 0:
+            a = mau_nuoc_lop(a, mau_nuoc, seed=int(z * 37), k=self.k)
+        if nguoc:              # nắng ngược: mép phía mặt trời sáng ấm (viền sáng mảnh + toả nhẹ)
+            ndx, ndy, nm = nguoc; al_ = a[:, :, 3] / 255.0; d_ = 6 * self.k
+            M = np.float32([[1, 0, ndx * d_], [0, 1, ndy * d_]])
+            vien = np.clip(al_ - cv2.warpAffine(al_, M, (al_.shape[1], al_.shape[0]), borderValue=0), 0, 1)
+            vien = cv2.GaussianBlur(vien, (0, 0), 1.6 * self.k) * al_
+            a[:, :, :3] += vien[..., None] * np.float32([150, 215, 255]) * nm
         h = (1 - math.exp(-0.16 * (z - 1))) if suong is None and z > 1 else (suong or 0.0)
         if h > 0:
             al = a[:, :, 3:4] / 255.0
@@ -162,8 +238,14 @@ class Lop:
             fade = np.clip(1 - yy / 380.0, 0, 1)
             # vệt gợn: dải sáng/tối xen kẽ dày dần theo khoảng cách → bóng gãy như mặt nước thật
             rr = np.random.default_rng(int(yw))
-            gon = np.clip(0.66 + 0.34 * np.sin(yy * (0.2 - 0.00018 * np.clip(yy, 0, 400)) + 2.2 * np.sin(yy * 0.037) + rr.uniform(0, 6)) * (0.6 + 0.4 * np.sin(yy * 0.011)), 0, 1)
-            gon = (gon * fade)[:, None, None]
+            if phan_chieu_nhieu:   # bóng gãy theo nhiễu kéo ngang: dày dần về gần, không thành dải đều
+                n_ = _nhieu_mem(H, WW, 9, int(yw) + 3, keo=(9.0, 1.0))
+                bac = np.clip((yy[:, None] / 380.0), 0, 1)
+                gon = np.clip(0.72 + 0.5 * n_ - 0.25 * bac * (n_ < -0.2), 0, 1) * fade[:, None]
+                gon = gon[..., None]
+            else:
+                gon = np.clip(0.66 + 0.34 * np.sin(yy * (0.2 - 0.00018 * np.clip(yy, 0, 400)) + 2.2 * np.sin(yy * 0.037) + rr.uniform(0, 6)) * (0.6 + 0.4 * np.sin(yy * 0.011)), 0, 1)
+                gon = (gon * fade)[:, None, None]
             r *= phan_chieu * gon
             r[:, :, :3] = r[:, :, :3] * 0.68 + _hex('#5f8f9a') * (r[:, :, 3:4] / 255.0) * 0.32
             # vệt tối mép nước ngay dưới vật
@@ -217,8 +299,10 @@ def to_bong_nhan_vat(a, huong=(0.55, -0.85), manh=1.0, co=1.0):
 # ------------------------------------------------------------------ cảnh
 class Canh:
     def __init__(self, troi_img, lop=(), truoc=(), chan_troi=820, mat_troi=(760, 640),
-                 mau_nuoc_xa='#cfe0dc', mau_nuoc_gan='#7fa9ad', nuoc=True, am=1.0, hao_quang=0.4, toi_vien=0.22, bao_hoa=1.22):
+                 mau_nuoc_xa='#cfe0dc', mau_nuoc_gan='#7fa9ad', nuoc=True, am=1.0, hao_quang=0.4, toi_vien=0.22, bao_hoa=1.22,
+                 giay=0.0):
         self.sky = troi_img; self.lop = sorted(lop, key=lambda l: -l.z); self.truoc = list(truoc)
+        self.giay = giay; self._vg = van_giay(H, W) if giay > 0 else None
         self.ct = int(chan_troi); self.sun = mat_troi; self.nuoc = nuoc
         self.hq = hao_quang; self.bh = bao_hoa
         # nước nền: trời lật + pha xanh dần về gần
@@ -341,12 +425,27 @@ class Canh:
             sang = cv2.subtract(nho, np.full_like(nho, 205))
             sang = cv2.GaussianBlur(sang, (0, 0), 9)
             khung = cv2.add(khung, cv2.resize(cv2.multiply(sang, np.full_like(sang, int(255 * self.hq)), scale=1 / 255.0 * 1.6), (W, H)))
+        if self.giay > 0:      # vân giấy + nâng đáy tối (màu nước không có đen đặc)
+            f = khung.astype(np.float32)
+            f = f * (1 + (self._vg - 1) * self.giay)
+            f = f * (1 - 0.035 * self.giay) + np.float32([214, 228, 238]) * 0.035 * self.giay
+            khung = np.clip(f, 0, 255).astype(np.uint8)
         if ve_chu is not None:
             b = np.empty((H, W, 4), np.uint8); b[:, :, :3] = khung; b[:, :, 3] = 255
             s = cairo.ImageSurface.create_for_data(memoryview(b.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4)
             ve_chu(cairo.Context(s)); s.flush()
             khung = np.ascontiguousarray(b[:, :, :3])
         return khung
+
+    def xuat_lop(self, thu_muc):
+        """Xuất trời và từng lớp (PNG có nền trong) để xem chiều sâu; tên file ghi z."""
+        import os
+        os.makedirs(thu_muc, exist_ok=True)
+        cv2.imwrite(os.path.join(thu_muc, 'troi.png'), self.sky)
+        for i, l in enumerate(self.lop + self.truoc):
+            a = l.img.astype(np.float32); al = a[:, :, 3:4] / 255.0
+            out = np.concatenate([np.where(al > 0, a[:, :, :3] / np.maximum(al, 1e-3), 0), a[:, :, 3:4]], 2)
+            cv2.imwrite(os.path.join(thu_muc, f'lop{i:02d}_z{l.z:.2f}.png'), np.clip(out, 0, 255).astype(np.uint8))
 
 
 def khung_may(diem, vi_tri=(540, 1100), zoom=1.0, rung=(0.0, 0.0)):

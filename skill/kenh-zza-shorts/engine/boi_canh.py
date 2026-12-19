@@ -16,6 +16,10 @@ from dao_cu import cum_may, bui_lua, song
 
 _CACHE = {}
 THONG_TIN = {
+    'cho_noi_vang': dict(chan_troi=860, mat_troi=(790, 640), ghe_lon_y=1200, cay_beo=(620, 1210, 700), xuong=(270, 1500, 1585),
+                         huong_nang=(0.4, -0.9),
+                         ghi_chu='chợ nổi HOÀNG HÔN vẽ kiểu MÀU NƯỚC (máy vẽ nền 19/12): giống cho_noi nhưng không lục bình gần (chừa chỗ cận cảnh), '
+                                 'cây bẹo cao 700 treo 6 trái, nắng ngược viền sáng, bóng nước gãy, vân giấy; dùng với nang_cap.hau_ky'),
     'cho_noi': dict(chan_troi=860, mat_troi=(790, 640), ghe_lon_y=1200, nep_tren_ghe=(900, 1055), xuong=(270, 1500, 1585),
                     khach_xa_z=1.8, khach_xa=[(150, 1035), (218, 1048), (285, 1030)], khach_gan=[(700, 1150), (1040, 1160)],
                     bong_ghe_lon=(860, 1372, 420, 16), huong_nang=(0.45, -0.9),
@@ -32,8 +36,11 @@ THONG_TIN = {
 
 
 # ------------------------------------------------------------------ chợ nổi (cảnh mẫu ĐX08)
-def _cho_noi():
+def _cho_noi(bang_mau='binh_minh', mau_nuoc=0.0, giay=0.0, co_luc_binh=True, beo_cao=660, treo=None, hao_quang=0.4, bao_hoa=1.22):
+    """Chợ nổi. Mặc định = bản ĐX08 cũ; mau_nuoc/giay > 0 bật máy vẽ nền màu nước (xem 'cho_noi_vang')."""
     CT, GY = 860, 1200
+    MN = dict(mau_nuoc=mau_nuoc, phan_chieu_nhieu=mau_nuoc > 0)
+    NG = dict(nguoc=(0.25, -0.97, 0.55 * mau_nuoc)) if mau_nuoc > 0 else {}
 
     def bo_xa(c):
         rng = random.Random(11); c.save(); c.scale(0.5, 0.5)
@@ -57,7 +64,7 @@ def _cho_noi():
             N.luc_binh(c, x, y, sz, rng, hoa=False)
 
     def ghe_lon_sau(c):
-        rng = random.Random(21); N.cay_beo(c, 620, GY + 10, 660, rng); N.ghe_go(c, 860, GY, 820, 170, rng, mau='#7a4a2a')
+        rng = random.Random(21); N.cay_beo(c, 620, GY + 10, beo_cao, rng, **({'treo': treo} if treo else {})); N.ghe_go(c, 860, GY, 820, 170, rng, mau='#7a4a2a')
 
     def ghe_lon_truoc(c):
         N.ghe_go(c, 860, GY, 820, 170, random.Random(21), mau='#7a4a2a', mui=False, hang=False)
@@ -72,13 +79,15 @@ def _cho_noi():
         for x, y, sz in ((900, 1830, 170), (80, 1880, 130), (620, 1905, 110)):
             N.luc_binh(c, x, y, sz, rng)
 
-    return AS.Canh(AS.troi(mat_troi=(790, 640), chan_troi=CT, seed=4),
-                   lop=[AS.Lop(bo_xa, z=6, mat_nuoc=CT, phan_chieu=0.55, chat_lieu=0.6),
-                        AS.Lop(ghe_xa, z=3.2, mat_nuoc=1000, chat_lieu=0.8), AS.Lop(bo_trung, z=2.4, mat_nuoc=992, chat_lieu=1.0),
-                        AS.Lop(ghe_giua, z=1.8, mat_nuoc=1150, chat_lieu=1.0), AS.Lop(lb_xa, z=1.4),
-                        AS.Lop(ghe_lon_sau, z=1.05, mat_nuoc=GY + 165, mo=0, chat_lieu=1.0)],
-                   truoc=[AS.Lop(ghe_lon_truoc, z=1.0, mo=0, chat_lieu=1.0), AS.Lop(lb_giua, z=0.8), AS.Lop(lb_gan, z=0.55)],
-                   chan_troi=CT, mat_troi=(790, 640))
+    return AS.Canh(AS.troi(mat_troi=(790, 640), chan_troi=CT, seed=4, bang_mau=bang_mau, mau_nuoc=mau_nuoc),
+                   lop=[AS.Lop(bo_xa, z=6, mat_nuoc=CT, phan_chieu=0.55, chat_lieu=0.6, **MN, **NG),
+                        AS.Lop(ghe_xa, z=3.2, mat_nuoc=1000, chat_lieu=0.8, **MN, **NG), AS.Lop(bo_trung, z=2.4, mat_nuoc=992, chat_lieu=1.0, **MN, **NG),
+                        AS.Lop(ghe_giua, z=1.8, mat_nuoc=1150, chat_lieu=1.0, **MN, **NG)]
+                       + ([AS.Lop(lb_xa, z=1.4, mau_nuoc=mau_nuoc)] if co_luc_binh else [])
+                       + [AS.Lop(ghe_lon_sau, z=1.05, mat_nuoc=GY + 165, mo=0, chat_lieu=1.0, **MN, **NG)],
+                   truoc=[AS.Lop(ghe_lon_truoc, z=1.0, mo=0, chat_lieu=1.0, mau_nuoc=mau_nuoc)]
+                         + ([AS.Lop(lb_giua, z=0.8), AS.Lop(lb_gan, z=0.55)] if co_luc_binh else []),
+                   chan_troi=CT, mat_troi=(790, 640), hao_quang=hao_quang, bao_hoa=bao_hoa, giay=giay)
 
 
 # ------------------------------------------------------------------ bầu trời (Tập 4)
@@ -217,7 +226,9 @@ def song_truoc(c, t):
     song(c, t, 1560, 30, 600, 3.0, '#3f8fba', '#2a6f99', pha=2.1)
 
 
-_DUNG = {'cho_noi': _cho_noi, 'bau_troi': _bau_troi, 'ruong_lua': _ruong_lua, 'song': _song, 'bien': _bien}
+_DUNG = {'cho_noi': _cho_noi,
+         'cho_noi_vang': lambda: _cho_noi('hoang_hon', mau_nuoc=1.0, giay=1.0, co_luc_binh=False, beo_cao=700,
+                                          treo=('khom', 'bi', 'dua', 'khom', 'dua', 'bi'), hao_quang=0.22, bao_hoa=1.1), 'bau_troi': _bau_troi, 'ruong_lua': _ruong_lua, 'song': _song, 'bien': _bien}
 
 
 def lay(ten):
