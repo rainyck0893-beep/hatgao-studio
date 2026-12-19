@@ -3,6 +3,7 @@ Original royalty-free background music: pentatonic plucks (dan tranh-like slides
 import numpy as np, wave, sys, random
 DUR = float(sys.argv[1]); SEED = int(sys.argv[2]); OUTP = sys.argv[3]
 MOOD = sys.argv[4] if len(sys.argv) > 4 else 'em'
+BPM_ARG = float(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5] not in ('', 'None') else None   # ĐX09
 VUI = MOOD == 'vui'
 SR = 44100; n = int(SR * DUR); out = np.zeros(n, np.float32)
 R = random.Random(SEED)
@@ -30,7 +31,7 @@ progs = [[[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]],
          [[41, 48, 57], [43, 50, 59], [48, 55, 64], [45, 52, 60]],
          [[45, 52, 60], [41, 48, 57], [48, 55, 64], [43, 50, 59]]]
 chords = progs[SEED % 3]
-bpm = R.choice([112, 116, 120]) if VUI else R.choice([68, 72, 76, 84]); beat = 60 / bpm; bar = beat * 4
+bpm = BPM_ARG or (120 if VUI else R.choice([68, 72, 76, 84])); beat = 60 / bpm; bar = beat * 4   # ĐX09: vui mặc định 120 (1 phách = 0,5 s)
 t = 0.0; k = 0
 while t < DUR - 0.5:
     d = min(bar * 2, DUR - t)
@@ -56,7 +57,7 @@ if VUI:
         t = np.arange(int(0.06 * SR)) / SR; nn = np.random.default_rng(3).normal(0, 1, len(t))
         return (0.06 * (nn - np.convolve(nn, np.ones(4) / 4, 'same')) * np.exp(-t * 60)).astype(np.float32)
     k = 0; tt = 0.0
-    while tt < DUR - 2.0:
+    while tt < DUR - 1.0:            # ĐX09: trống chạy tới gần cuối (trước tụt 2 s cuối)
         if k % 4 in (0, 2): add(kick(), tt)
         if k % 2 == 1: add(wood(R.choice([900, 1100])), tt)
         add(shaker(), tt + beat / 2)
@@ -68,7 +69,7 @@ ir = np.random.default_rng(1).normal(0, 1, len(ir_t)) * np.exp(-ir_t * 3.2); ir[
 N = 1 << (len(out) + len(ir) - 1).bit_length()
 wet = np.fft.irfft(np.fft.rfft(out, N) * np.fft.rfft(ir, N), N)[:len(out)]
 mix = out / (np.max(np.abs(out)) + 1e-9) * 0.8 + wet / (np.max(np.abs(wet)) + 1e-9) * 0.35
-fade = np.ones(n); fl = int(2.5 * SR); fade[-fl:] = np.linspace(1, 0, fl); fade[:int(0.3 * SR)] = np.linspace(0, 1, int(0.3 * SR))
+fade = np.ones(n); fl = int(1.5 * SR); fade[-fl:] = np.linspace(1, 0, fl); fade[:int(0.3 * SR)] = np.linspace(0, 1, int(0.3 * SR))
 mix = mix * fade; mix = mix / np.max(np.abs(mix)) * 0.7
 d = int(0.012 * SR)
 st = np.stack([mix, np.concatenate([np.zeros(d), mix[:-d]])], 1)

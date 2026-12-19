@@ -288,6 +288,15 @@ def cham(kq):
         d["Vùng an toàn"] = (None, "Không thấy hộp chữ lấn giao diện" if not vp else
                              "CẢNH BÁO: hộp đỏ lấn giao diện tại " + ", ".join(f"{t}s" for t in vp[:8]) +
                              " – Kiểm duyệt xem bảng khung: là chữ thật thì sửa, là nhân vật/đạo cụ thì bỏ qua")
+    db = kq.get("dong_bo")      # ĐX09: chỉ cảnh báo
+    if db is None:
+        d["Đồng bộ âm – hình"] = (None, "Không có file _nhip.json (render bằng make.py mới để có)")
+    else:
+        ghi = f"{db['so_sfx']} tiếng va chạm; lệch ngoài ngưỡng (-45…+125 ms): " + (
+            ", ".join(f"{n} {t:.2f}s ({o:+d} ms)" for t, n, o in db["lech"][:6]) if db["lech"] else "không")
+        if db["khong_thay_hinh"]:
+            ghi += "; không thấy chuyển động mạnh quanh: " + ", ".join(f"{n} {t:.2f}s" for t, n in db["khong_thay_hinh"][:6])
+        d["Đồng bộ âm – hình"] = (None, ("CẢNH BÁO: " if db["lech"] else "") + ghi)
     co_diem = [v[0] for v in d.values() if v[0] is not None]
     tb = sum(co_diem) / len(co_diem)
     dat = tb >= 4 and min(co_diem) >= 3
@@ -355,6 +364,38 @@ def cham_chu_khai_bao(chu):
     return d
 
 
+SFX_VA_CHAM = {'thud', 'pop', 'boing', 'crack', 'clink', 'click', 'plink', 'ding'}   # tiếng va chạm phải trùng hình
+
+
+def do_dong_bo(nhip, chuyen_dong):
+    """ĐX09: mỗi tiếng động (SFX khai báo) so với sự kiện hình gần nhất (±0,35 s).
+    Lệch = tiếng sớm hơn hình > 45 ms hoặc trễ hơn > 125 ms (ngưỡng phát hiện ITU-R BT.1359)."""
+    if not chuyen_dong:
+        return {"so_sfx": 0, "lech": [], "khong_thay_hinh": []}
+    ts = np.array([t for t, _ in chuyen_dong]); ms = np.array([m for _, m in chuyen_dong])
+    # sự kiện hình = chuyển động đổi đột ngột (va chạm dừng lại, bật lên, cắt cảnh): đỉnh của |Δ chuyển động|
+    e = np.abs(np.diff(ms, prepend=ms[0]))
+    dinh = []
+    for i in range(len(e)):
+        nen = np.median(np.r_[e[max(0, i - 7):i], e[i + 1:i + 8]]) if len(e) > 1 else 0
+        if e[i] >= 0.8 and e[i] >= 2.5 * nen and e[i] == e[max(0, i - 2):i + 3].max():
+            # chuyển động tắt đột ngột (va chạm dừng) → sự kiện ở khung trước đó; bùng lên (cắt cảnh, bật) → khung này
+            t_ev = ts[i - 1] if i > 0 and ms[i] < ms[i - 1] else ts[i]
+            dinh.append((t_ev, e[i]))
+    lech, khong, bo_qua = [], [], 0
+    for t_s, ten in nhip.get("sfx", []):
+        if ten not in SFX_VA_CHAM:          # whoosh, slide… thường đi trước chuyển động: không đo
+            bo_qua += 1; continue
+        gan = [(t, m) for t, m in dinh if abs(t - t_s) <= 0.35]
+        if not gan:
+            khong.append((t_s, ten)); continue
+        t_v = min(gan, key=lambda x: abs(x[0] - t_s))[0]
+        o = t_s - t_v
+        if o < -0.045 or o > 0.125:
+            lech.append((t_s, ten, round(o * 1000)))
+    return {"so_sfx": len(nhip.get("sfx", [])) - bo_qua, "lech": lech, "khong_thay_hinh": khong}
+
+
 def kiem_duyet(video, thu_muc, buoc=0.5, file_chu=None):
     os.makedirs(thu_muc, exist_ok=True)
     t0 = time.time()
@@ -367,6 +408,8 @@ def kiem_duyet(video, thu_muc, buoc=0.5, file_chu=None):
     cd = [v for t, v in cdong if t <= 1.0]
     kq["chuyen_dong_giay_dau"] = round(float(np.mean(cd)) if cd else 0.0, 3)
 
+    file_nhip = (file_chu or os.path.splitext(video)[0] + "_chu.json").replace("_chu.json", "_nhip.json")
+    kq["dong_bo"] = do_dong_bo(json.load(open(file_nhip, encoding="utf-8")), cdong) if os.path.exists(file_nhip) else None
     file_chu = file_chu or os.path.splitext(video)[0] + "_chu.json"
     nhat_ky = json.load(open(file_chu, encoding="utf-8")) if os.path.exists(file_chu) else None
     if nhat_ky is not None:      # ĐX11: chấm theo hộp chữ khai báo

@@ -164,6 +164,16 @@ Lưu ý:
 - Chữ tự vẽ bằng `c.show_text` không qua 4 hàm trên thì KHÔNG được ghi: gọi thêm `core.ghi_hop_chu(c, x0, y0, x1, y1, chu, mau_chu, mau_nen, loai)` ngay lúc vẽ.
 - Chưa bắt được chữ đè lên nhân vật (đè nón, che mặt): Kiểm duyệt vẫn xem bảng khung.
 
+### 3b-3. Nhịp nhạc và đồng bộ âm – hình (ĐX09)
+
+- Nhạc `MOOD = 'vui'` mặc định **120 BPM** (1 phách = 0,5 s). Đổi bằng `BPM = 112` trong file tập. Nhạc trầm (`em`) vẫn chọn ngẫu nhiên nếu không khai báo.
+- `make.py` in **CẢNH BÁO nhịp** khi cảnh không dài bội số 1 phách (0,5 s ở 120 BPM), kèm độ dài gợi ý; và **Gợi ý nhịp** khi SFX không nằm trên lưới nửa phách (0,25 s). Nên sửa để cắt cảnh và tiếng động rơi đúng phách.
+- `make.py` ghi thêm `<tên video>_nhip.json` (BPM, mốc cảnh, SFX). `kiem_duyet_tu_dong.py` đọc file này, so mỗi tiếng **va chạm** (thud, pop, boing, crack, clink, click, plink, ding) với sự kiện hình gần nhất (±0,35 s): tiếng sớm hơn hình > 45 ms hoặc trễ > 125 ms thì báo trong mục **"Đồng bộ âm – hình"** (chỉ cảnh báo, chưa tính điểm). whoosh/slide… không đo vì thường đi trước chuyển động.
+- Sự kiện hình = chuyển động đổi đột ngột (rơi chạm đất dừng lại, bật lên, cắt cảnh). Va chạm phải **dừng gọn** mới đo chính xác; chuyển động chậm dần (ease-out) vào chỗ chạm sẽ khó đo.
+- Đổi tên video sau loudnorm: dùng `--chu .../HatGao_TapNN_chu.json`, file `_nhip.json` được tìm cùng chỗ.
+- Nhạc mới không còn tụt 2 s cuối: trống chạy tới 1 s cuối, mờ dần 1,5 s.
+- Cảnh thử: `cd skill/kenh-zza-shorts/engine && PYTHONPATH=../../../thu_nghiem/DX09 python3 make.py thu_dong_bo /tmp/dx09.mp4 && python3 kiem_duyet_tu_dong.py /tmp/dx09.mp4` (tiếng thứ 2 cố ý sớm 267 ms).
+
 ## 3c. Ánh sáng, chiều sâu và nền chi tiết (ĐX08) – `engine/anh_sang.py`, `engine/nen_chi_tiet.py`
 
 Dùng cho MỌI tập mới. Cảnh không còn là một tờ giấy phẳng: dựng thành nhiều lớp theo độ sâu, có trời mây, nắng, sương xa, nước phản chiếu, bóng đổ, viền nắng trên nhân vật và máy quay 2.5D. **Mẫu đầy đủ, chạy được:** `thu_nghiem/DX08/canh_mau_chonoi.py` (chợ nổi 5 giây). Đọc file mẫu trước khi viết tập.
