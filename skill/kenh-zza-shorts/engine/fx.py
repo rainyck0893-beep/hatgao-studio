@@ -6,6 +6,7 @@ chữ bật kiểu truyện tranh, hoa giấy, vệt tốc độ, bụi khi ti�
 import math, random
 import cairocffi as cairo
 from core import rgb, ease, lerp, ellipse, rrect, star4, FONT, W, H, wrap
+import core as _core
 
 INK = (0.18, 0.13, 0.1, 1)
 
@@ -189,6 +190,8 @@ def pop_text(c, text, x, y, t, t0, hold=0.9, size=96, col='#ffffff', stroke='#c0
     tw = c.text_extents(text)[4]
     if bg is not None:
         burst(c, 0, -size * 0.32, max(tw * 0.68, size * 0.9), rgb(bg)[:3])
+    if 0.28 <= x_ <= hold:          # chỉ ghi lúc chữ đã đứng yên (bỏ pha phóng vọt)
+        _core.ghi_hop_chu(c, -tw / 2 - size * 0.1, -size * 1.05, tw / 2 + size * 0.1, size * 0.35, text, col, stroke, 'pop_text')
     c.move_to(-tw / 2, 0); c.text_path(text)
     c.set_line_join(cairo.LINE_JOIN_ROUND)
     c.set_source_rgba(*rgb(stroke)); c.set_line_width(size * 0.2); c.stroke_preserve()
@@ -215,6 +218,8 @@ def caption_pop(c, text, t, start, end, y=440, size=56):
     c.translate(540, y); c.scale(s, s); c.rotate(-0.015)
     rrect(c, -boxw / 2 + 8, -boxh / 2 + 12, boxw, boxh, 36); c.set_source_rgba(0.35, 0.15, 0.05, 0.25 * a); c.fill()
     rrect(c, -boxw / 2, -boxh / 2, boxw, boxh, 36); c.set_source_rgba(1, 0.99, 0.95, 0.94 * a); c.fill_preserve()
+    if t - start >= 0.35 and a > 0.5:
+        _core.ghi_hop_chu(c, -boxw / 2 - 3, -boxh / 2 - 3, boxw / 2 + 3, boxh / 2 + 3, text, '#4a2f17', '#fffcf2', 'caption_pop')
     c.set_source_rgba(*rgb('#e8913a', a)); c.set_line_width(6); c.stroke()
     for i, l in enumerate(lines):
         c.move_to(-widths[i] / 2, -boxh / 2 + 28 + size * 0.95 + i * lh)

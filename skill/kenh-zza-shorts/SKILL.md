@@ -155,6 +155,15 @@ Lưu ý:
 - Công cụ đo khách quan, không thay agent Kiểm duyệt: câu chuyện, cảm xúc, đúng thiết kế nhân vật vẫn do agent chấm.
 - Kiểm chứng 17/12: Tập 1 → 4,83 ĐẠT; Tập 2 bản đầu → -22 LUFS (lỗi thật, bản đầu đã bỏ sót), sau khi sửa → 4,83 ĐẠT; video mẫu lỗi cố ý (`thu_nghiem/DX04/tao_video_thu.py`) → 2,5 CHƯA ĐẠT.
 
+### 3b-2. Chấm chữ theo hộp chữ khai báo (ĐX11)
+
+- `make.py` tự ghi mọi hộp chữ vẽ bằng `caption`, `title_text` (core) và `pop_text`, `caption_pop` (fx) ra file `<tên video>_chu.json` cạnh video (giây, hộp điểm ảnh, màu chữ, màu nền/viền).
+- `kiem_duyet_tu_dong.py` thấy file này thì **tính điểm** 2 mục "Tương phản chữ bật" và "Vùng an toàn" theo hộp chữ thật, không còn nhận nhầm mặt nhân vật, khăn ca rô, bánh tét. Chữ lấn vùng giao diện quá 0,2 s bị 2 điểm, bắt buộc sửa. Báo cáo ghi rõ chữ nào, từ giây nào đến giây nào.
+- Nếu đã đổi tên video (vd. sau loudnorm ra `..._loud.mp4`), chỉ đường: `python3 kiem_duyet_tu_dong.py video_moi.mp4 --chu out/HatGao_TapNN_chu.json`.
+- Không có file `_chu.json` thì 2 mục chữ vẫn chỉ là cảnh báo như cũ.
+- Chữ tự vẽ bằng `c.show_text` không qua 4 hàm trên thì KHÔNG được ghi: gọi thêm `core.ghi_hop_chu(c, x0, y0, x1, y1, chu, mau_chu, mau_nen, loai)` ngay lúc vẽ.
+- Chưa bắt được chữ đè lên nhân vật (đè nón, che mặt): Kiểm duyệt vẫn xem bảng khung.
+
 ## 3c. Ánh sáng, chiều sâu và nền chi tiết (ĐX08) – `engine/anh_sang.py`, `engine/nen_chi_tiet.py`
 
 Dùng cho MỌI tập mới. Cảnh không còn là một tờ giấy phẳng: dựng thành nhiều lớp theo độ sâu, có trời mây, nắng, sương xa, nước phản chiếu, bóng đổ, viền nắng trên nhân vật và máy quay 2.5D. **Mẫu đầy đủ, chạy được:** `thu_nghiem/DX08/canh_mau_chonoi.py` (chợ nổi 5 giây). Đọc file mẫu trước khi viết tập.

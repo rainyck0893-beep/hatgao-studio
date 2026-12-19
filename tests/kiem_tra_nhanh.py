@@ -69,6 +69,21 @@ with tempfile.TemporaryDirectory() as td:
         _, tb_gia, dat_gia = kd.cham(kq_gia)
         assert dat_gia, f"nhân vật sát đáy làm video CHƯA ĐẠT ({tb_gia})"
         print(f"  OK  nhân vật sát đáy không chặn kết luận (hộp nghi lấn: {len(chu['vi_pham_vung_an_toan'])} khung, chỉ cảnh báo)")
+        # ĐX11: hộp chữ khai báo – chữ bật lấn lề phải phải bị bắt, chữ trong vùng an toàn thì không
+        import core, fx
+        core.NHAT_KY_CHU = []
+        s_, c_ = core.new_surface()
+        for k in range(30):
+            core.T_HIEN_TAI = k / 30
+            fx.pop_text(c_, 'GIỮA', 540, 800, k / 30, 0.0, hold=0.9)
+            fx.pop_text(c_, 'LẤN LỀ', 1010, 900, k / 30, 0.0, hold=0.9)
+        nk, core.NHAT_KY_CHU = core.NHAT_KY_CHU, None
+        chu2, _ = kd.do_chu_khai_bao(nk)
+        lan = {v[0] for v in chu2['vi_pham']}
+        assert lan == {'LẤN LỀ'}, f"hộp chữ khai báo bắt sai: {lan}"
+        d2 = kd.cham_chu_khai_bao(chu2)
+        assert d2['Vùng an toàn'][0] <= 2 and d2['Tương phản chữ bật'][0] == 5, d2
+        print(f"  OK  ĐX11 hộp chữ khai báo: bắt đúng chữ lấn lề ({chu2['giay_vi_pham']} s), tương phản {chu2['tuong_phan_thap_nhat']:.1f}:1")
     except Exception as e:
         loi.append(f'kiem_duyet_tu_dong.py: {e}')
         print(f'  LỖI kiem_duyet_tu_dong.py: {e}')

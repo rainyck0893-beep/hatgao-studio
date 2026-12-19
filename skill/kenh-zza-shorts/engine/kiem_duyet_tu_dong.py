@@ -274,7 +274,9 @@ def cham(kq):
     # nhận nhầm mặt nhân vật, khăn ca rô, bánh tét là chữ (Kiểm duyệt phát hiện 17/12).
     # Kiểm duyệt xem bang_khung.png: hộp xanh = trong vùng an toàn, hộp đỏ = lấn giao diện.
     chu = kq["chu"]
-    if not chu["so_hop"]:
+    if "giay_vi_pham" in chu:    # ĐX11: có nhật ký hộp chữ → 2 mục chữ được tính điểm
+        d.update(cham_chu_khai_bao(chu))
+    elif not chu["so_hop"]:
         d["Tương phản chữ bật"] = (None, "Không phát hiện chữ bật – Kiểm duyệt tự xem bảng khung")
         d["Vùng an toàn"] = (None, "Không phát hiện chữ – Kiểm duyệt tự xem bảng khung")
     else:
@@ -309,7 +311,51 @@ def do_chu(khung_mau):
              "thoi_diem_tp_thap": t_min, "vi_pham_vung_an_toan": vp}, hop_theo_t)
 
 
-def kiem_duyet(video, thu_muc, buoc=0.5):
+def _hex_bgr(h):
+    h = h.lstrip('#'); return (int(h[4:6], 16), int(h[2:4], 16), int(h[0:2], 16))
+
+
+def do_chu_khai_bao(nhat_ky, w=1080, h=1920):
+    """ĐX11: chấm chữ theo hộp chữ do make.py ghi (<video>_chu.json) – không nhận nhầm mặt/khăn/bánh là chữ.
+    Tương phản = màu chữ so với màu nền/viền khai báo; Vùng an toàn = hộp chữ lấn vùng giao diện Shorts > 2%."""
+    tp_min, t_tp, chu_tp, vp, hop_theo_t = None, None, None, [], {}
+    for e in nhat_ky:
+        x0, y0, x1, y1 = e["hop"]
+        b = (x0, y0, max(1, x1 - x0), max(1, y1 - y0))
+        hop_theo_t.setdefault(round(e["t"] * 2) / 2, []).append(b)
+        if e.get("mau_nen"):
+            tp = ti_le_tuong_phan(_hex_bgr(e["mau_chu"]), _hex_bgr(e["mau_nen"]))
+            if tp_min is None or tp < tp_min:
+                tp_min, t_tp, chu_tp = tp, e["t"], e["chu"]
+        if ngoai_vung_an_toan(b, w, h) > 0.02:
+            vp.append((e["t"], e["chu"], e["loai"]))
+    # gộp vi phạm theo từng chữ: (chữ, từ giây, đến giây)
+    gop = {}
+    for t, chu, loai in vp:
+        a = gop.setdefault((chu, loai), [t, t]); a[0] = min(a[0], t); a[1] = max(a[1], t)
+    return ({"so_hop": len(nhat_ky), "tuong_phan_thap_nhat": tp_min, "thoi_diem_tp_thap": t_tp, "chu_tp_thap": chu_tp,
+             "vi_pham": [(k[0], k[1], v[0], v[1]) for k, v in gop.items()],
+             "giay_vi_pham": round(len({round(t * 30) for t, _, _ in vp}) / 30.0, 2)}, hop_theo_t)
+
+
+def cham_chu_khai_bao(chu):
+    d = {}
+    tp = chu["tuong_phan_thap_nhat"]
+    if tp is None:
+        d["Tương phản chữ bật"] = (5, "Không có chữ có nền/viền khai báo")
+    else:
+        diem = 5 if tp >= TUONG_PHAN_TOI_THIEU else 4 if tp >= 3.0 else 3 if tp >= 2.2 else 2
+        d["Tương phản chữ bật"] = (diem, f"thấp nhất {tp:.1f}:1 – \"{chu['chu_tp_thap']}\" tại {chu['thoi_diem_tp_thap']:.1f}s "
+                                         f"(chuẩn ≥ {TUONG_PHAN_TOI_THIEU}:1; theo hộp chữ khai báo)")
+    g = chu["giay_vi_pham"]
+    diem = 5 if g == 0 else 3 if g <= 0.2 else 2 if g <= 1.5 else 1      # lấn lề > 0,2 s là lỗi phải sửa
+    d["Vùng an toàn"] = (diem, "Không hộp chữ nào lấn giao diện (theo hộp chữ khai báo)" if not g else
+                         f"Lấn giao diện tổng {g:.1f} s: " + "; ".join(f"\"{c}\" ({l}) {a:.1f}–{b:.1f}s"
+                                                                     for c, l, a, b in chu["vi_pham"][:6]))
+    return d
+
+
+def kiem_duyet(video, thu_muc, buoc=0.5, file_chu=None):
     os.makedirs(thu_muc, exist_ok=True)
     t0 = time.time()
     tt = thong_tin(video)
@@ -321,7 +367,13 @@ def kiem_duyet(video, thu_muc, buoc=0.5):
     cd = [v for t, v in cdong if t <= 1.0]
     kq["chuyen_dong_giay_dau"] = round(float(np.mean(cd)) if cd else 0.0, 3)
 
-    kq["chu"], hop_theo_t = do_chu(khung_mau)
+    file_chu = file_chu or os.path.splitext(video)[0] + "_chu.json"
+    nhat_ky = json.load(open(file_chu, encoding="utf-8")) if os.path.exists(file_chu) else None
+    if nhat_ky is not None:      # ĐX11: chấm theo hộp chữ khai báo
+        kq["chu"], hop_theo_t = do_chu_khai_bao(nhat_ky, tt.get("rong") or 1080, tt.get("cao") or 1920)
+        kq["chu"]["nguon"] = file_chu
+    else:                        # không có nhật ký: đoán từ ảnh, chỉ cảnh báo như cũ
+        kq["chu"], hop_theo_t = do_chu(khung_mau)
     anh = os.path.join(thu_muc, "bang_khung.png")
     ve_bang_khung(khung_mau, anh, hop_theo_t=hop_theo_t)
     diem, tb, dat = cham(kq)
@@ -352,9 +404,10 @@ def main():
     ap.add_argument("video")
     ap.add_argument("--ra", default=None, help="thư mục báo cáo")
     ap.add_argument("--buoc", type=float, default=0.5, help="giây giữa 2 khung trong bảng khung")
+    ap.add_argument("--chu", default=None, help="nhật ký hộp chữ make.py ghi (mặc định <video>_chu.json)")
     a = ap.parse_args()
     ra = a.ra or os.path.splitext(a.video)[0] + "_kiem_duyet"
-    kq = kiem_duyet(a.video, ra, a.buoc)
+    kq = kiem_duyet(a.video, ra, a.buoc, a.chu)
     print(open(os.path.join(ra, "bao_cao.md"), encoding="utf-8").read())
     sys.exit(0 if kq["dat"] else 1)
 
