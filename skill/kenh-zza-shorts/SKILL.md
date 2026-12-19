@@ -259,6 +259,17 @@ Lần sau chỉ cần `BC.lay('ten_moi')`.
 
 **Gửi Hộp thư mã:** chỉ gửi file tập (ngắn) và phần thư viện mới thêm, không gửi lại thư viện cũ.
 
+## 3e. Máy vẽ nền màu nước (ĐX10, do Duet làm 19/12) – `engine/anh_sang.py`, `engine/boi_canh.py`
+
+Mặc định TẮT, tập cũ không đổi. Bật bằng tham số:
+- `AS.troi(..., mau_nuoc=1.0)`: trời loang màu, mép loang đậm, mây nhoè.
+- `AS.Lop(..., mau_nuoc=1.0, nguoc=(dx, dy, 0.6), phan_chieu_nhieu=True)`: mép lớp run tay, màu đọng mép, viền nắng ngược phía mặt trời, bóng nước gãy theo nhiễu.
+- `AS.Canh(..., giay=1.0)`: vân giấy màu nước phủ cả khung. `Canh.xuat_lop(thu_muc)` xuất từng lớp ra PNG để kiểm tra chiều sâu.
+- Bối cảnh dựng sẵn: `BC.lay('cho_noi_vang')` (chợ nổi hoàng hôn kiểu màu nước, không lục bình gần để chừa chỗ cận cảnh). Toạ độ trong `BC.THONG_TIN['cho_noi_vang']`.
+- Đo trên máy 2 lõi: dựng bối cảnh khoảng 7 giây; video mẫu 4 giây 1080p khoảng 23 giây.
+- Cảnh mẫu: `cd skill/kenh-zza-shorts/engine && PYTHONPATH=../../../thu_nghiem/DX10 python3 make.py canh_mau_mau_nuoc out.mp4 --seed 10`.
+- Muốn bối cảnh khác kiểu màu nước: truyền `mau_nuoc`, `giay`, `nguoc` như hàm `_cho_noi` trong boi_canh.py.
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.
