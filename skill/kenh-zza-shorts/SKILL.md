@@ -289,6 +289,19 @@ Mặc định TẮT, tập cũ không đổi. Bật bằng tham số:
 - Cảnh mẫu: `cd skill/kenh-zza-shorts/engine && PYTHONPATH=../../../thu_nghiem/DX10 python3 make.py canh_mau_mau_nuoc out.mp4 --seed 10`.
 - Muốn bối cảnh khác kiểu màu nước: truyền `mau_nuoc`, `giay`, `nguoc` như hàm `_cho_noi` trong boi_canh.py.
 
+## 3f. Âm thanh lớp và nhạc chủ đề Hạt Gạo (ĐX05, Duet viết 19/12) – `engine/am_thanh2.py`, `engine/nhac_hatgao.py`, `engine/am_thanh_lop.py`
+
+Dùng thay phần nhạc của make.py khi muốn video "đã tai" hơn: nền không gian + tiếng động khớp hình + giọng nhân vật + nhạc chủ đề.
+1. Render hình như thường (`make.py`, ra video có nhạc cũ cũng được – bước 3 thay tiếng).
+2. Trong file tập khai báo:
+   - `SU_KIEN = [(giây, 'tên âm'), ...]` – âm: cheo, bom, go, rung_cay, vut, roi, ting, pop và giọng oa, hayza, hoang, hihi, haha, e. Giọng riêng nhân vật: thêm `@gao`, `@nep`, `@caphe`, `@giot` (vd. `'hihi@nep'`: trầm, chậm; `'hoang@giot'`: cao, nhanh).
+   - `NHAC_CHU_DE = [(0.0, 'nhan'), (0.6, 'chu_ky'), (2.5, 'nen', 7.0), (7.05, 'chu_ky_cat'), (9.0, 'ket')]` – chữ ký nhạc đàn bầu 1,8 s, dùng 3 lần mỗi tập: MỞ, GAG (bị cắt + "tưng"), KẾT. Xem đầu `nhac_hatgao.py`.
+   - `LANG = [(giây_đầu, giây_cuối)]` – đoạn tắt nhạc cho cú gag. `NEN_KIEU` = 'cho_noi' | 'dong_que' | 'mua' | 'bep' | None. `NHAC`, `NEN`: mức nhạc/nền.
+3. `cd skill/kenh-zza-shorts/engine && python3 am_thanh_lop.py <module tập> <video đã render> <ra.mp4> <seed>` – tự chuẩn -14 LUFS (2 lượt), giữ nguyên hình. Kiểm duyệt tự động chạy trên file ra, thêm `--chu <video đã render>_chu.json`.
+- Nhạc tự hạ khi nhân vật "nói" (né giọng). Mọi âm tự tổng hợp, không giọng người thật, không nhạc của ai.
+- Đo: video mẫu 8 s (hình + âm) khoảng 50 giây; ra -13,9 LUFS, đỉnh -2,2 dBFS.
+- Mẫu: `thu_nghiem/DX05/am_mau.py` (lệnh chạy ở đầu file).
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.
