@@ -183,6 +183,22 @@ def grain(c, x, y, s, rot=0.0, eyes=1.0, smile=0.6, wave=0.0, arm_up=0.0,
 # ---------------------------------------------------------------- captions
 FONT = 'Montserrat'
 
+# ---- ĐX11: nhật ký hộp chữ. make.py bật khi render (NHAT_KY_CHU = []), ghi ra <video>_chu.json;
+# kiem_duyet_tu_dong.py đọc để chấm Tương phản và Vùng an toàn theo hộp chữ thật, không đoán từ ảnh.
+NHAT_KY_CHU = None
+T_HIEN_TAI = 0.0
+
+
+def ghi_hop_chu(c, x0, y0, x1, y1, chu, mau_chu, mau_nen, loai):
+    """Ghi hộp chữ (toạ độ người dùng của c) đổi ra điểm ảnh khung. mau_nen None = chữ không có nền riêng."""
+    if NHAT_KY_CHU is None:
+        return
+    p = [c.user_to_device(x, y) for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1))]
+    xs, ys = [q[0] for q in p], [q[1] for q in p]
+    NHAT_KY_CHU.append(dict(t=round(T_HIEN_TAI, 3), hop=[round(min(xs)), round(min(ys)), round(max(xs)), round(max(ys))],
+                            chu=str(chu)[:40], mau_chu=mau_chu, mau_nen=mau_nen, loai=loai))
+
+
 def wrap(c, text, maxw):
     words = text.split(' ')
     lines, cur = [], ''
@@ -210,6 +226,8 @@ def caption(c, text, alpha, y=1395, size=54):
     bx, by = (W - boxw) / 2, y - boxh / 2
     rrect(c, bx + 6, by + 10, boxw, boxh, 34); c.set_source_rgba(0.25, 0.15, 0.05, 0.18 * alpha); c.fill()
     rrect(c, bx, by, boxw, boxh, 34); c.set_source_rgba(1, 0.985, 0.95, 0.88 * alpha); c.fill()
+    if alpha > 0.5:
+        ghi_hop_chu(c, bx, by, bx + boxw, by + boxh, text, '#4a2f17', '#fffbf2', 'caption')
     for i, l in enumerate(lines):
         tw = widths[i]
         c.move_to((W - tw) / 2, by + 28 + size * 0.95 + i * lh)
@@ -225,6 +243,8 @@ def title_text(c, text, alpha, y, size, col='#5a3a1c', weight=cairo.FONT_WEIGHT_
     for i, l in enumerate(lines):
         tw = c.text_extents(l)[4]
         x0, y0 = (W - tw) / 2, y + i * lh
+        if alpha > 0.5:
+            ghi_hop_chu(c, x0, y0 - size * 0.95, x0 + tw, y0 + size * 0.25, l, col, '#fffaeb' if glow else None, 'title_text')
         if glow:
             c.move_to(x0, y0); c.text_path(l)
             c.set_source_rgba(1, 0.98, 0.92, 0.9 * alpha); c.set_line_width(size * 0.22)
