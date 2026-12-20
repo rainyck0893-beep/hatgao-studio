@@ -106,6 +106,24 @@ except Exception as e:
     loi.append(f'ĐX05 âm thanh: {e}')
     print(f'  LỖI ĐX05 âm thanh: {e}')
 
+# ĐX12: áo nhạc theo dịp + chữ ký hụt (lõi 7 nốt không đổi)
+try:
+    import numpy as np, nhac_hatgao as NH
+    d12 = [(0.0, 'chu_ky'), (2.0, 'nen', 3.5), (3.5, 'chu_ky_hut'), (5.0, 'ket')]
+    goc = NH.tao(8.0, d12)
+    for ao in ('noel', 'tet', 'mua'):
+        x = NH.tao(8.0, d12, ao=ao)
+        assert np.isfinite(x).all() and 0.5 < np.abs(x).max() <= 0.81, ao
+        assert not np.allclose(x, goc), ao
+    try:
+        NH.tao(2.0, [(0.0, 'chu_ky')], ao='sai'); raise AssertionError('ao sai không báo lỗi')
+    except ValueError:
+        pass
+    print('  OK  nhac_hatgao.py ĐX12: áo noel/tet/mua, chu_ky_hut, báo lỗi áo sai')
+except Exception as e:
+    loi.append(f'ĐX12 áo nhạc: {e}')
+    print(f'  LỖI ĐX12 áo nhạc: {e}')
+
 # Bộ ánh sáng 2.5D (ĐX08): dựng cảnh mẫu chợ nổi, vẽ 2 khung (thường + đẩy máy vào)
 try:
     sys.path.insert(0, os.path.join(ROOT, 'thu_nghiem', 'DX08'))
@@ -136,6 +154,34 @@ try:
 except Exception as e:
     loi.append(f'boi_canh.py: {e}')
     print(f'  LỖI boi_canh.py: {e}')
+
+# nang_cap.py (nhân vật cận cảnh v2, nước, hậu kỳ) + render_song_song.py (render nhiều tiến trình, ghi _chu.json/_nhip.json)
+try:
+    import numpy as np, cairocffi as _cairo, nang_cap as NC
+    _s = _cairo.ImageSurface(_cairo.FORMAT_ARGB32, 1080, 1920); _c = _cairo.Context(_s)
+    for _kw in (dict(), dict(chan='cuoi', bun=1.0, bieu_cam='hoang'), dict(chan='bay', bieu_cam='thich', t=0.4)):
+        NC.gao2(_c, 540, 960, 205, **_kw)
+    NC.nep2(_c, 300, 960, 205, 'cuoi'); NC.bot(_c, 540, 1400, 0.3, 0.0); NC.gon(_c, 540, 1400, 0.5, 0.0)
+    _a = np.zeros((1920, 1080, 3), np.uint8) + 120
+    _b = NC.ve_chu_len(NC.hau_ky(_a, (790, 640), 0.5), lambda c: None)
+    assert _b.shape == (1920, 1080, 3)
+    _sach = NC.gao2.__code__.co_varnames
+    assert 'bun' in _sach, 'gao2 thiếu tham số bun'
+    with tempfile.TemporaryDirectory() as td:
+        _ra = os.path.join(td, 'rss.mp4')
+        r = subprocess.run([sys.executable, os.path.join(ENGINE, 'render_song_song.py'), 'mau_render_ngan', _ra, '2'],
+                           capture_output=True, text=True,
+                           env=dict(os.environ, PYTHONPATH=os.path.join(ROOT, 'thu_nghiem', 'hoc')))
+        assert r.returncode == 0, r.stderr[-400:]
+        import json as _json
+        _chu = _json.load(open(os.path.join(td, 'rss_chu.json')))
+        assert _chu and _json.load(open(os.path.join(td, 'rss_nhip.json')))['canh'] == [0.0], 'thiếu nhật ký chữ/nhịp'
+        _con = sorted(os.listdir(td))
+        assert _con == ['rss.mp4', 'rss_chu.json', 'rss_nhip.json'], f'còn file tạm {_con}'
+    print('  OK  nang_cap.py (gao2 bùn/cưỡi, nep2, nước, hậu kỳ) + render_song_song.py (2 tiến trình, _chu.json, dọn file tạm)')
+except Exception as e:
+    loi.append(f'nang_cap/render_song_song: {e}')
+    print(f'  LỖI nang_cap/render_song_song: {e}')
 
 print(f'Thời gian: {time.time() - t0:.1f} giây')
 if loi:
