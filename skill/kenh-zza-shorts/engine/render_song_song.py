@@ -26,6 +26,8 @@ if len(sys.argv) > 5:   # con: render khoảng khung [a, b)
         json.dump(core.NHAT_KY_CHU, fp, ensure_ascii=False)
     sys.exit(p.wait())
 os.makedirs(os.path.dirname(out), exist_ok=True)
+if "'" in out:
+    sys.exit("đường dẫn ra không được có dấu nháy đơn (danh sách nối của ffmpeg sẽ hỏng)")
 m = importlib.import_module(mod_name); from core import FPS
 n = sum(int(round(d * FPS)) for _, d in m.SCENES); P = max(1, min(P, n)); step = (n + P - 1) // P
 parts = [f'{out}.p{i}.mp4' for i in range(P)]
