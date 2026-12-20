@@ -287,3 +287,61 @@ def nhay(t, t0, cao=220, da=0.25, bay=0.6, dap=0.35):
         y = x - da - bay - dap
         out.update(squash=1 + 0.03 * math.sin(y * 25) * max(0, 1 - y), non_dy=6 * math.sin(y * 22) * math.exp(-y * 6))
     return out
+
+
+# ------------------------------------------------------------------ sân vườn miền Tây (Tập 5): nhà lá, hàng rào tre, cây gòn
+def _san_vuon(bang_mau='trua'):
+    import cairocffi as cairo
+    from core import rgb, ellipse, H
+    from dao_cu import nha_la, hang_rao_tre, cay_gon, day_den
+    CT, DAT = 1020, 1240
+    sun = (700, 300) if bang_mau == 'trua' else (230, 820)
+
+    def cay_xa(c):
+        rng = random.Random(71); c.save(); c.scale(0.5, 0.5); N.hang_cay(c, -380, 2500, CT * 2, rng, cao=(220, 360)); c.restore()
+
+    def nha(c):
+        nha_la(c, 40, 1185, 470, 330, random.Random(72))
+
+    def rao(c):
+        c.rectangle(-170, DAT - 6, 1420, 140); c.set_source_rgba(*rgb('#cfae7c')); c.fill()   # dải đất liền rào: che khe khi máy quay lia dọc
+        rng = random.Random(73); hang_rao_tre(c, -170, 1250, 1255, rng)
+        day_den(c, -170, 560, 1150, 0.0, vong=30, so=12, nhay=False)
+
+    def dat(c):
+        c.rectangle(-170, DAT, 1420, H - DAT)
+        g = cairo.LinearGradient(0, DAT, 0, H); g.add_color_stop_rgba(0, *rgb('#cfae7c')); g.add_color_stop_rgba(1, *rgb('#a7804f'))
+        c.set_source(g); c.fill()
+        rng = random.Random(74)
+        for i in range(90):                              # cỏ lún phún + sỏi
+            x = rng.uniform(-160, 1240); y = rng.uniform(DAT + 10, H - 20); k = 0.5 + (y - DAT) / (H - DAT)
+            if rng.random() < 0.7:
+                for j in range(4):
+                    c.move_to(x, y); c.line_to(x + rng.uniform(-10, 10) * k, y - rng.uniform(10, 26) * k)
+                    c.set_source_rgba(*rgb(rng.choice(['#7a9a3a', '#8aab45']))); c.set_line_width(3 * k); c.stroke()
+            else:
+                ellipse(c, x, y, 7 * k, 4 * k); c.set_source_rgba(0.55, 0.45, 0.35, 0.7); c.fill()
+
+    def gon(c):
+        cay_gon(c, 905, 1290, 1145, random.Random(75))
+
+    def co_gan(c):
+        rng = random.Random(76)
+        for x in (-60, 30, 1060, 1150):
+            for j in range(9):
+                a = rng.uniform(-0.6, 0.6); L = rng.uniform(110, 190)
+                c.move_to(x, 1960); c.curve_to(x + a * 30, 1960 - L * 0.5, x + a * L * 0.6, 1960 - L * 0.8, x + a * L, 1960 - L)
+                c.set_source_rgba(*rgb(rng.choice(['#5f8f3a', '#6fa045', '#557f32']))); c.set_line_width(9); c.stroke()
+
+    return AS.Canh(AS.troi(mat_troi=sun, chan_troi=CT, bang_mau=bang_mau, seed=7),
+                   lop=[AS.Lop(cay_xa, z=6, chat_lieu=0.4), AS.Lop(nha, z=2.4, chat_lieu=0.9), AS.Lop(rao, z=1.6, chat_lieu=0.6),
+                        AS.Lop(gon, z=1.15, mo=0, chat_lieu=0.5), AS.Lop(dat, z=1.0, mo=0, chat_lieu=0.7)],
+                   truoc=[AS.Lop(co_gan, z=0.6)], chan_troi=CT, mat_troi=sun, nuoc=False, hao_quang=0.3)
+
+
+THONG_TIN['san_vuon'] = dict(chan_troi=1020, dat_y=1240, chan_nv=1560, gon=(905, 1290, 1145), mat_troi=(700, 300), huong_nang=(0.5, -0.85),
+                             ghi_chu='sân đất y≥1240, chân nhân vật y≈1560; cây gòn gốc (905, 1290) cao 1145 ở z=1.15 – trái gòn vẽ động '
+                                     'bằng ve_xa=[(1.15, ham)] tại dao_cu.gon_trai(905, 1290, 1145); dây đèn hàng rào y≈1150 (z=1.6)')
+THONG_TIN['san_vuon_chieu'] = dict(THONG_TIN['san_vuon'], mat_troi=(230, 820), huong_nang=(-0.6, -0.7))
+_DUNG['san_vuon'] = lambda: _san_vuon('trua')
+_DUNG['san_vuon_chieu'] = lambda: _san_vuon('hoang_hon')

@@ -204,3 +204,263 @@ def sun_face(c, x, y, r, t):
     c.scale(r / 50, r / 50)
     face(c, eyes=-1, smile=1.0, mouth='wide', ex=15, ey=-6, cx=26, cy=8, my=10, cheek=0.8)
     c.restore()
+
+
+# ================================================================ Tập 5 – Noel miền Tây (sân vườn, cây gòn, đồ Noel)
+def _gon_canh(x, y, cao):
+    """Hình học cành cây gòn (cố định, không ngẫu nhiên): [(gốc x, gốc y, ngọn x, ngọn y, dày)]. Cành mọc ngang theo tầng."""
+    out = []
+    for i, f in enumerate((0.42, 0.55, 0.66, 0.77, 0.87, 0.95)):
+        L = 330 * (1 - f) + 70
+        for sd in (-1, 1):
+            yy = y - cao * f + (12 if sd > 0 else 0)
+            out.append((x, yy, x + sd * L, yy - 26 - 8 * i, max(5, 15 - 2 * i)))
+    return out
+
+
+def gon_trai(x, y, cao):
+    """Vị trí treo trái gòn (đầu cuống) trên các cành – dùng cho trai_gon trong ve_xa."""
+    pts = []
+    for k, (x0, y0, x1, y1, _) in enumerate(_gon_canh(x, y, cao)):
+        for f in ((0.55, 0.9) if k % 3 else (0.75,)):
+            pts.append((x0 + (x1 - x0) * f, y0 + (y1 - y0) * f + 4))
+    return pts
+
+
+def cay_gon(c, x, y, cao, rng):
+    """Cây gòn mùa khô: thân thẳng xám xanh có rễ bạnh, cành ngang theo tầng, lá thưa (trái vẽ riêng bằng trai_gon)."""
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.move_to(x - 75, y); c.curve_to(x - 40, y - 30, x - 30, y - 90, x - 28, y - 160)
+    c.line_to(x - 11, y - cao); c.line_to(x + 11, y - cao); c.line_to(x + 28, y - 160)
+    c.curve_to(x + 30, y - 90, x + 44, y - 30, x + 80, y); c.close_path()
+    g = cairo.LinearGradient(x - 40, 0, x + 40, 0)
+    g.add_color_stop_rgba(0, *rgb('#7c8a76')); g.add_color_stop_rgba(0.45, *rgb('#a9b5a0')); g.add_color_stop_rgba(1, *rgb('#6a7765'))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgba(0.3, 0.3, 0.25, 0.8); c.set_line_width(2.5); c.stroke()
+    for k in range(9):                                   # vân ngang trên thân
+        yy = y - 120 - k * cao * 0.08; c.move_to(x - 14, yy); c.curve_to(x - 4, yy - 4, x + 4, yy - 4, x + 14, yy)
+        c.set_source_rgba(0.35, 0.38, 0.32, 0.45); c.set_line_width(2); c.stroke()
+    for x0, y0, x1, y1, d in _gon_canh(x, y, cao):
+        c.move_to(x0, y0); c.curve_to(x0 + (x1 - x0) * 0.4, y0, x1 - (x1 - x0) * 0.2, y1 + 8, x1, y1)
+        c.set_source_rgba(*rgb('#77846f')); c.set_line_width(d); c.stroke()
+        for f in (0.45, 0.8):                            # cành con + vài chùm lá thưa
+            px, py = x0 + (x1 - x0) * f, y0 + (y1 - y0) * f
+            c.move_to(px, py); c.line_to(px + (x1 - x0) * 0.12, py - 30 - rng.uniform(0, 20))
+            c.set_source_rgba(*rgb('#77846f')); c.set_line_width(max(3, d * 0.5)); c.stroke()
+            if rng.random() < 0.45:                       # chùm lá xoè 5 lá nhỏ
+                lx, ly = px + (x1 - x0) * 0.12, py - 40
+                for k in range(5):
+                    c.save(); c.translate(lx, ly); c.rotate(-1.2 + k * 0.6); ellipse(c, 0, -14, 5, 14)
+                    c.set_source_rgba(*rgb(rng.choice(['#6f9446', '#86a854']))); c.fill(); c.restore()
+
+
+def bong(c, x, y, r, a=1.0):
+    """Một cụm bông gòn: nhiều chấm tròn trắng, đáy hơi xám xanh, có hạt đen nhỏ."""
+    for dx, dy, k in ((0, 0, 1.0), (-0.55, 0.15, 0.7), (0.55, 0.1, 0.72), (-0.2, -0.45, 0.66), (0.3, -0.4, 0.6), (0, 0.35, 0.7)):
+        ellipse(c, x + dx * r, y + dy * r, r * k * 0.62, r * k * 0.58)
+        g = cairo.RadialGradient(x + dx * r - r * 0.15, y + dy * r - r * 0.2, 1, x + dx * r, y + dy * r, r * k * 0.7)
+        g.add_color_stop_rgba(0, 1, 1, 1, a); g.add_color_stop_rgba(1, 0.84, 0.88, 0.94, a)
+        c.set_source(g); c.fill()
+    ellipse(c, x + r * 0.08, y + r * 0.05, r * 0.08, r * 0.06); c.set_source_rgba(0.2, 0.15, 0.12, 0.8 * a); c.fill()
+
+
+def bong_gon_bay(c, t, x0, x1, y0, y1, n=30, seed=5, toc=120, r=(14, 30), a=1.0, nguoc=False):
+    """Bông gòn bay xuống chậm, lắc lư như tuyết. nguoc=True: bay ngược lên (hiệu ứng tua lại)."""
+    rr = random.Random(seed); hh = y1 - y0
+    for i in range(n):
+        x = rr.uniform(x0, x1); ph = rr.random(); v = toc * rr.uniform(0.7, 1.3); s = rr.uniform(*r)
+        y = y0 + ((ph * hh + (-1 if nguoc else 1) * t * v) % hh)
+        bong(c, x + 40 * math.sin(t * rr.uniform(1.2, 2.2) + i), y, s, a)
+
+
+def trai_gon(c, x, y, s, nut=0.0, lac=0.0):
+    """Trái gòn treo từ (x, y): vỏ nâu xanh thuôn dài. nut 0→1: vỏ tách đôi, bông trắng bung ra."""
+    c.save(); c.translate(x, y); c.rotate(lac)
+    c.move_to(0, -6); c.line_to(0, s * 0.12); c.set_source_rgba(*rgb('#5f5a3a')); c.set_line_width(4); c.stroke()
+    cy = s * 0.12 + s * 0.5
+    if nut > 0:
+        bong(c, 0, cy, s * 0.42 * min(1, nut * 1.3))
+    for sd in ((0,) if nut <= 0 else (-1, 1)):
+        c.save(); c.translate(0, s * 0.12); c.rotate(sd * 0.55 * nut)
+        ellipse(c, sd * s * 0.06 * nut, s * 0.5, s * (0.17 if nut <= 0 else 0.1), s * 0.5)
+        g = cairo.LinearGradient(-s * 0.17, 0, s * 0.17, 0)
+        g.add_color_stop_rgba(0, *rgb('#6d6a34')); g.add_color_stop_rgba(0.4, *rgb('#a39553')); g.add_color_stop_rgba(1, *rgb('#5c4f2c'))
+        c.set_source(g); c.fill_preserve(); c.set_source_rgba(0.3, 0.22, 0.12, 0.9); c.set_line_width(2.4); c.stroke()
+        c.restore()
+    c.restore()
+
+
+def thiep_noel(c, x, y, s, rot=0.0, t=0.0):
+    """Thiệp Noel cảnh tuyết: trời đêm, đồi tuyết, người tuyết, cây thông phủ tuyết, tuyết rơi. s = bề rộng."""
+    w, h = s, s * 0.72
+    c.save(); c.translate(x, y); c.rotate(rot)
+    rrect(c, -w / 2 + 6, -h / 2 + 8, w, h, 12); c.set_source_rgba(0.2, 0.1, 0.05, 0.3); c.fill()
+    rrect(c, -w / 2, -h / 2, w, h, 12); c.set_source_rgba(*rgb('#c8343a')); c.fill()
+    m = w * 0.06; c.save(); rrect(c, -w / 2 + m, -h / 2 + m, w - 2 * m, h - 2 * m, 8); c.clip()
+    c.set_source_rgba(*rgb('#24406e')); c.paint()
+    c.move_to(-w / 2, h * 0.12); c.curve_to(-w * 0.2, -h * 0.05, w * 0.15, h * 0.2, w / 2, h * 0.02); c.line_to(w / 2, h); c.line_to(-w / 2, h)
+    c.close_path(); c.set_source_rgba(0.96, 0.98, 1, 1); c.fill()
+    tx, ty = w * 0.22, h * 0.15                          # cây thông phủ tuyết
+    for k in range(3):
+        yy = ty - k * h * 0.13; ww = w * (0.16 - k * 0.04)
+        c.move_to(tx, yy - h * 0.17); c.line_to(tx - ww, yy); c.line_to(tx + ww, yy); c.close_path()
+        c.set_source_rgba(*rgb('#2f7a4a')); c.fill()
+        c.move_to(tx - ww * 0.5, yy - h * 0.085); c.line_to(tx + ww * 0.5, yy - h * 0.085); c.set_source_rgba(1, 1, 1, 0.9); c.set_line_width(w * 0.02); c.stroke()
+    sx, sy = -w * 0.18, h * 0.12                         # người tuyết
+    for rr_, yy in ((w * 0.09, sy), (w * 0.065, sy - w * 0.13)):
+        ellipse(c, sx, yy, rr_, rr_); c.set_source_rgba(1, 1, 1, 1); c.fill_preserve(); c.set_source_rgba(0.6, 0.7, 0.85, 1); c.set_line_width(2); c.stroke()
+    c.move_to(sx, sy - w * 0.13); c.line_to(sx + w * 0.07, sy - w * 0.12); c.line_to(sx, sy - w * 0.115); c.close_path(); c.set_source_rgba(1, 0.55, 0.15, 1); c.fill()
+    for ex in (-1, 1):
+        ellipse(c, sx + ex * w * 0.022, sy - w * 0.15, 2.5, 2.5); c.set_source_rgba(0.1, 0.1, 0.1, 1); c.fill()
+    rr = random.Random(3)
+    for i in range(22):
+        px = rr.uniform(-w / 2, w / 2); py = -h / 2 + ((rr.random() * h + t * 40) % h)
+        ellipse(c, px, py, 3, 3); c.set_source_rgba(1, 1, 1, 0.9); c.fill()
+    c.restore(); c.restore()
+
+
+def ly_da_bao(c, x, y, s, nghieng=0.0):
+    """Ly đá bào siro dâu: ly thuỷ tinh, núi đá bào trắng xanh, siro đỏ chảy. (x, y) = đáy ly, s = chiều cao ly."""
+    c.save(); c.translate(x, y); c.rotate(nghieng)
+    c.move_to(-s * 0.28, -s); c.line_to(s * 0.28, -s); c.line_to(s * 0.2, 0); c.line_to(-s * 0.2, 0); c.close_path()
+    c.set_source_rgba(0.85, 0.95, 1, 0.55); c.fill_preserve(); c.set_source_rgba(0.35, 0.5, 0.6, 0.9); c.set_line_width(3); c.stroke()
+    c.move_to(-s * 0.32, -s * 0.98); c.curve_to(-s * 0.3, -s * 1.45, s * 0.3, -s * 1.45, s * 0.32, -s * 0.98); c.close_path()
+    c.set_source_rgba(0.97, 0.99, 1, 1); c.fill_preserve(); c.set_source_rgba(0.6, 0.72, 0.85, 1); c.set_line_width(2.5); c.stroke()
+    for dx in (-0.12, 0.05, 0.18):
+        c.move_to(s * dx, -s * 1.3); c.curve_to(s * dx + 6, -s * 1.15, s * dx - 4, -s * 1.05, s * dx + 2, -s * 0.9)
+        c.set_source_rgba(0.88, 0.15, 0.25, 0.9); c.set_line_width(s * 0.06); c.stroke()
+    c.restore()
+
+
+def day_den(c, x0, x1, y, t, vong=40, so=12, nhay=True):
+    """Dây đèn Noel võng giữa 2 điểm, bóng màu nhấp nháy lệch nhịp."""
+    c.move_to(x0, y); c.curve_to(x0 + (x1 - x0) * 0.3, y + vong * 1.3, x0 + (x1 - x0) * 0.7, y + vong * 1.3, x1, y)
+    c.set_source_rgba(0.2, 0.25, 0.18, 0.9); c.set_line_width(3); c.stroke()
+    mau = ('#ff4d4d', '#ffd23f', '#3ddc84', '#4dabff')
+    for i in range(so):
+        f = (i + 0.5) / so; px = x0 + (x1 - x0) * f; py = y + vong * 4 * f * (1 - f) + 10
+        sang = 0.55 + 0.45 * math.sin(t * 6 + i * 1.7) if nhay else 1.0
+        col = rgb(mau[i % 4])
+        ellipse(c, px, py, 16 * sang, 16 * sang); c.set_source_rgba(col[0], col[1], col[2], 0.25 * sang); c.fill()
+        ellipse(c, px, py, 6, 8); c.set_source_rgba(col[0], col[1], col[2], 0.6 + 0.4 * sang); c.fill()
+
+
+def den_ong_sao(c, x, y, r, mau='#e8423a'):
+    """Đèn ông sao 5 cánh treo hiên (trang trí Noel miền Tây), có tua giấy."""
+    c.move_to(x, y - r * 1.4); c.line_to(x, y - r); c.set_source_rgba(0.3, 0.25, 0.2, 1); c.set_line_width(2); c.stroke()
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5; rr = r if k % 2 == 0 else r * 0.45
+        (c.move_to if k == 0 else c.line_to)(x + rr * math.cos(a), y + rr * math.sin(a))
+    c.close_path(); c.set_source_rgba(*rgb(mau)); c.fill_preserve(); c.set_source_rgba(*rgb('#ffd23f')); c.set_line_width(r * 0.1); c.stroke()
+    for dx in (-0.4, 0, 0.4):
+        c.move_to(x + dx * r, y + r * 0.5); c.line_to(x + dx * r * 1.2, y + r * 1.5); c.set_source_rgba(*rgb('#ffd23f')); c.set_line_width(3); c.stroke()
+
+
+def nha_la(c, x, y, w, h, rng):
+    """Nhà lá miền Tây: vách ván, mái lá dừa nước dày, cửa, cửa sổ, đèn ông sao treo hiên. (x, y) = góc trái dưới."""
+    c.rectangle(x, y - h * 0.55, w, h * 0.55)
+    g = cairo.LinearGradient(0, y - h * 0.55, 0, y); g.add_color_stop_rgba(0, *rgb('#b98f5f')); g.add_color_stop_rgba(1, *rgb('#94693f'))
+    c.set_source(g); c.fill()
+    for k in range(int(w / 22)):
+        c.move_to(x + k * 22, y - h * 0.55); c.line_to(x + k * 22, y); c.set_source_rgba(0.35, 0.22, 0.12, 0.35); c.set_line_width(2); c.stroke()
+    rrect(c, x + w * 0.38, y - h * 0.42, w * 0.22, h * 0.42, 4); c.set_source_rgba(*rgb('#4a2f1c')); c.fill()
+    c.rectangle(x + w * 0.1, y - h * 0.4, w * 0.18, h * 0.16); c.set_source_rgba(*rgb('#3a2616')); c.fill()
+    c.rectangle(x + w * 0.72, y - h * 0.4, w * 0.18, h * 0.16); c.fill()
+    c.move_to(x - w * 0.12, y - h * 0.5); c.line_to(x + w * 0.5, y - h); c.line_to(x + w * 1.12, y - h * 0.5); c.close_path()
+    g = cairo.LinearGradient(0, y - h, 0, y - h * 0.5); g.add_color_stop_rgba(0, *rgb('#c9a45f')); g.add_color_stop_rgba(1, *rgb('#9c7a3f'))
+    c.set_source(g); c.fill()
+    for k in range(70):                                  # sợi lá trên mái
+        f = rng.random(); px = x - w * 0.1 + f * w * 1.2; py0 = y - h * 0.5 - (1 - abs(f - 0.5) * 2) * h * 0.5 * rng.uniform(0.2, 0.95)
+        c.move_to(px, py0); c.line_to(px + rng.uniform(-6, 6), py0 + rng.uniform(25, 55))
+        c.set_source_rgba(0.45, 0.32, 0.14, 0.45); c.set_line_width(2); c.stroke()
+    c.move_to(x - w * 0.12, y - h * 0.5); c.line_to(x + w * 1.12, y - h * 0.5); c.set_source_rgba(0.4, 0.28, 0.12, 0.9); c.set_line_width(5); c.stroke()
+    den_ong_sao(c, x + w * 0.49, y - h * 0.5 + 70, 36)
+
+
+def hang_rao_tre(c, x0, x1, y, rng, cao=120):
+    """Hàng rào tre: cọc đứng + 2 thanh ngang."""
+    for yy in (y - cao * 0.75, y - cao * 0.35):
+        c.move_to(x0, yy); c.line_to(x1, yy); c.set_source_rgba(*rgb('#a88d4f')); c.set_line_width(9); c.stroke()
+    x = x0
+    while x < x1:
+        hh = cao * rng.uniform(0.9, 1.1)
+        c.move_to(x, y); c.line_to(x, y - hh); c.set_source_rgba(*rgb('#b89b58')); c.set_line_width(12); c.stroke()
+        c.move_to(x, y - hh * 0.5); c.line_to(x, y - hh * 0.52); c.set_source_rgba(0.4, 0.3, 0.15, 0.8); c.set_line_width(12); c.stroke()
+        x += rng.uniform(38, 52)
+
+
+# ================================================================ Tập 6 (Duet 20/12): Chú Trâu + vũng bùn
+def trau(c, x, y, s, t=0.0, nam=0.0, lan=0.0, bieu_cam='ngai', chop=0.0, quay=0.0, nhai=True, bun=0.0):
+    """Chú Trâu (nhìn nghiêng, mặt quay về bên trái). (x, y) = điểm đất dưới giữa bụng, s = nửa dài thân (px).
+    Nhận diện: thân xám đá tròn trịa, sừng lưỡi liềm cong ra sau, sợi dây mũi đỏ nâu + chuông tre nhỏ ở cổ.
+    nam: 0 đứng → 1 nằm (gập chân, hạ thân); lan: nghiêng lăn (radian); quay: cúi đầu xuống (0..1); bun: lớp bùn trên thân."""
+    from nang_cap import mat2, _el
+    k = s / 100.0; ha = 62 * nam
+    c.save(); c.translate(x, y); c.scale(k, k)
+    da = '#5f6670'; bung = '#8a919a'; vien = (0.25, 0.22, 0.22)
+    for lx in (-62, -34, 42, 70):
+        dai = 72 * (1 - 0.85 * nam)
+        rrect(c, lx - 13, -72 + ha * 0.15, 26, dai + 4, 10); c.set_source_rgba(*rgb('#555b64')); c.fill_preserve()
+        c.set_source_rgba(*vien, 1); c.set_line_width(3); c.stroke()
+        if nam < 0.6:
+            rrect(c, lx - 14, -12 + ha * 0.1, 28, 14, 5); c.set_source_rgba(*rgb('#3a3d42')); c.fill()
+    c.translate(0, ha); c.rotate(lan)
+    a = 0.35 * math.sin(t * 3.1)
+    c.move_to(96, -128); c.curve_to(130, -110 + 20 * a, 126 + 30 * a, -70, 118 + 40 * a, -52)
+    c.set_source_rgba(*rgb('#4a5058')); c.set_line_width(7); c.stroke()
+    _el(c, 118 + 40 * a, -48, 9, 14); c.set_source_rgba(*rgb('#33363b')); c.fill()
+    _el(c, 0, -112, 102, 64)
+    g = cairo.LinearGradient(0, -176, 0, -48)
+    g.add_color_stop_rgba(0, *rgb('#727a85')); g.add_color_stop_rgba(0.55, *rgb(da)); g.add_color_stop_rgba(1, *rgb(bung))
+    c.set_source(g); c.fill_preserve(); c.save(); c.clip()
+    _el(c, -20, -150, 50, 14); c.set_source_rgba(1, 1, 1, 0.18); c.fill()
+    if bun > 0:
+        rr = random.Random(4)
+        c.rectangle(-120, -100, 240, 60); c.set_source_rgba(0.42, 0.29, 0.17, 0.85 * bun); c.fill()
+        for i in range(10):
+            _el(c, rr.uniform(-90, 90), rr.uniform(-160, -90), rr.uniform(8, 18), rr.uniform(6, 12))
+            c.set_source_rgba(0.42, 0.29, 0.17, 0.8 * bun); c.fill()
+    c.restore(); c.set_source_rgba(*vien, 1); c.set_line_width(3.5); c.stroke()
+    c.save(); c.translate(-92, -128); c.rotate(-0.55 * quay); c.translate(-30, 0)
+    for sd in (-1, 1):   # sừng lưỡi liềm
+        c.save(); c.translate(sd * 18, -34)
+        c.move_to(0, 0); c.curve_to(sd * 30, -6, sd * 52, -26, sd * 44, -58)
+        c.curve_to(sd * 40, -36, sd * 22, -18, sd * 2, -14); c.close_path()
+        c.set_source_rgba(*rgb('#efe3c6')); c.fill_preserve(); c.set_source_rgba(*vien, 1); c.set_line_width(3); c.stroke()
+        c.restore()
+    for sd in (-1, 1):   # tai
+        _el(c, sd * 44, -18, 17, 9); c.set_source_rgba(*rgb('#5b616b')); c.fill_preserve()
+        c.set_source_rgba(*vien, 1); c.set_line_width(2.5); c.stroke()
+        _el(c, sd * 44, -18, 9, 4); c.set_source_rgba(*rgb('#d99a9a')); c.fill()
+    _el(c, 0, 0, 44, 46); c.set_source_rgba(*rgb('#666d77')); c.fill_preserve()
+    c.set_source_rgba(*vien, 1); c.set_line_width(3.5); c.stroke()
+    n = 3 * math.sin(t * 9) if nhai else 0
+    _el(c, -2, 34 + n * 0.3, 34, 22 + n * 0.2); c.set_source_rgba(*rgb('#b9a7a3')); c.fill_preserve()
+    c.set_source_rgba(*vien, 1); c.set_line_width(3); c.stroke()
+    for sd in (-1, 1):
+        _el(c, sd * 12, 32, 4.5, 6); c.set_source_rgba(0.3, 0.2, 0.2, 1); c.fill()
+    c.arc(0, 40, 9, 0.2, math.pi - 0.2); c.set_source_rgba(*rgb('#9c3b2a')); c.set_line_width(3.5); c.stroke()   # dây mũi
+    c.save(); c.translate(0, -4); c.scale(1.45, 1.45); mat2(c, bieu_cam, (-0.4, 0.3 * quay), chop, ex=15, ey=-4, my=60, t=t); c.restore()
+    if bun > 0:
+        _el(c, 18, -30, 14, 8); c.set_source_rgba(0.42, 0.29, 0.17, 0.85 * bun); c.fill()
+    c.restore()
+    c.move_to(-78, -84); c.curve_to(-70, -62, -54, -62, -46, -84); c.set_source_rgba(*rgb('#9c3b2a')); c.set_line_width(4); c.stroke()
+    rrect(c, -70, -70, 16, 22, 4); c.set_source_rgba(*rgb('#d8b26a')); c.fill_preserve()
+    c.set_source_rgba(*vien, 1); c.set_line_width(2); c.stroke()
+    c.restore()
+
+
+def vung_bun(c, x, y, rx, ry, t=0.0, truoc=False):
+    """Vũng bùn ruộng. truoc=False: mặt bùn (vẽ trước nhân vật); True: mép bùn che phần dưới (vẽ sau nhân vật)."""
+    c.save()
+    if truoc:
+        c.rectangle(x - rx - 20, y + 4, 2 * rx + 40, ry + 40); c.clip()
+    ellipse(c, x, y + ry * 0.4, rx, ry)
+    g = cairo.LinearGradient(0, y - ry, 0, y + ry)
+    g.add_color_stop_rgba(0, *rgb('#8a6440')); g.add_color_stop_rgba(1, *rgb('#5e4026'))
+    c.set_source(g); c.fill()
+    for i in range(4):
+        ph = (t * 0.6 + i * 0.25) % 1
+        c.save(); c.translate(x - rx * 0.5 + i * rx * 0.33, y + ry * (0.1 + 0.3 * (i % 2))); c.scale(1, 0.2)
+        c.arc(0, 0, 20 + 40 * ph, 0, 2 * math.pi); c.restore()
+        c.set_source_rgba(1, 0.95, 0.85, 0.25 * (1 - ph)); c.set_line_width(2.5); c.stroke()
+    c.restore()

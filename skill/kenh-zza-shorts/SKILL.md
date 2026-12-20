@@ -260,6 +260,7 @@ def scene1(c, t, dur):
 - `ruong_lua`: ruộng lúa, bờ ruộng, nước ruộng.
 - `song`: sông, nhà sàn, lục bình.
 - `bien`: biển, đảo xa. Sóng động thì gọi `BC.song_sau(c, t)` trong ve_nhan_vat (trả về độ cao sóng `yy(x)`) và `BC.song_truoc(c, t)` cuối ve_truoc.
+- `san_vuon` / `san_vuon_chieu` (Tập 5, vào kho 21/12): sân vườn miền Tây trưa / chiều, nhà lá, hàng rào tre có dây đèn, cây gòn. Đất y ≥ 1240, chân nhân vật y ≈ 1560; trái gòn vẽ động bằng `ve_xa=[(1.15, ham)]` tại `dao_cu.gon_trai(905, 1290, 1145)`.
 
 **Nhân vật và đạo cụ dùng chung** (`dao_cu`):
 - `giot`: Giọt Mưa, có lọn xoăn trên đỉnh.
@@ -267,6 +268,9 @@ def scene1(c, t, dur):
 - `khach`: khách chợ tí hon có 4 kiểu đầu, biết chỉ tay.
 - Hiệu ứng: `vet_toc`, `hat_mua`, `hoi_nuoc`, `tia_set`, `chop`.
 - Đạo cụ: `cum_may`, `bui_lua`, `song`, `sun_face`.
+- Đạo cụ Noel – sân vườn (Tập 5): `cay_gon`, `gon_trai`, `trai_gon` (nứt bung), `bong`, `bong_gon_bay` (có `nguoc=True` bay ngược), `thiep_noel`, `ly_da_bao`, `day_den` (nhấp nháy), `den_ong_sao`, `nha_la`, `hang_rao_tre`.
+- Chú Trâu (Tập 6): `trau(c, x, y, s, t, nam, lan, bieu_cam, chop, quay, nhai, bun)` – thân xám đá, sừng lưỡi liềm, dây mũi đỏ nâu, chuông tre; `vung_bun(c, x, y, rx, ry, t, truoc)`. Mẫu dùng: `engine/ep06_trau.py`.
+- Mẫu 4 giây (san_vuon_chieu + Chú Trâu đằm bùn): `thu_nghiem/hoc/mau_tap5_6_4s.py`, render 4 tiến trình 23 giây, kiểm duyệt tự động 5,0/5 (-13,9 LUFS).
 - Đạo cụ nền nằm trong `nen_chi_tiet`. Hạt Nếp: `from ep01_hatnep import nep`.
 
 **Bối cảnh mới (vd. căn bếp, rừng tràm):**
@@ -311,7 +315,7 @@ Giữ nguyên lõi 7 nốt (nhận diện series), chỉ đổi "áo" quanh ch�
   - `'mua'`: giọt nước tí tách quanh chữ ký + mưa rì rào rất nhỏ dưới 'nen'.
 - Đoạn mới `(giây, 'chu_ky_hut')` (~1,8 s): 3 nốt + đàn bầu vuốt lên nhưng hụt đỉnh, tắt cụt bằng tiếng đồ vật của áo (Noel: chuông rơi lạch cạch; Tết: pháo tép; mưa: giọt nước; không áo: "tưng"). Dùng ở cú gag thay `'chu_ky_cat'` khi muốn khoảnh khắc âm thanh đáng nhớ. Không đặt giọng nhân vật trong 0,95–1,8 s sau mốc để tiếng đồ vật không bị đè.
 - Ví dụ Tập 8 Noel: `AO_NHAC = 'noel'`, `NHAC_CHU_DE = [(0.0, 'nhan'), (0.8, 'chu_ky'), (2.7, 'nen', 7.4), (7.4, 'chu_ky_hut'), (15.2, 'ket')]`.
-- Đo (21/12, sau Kiểm duyệt độc lập): với không khai báo áo, nhạc ra GIỐNG HỆT bản cũ; lõi giai điệu (dải 300–1.000 Hz) tương quan 0,998–1,000 với bản không áo; lớp áo nhỏ hơn nhạc 8–19 dB (không lấn giai điệu); tiếng đồ vật ở 'chu_ky_hut' thấp hơn thân chữ ký 5–11 dB (RMS); không vỡ tiếng (-18,1 đến -18,5 LUFS, đỉnh -1,9 dBTP trước chuẩn hoá). Mẫu 6 s qua am_thanh_lop: -14,1 LUFS, kiểm duyệt tự động 4,83 ĐẠT; tổng hợp nhạc 11,5 s khoảng 2 giây.
+- Đo (21/12, Xưởng tự đo; Kiểm duyệt độc lập chấm 4,0 rồi Xưởng sửa theo góp ý): với không khai báo áo, nhạc ra GIỐNG HỆT bản cũ; lõi giai điệu (dải 300–1.000 Hz) tương quan 0,998–1,000 với bản không áo; lớp áo nhỏ hơn nhạc 8–19 dB (không lấn giai điệu); tiếng đồ vật ở 'chu_ky_hut' thấp hơn thân chữ ký 5–11 dB (RMS); không vỡ tiếng (-18,1 đến -18,5 LUFS, đỉnh -1,9 dBTP trước chuẩn hoá). Mẫu 6 s qua am_thanh_lop: -14,1 LUFS, kiểm duyệt tự động 4,83 ĐẠT; tổng hợp nhạc 11,5 s khoảng 2 giây.
 - `am_thanh_lop.py` nay dùng thư mục tạm riêng `_am_*` (tempfile) cạnh file ra và tự xoá sau khi ghép.
 - Mẫu: `thu_nghiem/DX12/am_noel.py` (lệnh chạy ở đầu file).
 
