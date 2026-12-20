@@ -12,6 +12,15 @@ Mỗi tập dùng chữ ký 3 lần: MỞ (đầy đủ), GAG (bị cắt ngay t
 Đoạn: 'nhan' 1 nốt đàn bầu nhấn | 'chu_ky' chữ ký đầy đủ | 'nen' đệm nhẹ tới giây t1 (mảnh 3 nốt nhắc chữ ký mỗi 4 s)
       | 'chu_ky_cat' 3 nốt đầu rồi "tưng" (0,7 s) | 'truot' đàn bầu trượt Sol5 → Sol4 từ t0 tới t1 (vẽ theo cú rơi)
       | 'ket' chữ ký + ngân Sol, bass, song lang "cốc cốc" (2,8 s). Giữa các đoạn là im lặng (khoảng lặng hài).
+      | 'chu_ky_hut' (ĐX12) 3 nốt + đàn bầu vuốt lên nhưng hụt đỉnh, tắt cụt bằng TIẾNG ĐỒ VẬT của áo (Noel: chuông rơi
+        lạch cạch; Tết: pháo tép lẹt đẹt; mưa: giọt nước tí tách; không áo: "tưng") (~1,8 s).
+
+ÁO NHẠC THEO DỊP (ĐX12, Xưởng 21/12) – NH.tao(dur, doan, ra, ao='noel'|'tet'|'mua'|None). Lõi 7 nốt KHÔNG đổi (nhận diện
+series); áo chỉ thêm lớp nhạc cụ quanh 'chu_ky', 'ket' và 'nen':
+    'noel': chuông xe trượt lắc theo móc đơn + chuông ngân (glockenspiel) nhân đôi nốt đỉnh Sol6.
+    'tet' : trống lân "tùng – tùng – cắc" theo phách + chũm chọe ở nốt đỉnh + pháo tép ở cuối 'ket'.
+    'mua' : giọt nước tí tách (gảy cao, ngẫu nhiên) + tiếng mưa rì rào rất nhỏ dưới 'nen'.
+Trong file tập: AO_NHAC = 'noel' (am_thanh_lop.py tự truyền vào). Không khai báo thì như cũ.
 """
 import numpy as np, wave
 
@@ -113,6 +122,105 @@ def tung():
     return 0.25 * (np.sin(ph) + 0.4 * np.sin(2.01 * ph)) * np.exp(-t * 28) * (1 - np.exp(-t * 2000))
 
 
+# ---------------------------------------------------------------- áo nhạc theo dịp (ĐX12)
+_RNG_AO = np.random.default_rng(12)
+
+
+def chuong_lac(d=0.12, amp=0.32):
+    """Chuông xe trượt: 6 quả chuông nhỏ lệch tần 4,2–7,8 kHz va nhau, tắt nhanh."""
+    t = _t(d); s = np.zeros_like(t)
+    for f in _RNG_AO.uniform(4200, 7800, 6):
+        t0 = _RNG_AO.uniform(0, 0.02); m = t >= t0
+        s[m] += np.sin(2 * np.pi * f * (t[m] - t0)) * np.exp(-(t[m] - t0) * 45)
+    return amp * s / 6
+
+
+def chuong_ngan(m, d=0.9, amp=0.12):
+    """Glockenspiel: hoạ âm không điều hoà 1 : 2,76 : 5,4, tắt chậm."""
+    t = _t(d); f = mf(m)
+    return amp * (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * 2.76 * f * t) * np.exp(-t * 6)
+                  + 0.2 * np.sin(2 * np.pi * 5.4 * f * t) * np.exp(-t * 12)) * np.exp(-t * 3.5) * (1 - np.exp(-t * 3000))
+
+
+def chuong_roi():
+    """Chuông rơi lạch cạch: 4 cú va thưa dần, nhỏ dần (quả chuông rơi xuống sàn)."""
+    o = np.zeros(int(0.9 * SR)); t = 0.0
+    for k, gap in enumerate([0.0, 0.22, 0.16, 0.11]):
+        t += gap; s = chuong_lac(0.15, 0.35 * 0.6 ** k); i = int(t * SR); o[i:i + len(s)] += s[:len(o) - i]
+    return o
+
+
+def trong_lan(cao=1.0, amp=0.5):
+    """Trống lân "tùng": màng trống trầm 95 Hz trượt xuống + tiếng dùi."""
+    t = _t(0.35); f = 95 * cao * (1 + 0.6 * np.exp(-t * 25))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = np.sin(ph) * np.exp(-t * 9) + 0.3 * _RNG_AO.normal(0, 1, len(t)) * np.exp(-t * 120)
+    return amp * s
+
+
+def cac_trong(amp=0.35):
+    """Tiếng "cắc" gõ vành trống: gỗ khô cao."""
+    return song_lang(amp, 1.45)
+
+
+def chum_choe(amp=0.07):
+    """Chũm chọe (não bạt): nhiễu sáng lọc cao, ngân 0,6 s."""
+    t = _t(0.6); n = _RNG_AO.normal(0, 1, len(t)); n = n - np.convolve(n, np.ones(4) / 4, 'same')
+    return amp * n * np.exp(-t * 6) * (1 - np.exp(-t * 800))
+
+
+def phao_tep(n=6, amp=0.14):
+    """Pháo tép lẹt đẹt: n tiếng nổ nhỏ, khoảng cách ngẫu nhiên 50–110 ms."""
+    o = np.zeros(int((n * 0.12 + 0.1) * SR)); t = 0.0
+    for k in range(n):
+        L = int(0.03 * SR); s = _RNG_AO.normal(0, 1, L) * np.exp(-np.arange(L) / (0.004 * SR)) * amp * (0.7 + 0.3 * _RNG_AO.random())
+        i = int(t * SR); o[i:i + L] += s[:len(o) - i]; t += _RNG_AO.uniform(0.05, 0.11)
+    return o
+
+
+def giot_nuoc(amp=0.22):
+    """Giọt nước "tách": cao độ vuốt lên nhanh (bọt khí), tắt rất nhanh."""
+    t = _t(0.08); f = _RNG_AO.uniform(1400, 2600) * (1 + 1.2 * t / 0.08)
+    return amp * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 60)
+
+
+def mua_ri_rao(d, amp=0.03):
+    n = _RNG_AO.normal(0, 1, int(d * SR)); n = np.convolve(n, np.ones(3) / 3, 'same')
+    return amp * n
+
+
+def _ao_chu_ky(G, t0, ao, ket=False):
+    """Lớp áo quanh một lần chữ ký (đầy đủ) bắt đầu ở t0."""
+    if ao == 'noel':
+        for q in range(8 if not ket else 11):
+            G.them(chuong_lac(), t0 + q * D8)
+        G.them(chuong_ngan(91), t0 + 0.7)
+        if ket:
+            G.them(chuong_ngan(79, 1.6, 0.1), t0 + 1.84)
+    elif ao == 'tet':
+        for q, (k, a) in enumerate([('t', 1), ('t', 0.7), ('c', 1), ('t', 1)]):
+            G.them(trong_lan(1.0, 0.45 * a) if k == 't' else cac_trong(), t0 + q * B)
+        G.them(chum_choe(), t0 + 0.7)
+        if ket:
+            G.them(phao_tep(8), t0 + 1.9)
+    elif ao == 'mua':
+        for q in range(7):
+            G.them(giot_nuoc(0.18), t0 + q * D8 + _RNG_AO.uniform(0, 0.08))
+
+
+def _do_vat_hut(ao):
+    if ao == 'noel':
+        return chuong_roi() * 1.8
+    if ao == 'tet':
+        return phao_tep(6, 0.28)
+    if ao == 'mua':
+        o = np.zeros(int(0.6 * SR))
+        for k, t in enumerate([0.0, 0.17, 0.3]):
+            s = giot_nuoc(0.5 * 0.7 ** k); i = int(t * SR); o[i:i + len(s)] += s
+        return o
+    return tung()
+
+
 def _dem(G, t0, t1, nhe=1.0):
     """Đệm: bass ngân quãng 5 Sol2–Rê3 (ô nhịp lẻ xen Đô3–Sol3), đàn kìm móc đen, song lang 2 ô nhịp một lần ở cuối câu."""
     t = t0; k = 0
@@ -127,8 +235,13 @@ def _dem(G, t0, t1, nhe=1.0):
         t += B; k += 1
 
 
-def tao(dur, doan, ra=None):
-    """doan: [(giây, ten) hoặc (giây, ten, giây_kết)] – xem đầu file. Trả về mảng mono (ghi wav nếu có ra)."""
+def tao(dur, doan, ra=None, ao=None):
+    """doan: [(giây, ten) hoặc (giây, ten, giây_kết)] – xem đầu file. ao: None | 'noel' | 'tet' | 'mua' (ĐX12).
+    Trả về mảng mono (ghi wav nếu có ra)."""
+    if ao not in (None, 'noel', 'tet', 'mua'):
+        raise ValueError("ao phải là None, 'noel', 'tet' hoặc 'mua'")
+    global _RNG_AO
+    _RNG_AO = np.random.default_rng(12)      # mỗi lần tạo ra giống nhau (gọi lại cùng áo cho cùng kết quả)
     G = _Ghep(dur)
     for d in doan:
         t0, ten = d[0], d[1]; t1 = d[2] if len(d) > 2 else None
@@ -137,6 +250,10 @@ def tao(dur, doan, ra=None):
         elif ten == 'chu_ky':
             G.them(dan_bau(CHU_KY, 0.36), t0); G.them(bass(43, 1.9, 0.2), t0); G.them(bass(50, 1.9, 0.1), t0)
             G.them(song_lang(0.4), t0 + 1.35); G.them(song_lang(0.3, 1.1), t0 + 1.6)
+            _ao_chu_ky(G, t0, ao)
+        elif ten == 'chu_ky_hut':     # ĐX12: hụt đỉnh, tắt cụt bằng tiếng đồ vật của áo
+            G.them(dan_bau(CHU_KY[:3] + [(79, 0.25, 'luyen_len')], 0.36), t0)
+            G.them(_do_vat_hut(ao), t0 + 0.95)
         elif ten == 'nen':      # to hơn, tăng dần về cú gag, mỗi ô nhịp có câu đàn kìm ngũ cung (La, Mi) lấp chỗ trống
             tt = t0; o = 0
             while tt < t1 - 0.05:
@@ -146,6 +263,14 @@ def tao(dur, doan, ra=None):
                 for q, m in enumerate((64, 67) + cau):
                     if tt + 2.5 * B + q * D8 < t1 - 0.1:
                         G.them(dan_kim(m + 12, 0.45, 0.11 * nhe), tt + 2 * B + q * B / 2)
+                if ao == 'noel':
+                    for q in range(0, 8, 2):
+                        G.them(chuong_lac(0.1, 0.22), tt + q * D8)
+                elif ao == 'tet':
+                    G.them(trong_lan(1.0, 0.2), tt); G.them(trong_lan(1.0, 0.14), tt + 2 * B)
+                elif ao == 'mua':
+                    G.them(mua_ri_rao(min(4 * B, t1 - tt)), tt)
+                    G.them(giot_nuoc(0.1), tt + _RNG_AO.uniform(0, 4 * B))
                 tt += 4 * B; o += 1
         elif ten == 'chu_ky_cat':
             G.them(dan_bau(CHU_KY[:3], 0.36), t0); G.them(tung(), t0 + 0.7)
@@ -156,6 +281,7 @@ def tao(dur, doan, ra=None):
             G.them(bass(43, 2.8, 0.24), t0); G.them(bass(50, 2.8, 0.12), t0)
             G.them(dan_kim(67, 1.2, 0.1), t0 + 1.35); G.them(dan_kim(74, 1.2, 0.07), t0 + 1.35)
             G.them(song_lang(0.45), t0 + 1.35); G.them(song_lang(0.45), t0 + 1.6)
+            _ao_chu_ky(G, t0, ao, ket=True)
     o = G.o
     # san mức: đường bao RMS 0,4 s, chỗ có nhạc thì kéo về cùng mức (tăng tối đa +9 dB), chỗ im giữ im
     k = int(0.4 * SR); rms = np.sqrt(np.convolve(o ** 2, np.ones(k) / k, 'same')) + 1e-9

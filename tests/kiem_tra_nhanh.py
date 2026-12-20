@@ -106,6 +106,24 @@ except Exception as e:
     loi.append(f'ĐX05 âm thanh: {e}')
     print(f'  LỖI ĐX05 âm thanh: {e}')
 
+# ĐX12: áo nhạc theo dịp + chữ ký hụt (lõi 7 nốt không đổi)
+try:
+    import numpy as np, nhac_hatgao as NH
+    d12 = [(0.0, 'chu_ky'), (2.0, 'nen', 3.5), (3.5, 'chu_ky_hut'), (5.0, 'ket')]
+    goc = NH.tao(8.0, d12)
+    for ao in ('noel', 'tet', 'mua'):
+        x = NH.tao(8.0, d12, ao=ao)
+        assert np.isfinite(x).all() and 0.5 < np.abs(x).max() <= 0.81, ao
+        assert not np.allclose(x, goc), ao
+    try:
+        NH.tao(2.0, [(0.0, 'chu_ky')], ao='sai'); raise AssertionError('ao sai không báo lỗi')
+    except ValueError:
+        pass
+    print('  OK  nhac_hatgao.py ĐX12: áo noel/tet/mua, chu_ky_hut, báo lỗi áo sai')
+except Exception as e:
+    loi.append(f'ĐX12 áo nhạc: {e}')
+    print(f'  LỖI ĐX12 áo nhạc: {e}')
+
 # Bộ ánh sáng 2.5D (ĐX08): dựng cảnh mẫu chợ nổi, vẽ 2 khung (thường + đẩy máy vào)
 try:
     sys.path.insert(0, os.path.join(ROOT, 'thu_nghiem', 'DX08'))

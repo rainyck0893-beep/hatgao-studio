@@ -302,6 +302,19 @@ Dùng thay phần nhạc của make.py khi muốn video "đã tai" hơn: nền k
 - Đo: video mẫu 8 s (hình + âm) khoảng 50 giây; ra -13,9 LUFS, đỉnh -2,2 dBFS.
 - Mẫu: `thu_nghiem/DX05/am_mau.py` (lệnh chạy ở đầu file).
 
+### 3f-2. Áo nhạc theo dịp và chữ ký hụt (ĐX12, Xưởng 21/12) – nâng cấp `engine/nhac_hatgao.py`
+
+Giữ nguyên lõi 7 nốt (nhận diện series), chỉ đổi "áo" quanh chữ ký để mỗi dịp có dấu ấn âm thanh riêng.
+- Trong file tập: `AO_NHAC = 'noel'` | `'tet'` | `'mua'` (không khai báo = như cũ). `am_thanh_lop.py` tự truyền vào `NH.tao(..., ao=AO_NHAC)`.
+  - `'noel'`: chuông xe trượt lắc theo móc đơn + chuông ngân nhân đôi nốt đỉnh; 'nen' có chuông lắc nhẹ mỗi phách.
+  - `'tet'`: trống lân "tùng – tùng – cắc – tùng" + chũm chọe ở nốt đỉnh + pháo tép cuối 'ket'.
+  - `'mua'`: giọt nước tí tách quanh chữ ký + mưa rì rào rất nhỏ dưới 'nen'.
+- Đoạn mới `(giây, 'chu_ky_hut')` (~1,8 s): 3 nốt + đàn bầu vuốt lên nhưng hụt đỉnh, tắt cụt bằng tiếng đồ vật của áo (Noel: chuông rơi lạch cạch; Tết: pháo tép; mưa: giọt nước; không áo: "tưng"). Dùng ở cú gag thay `'chu_ky_cat'` khi muốn khoảnh khắc âm thanh đáng nhớ. Không đặt giọng nhân vật trong 0,95–1,8 s sau mốc để tiếng đồ vật không bị đè.
+- Ví dụ Tập 8 Noel: `AO_NHAC = 'noel'`, `NHAC_CHU_DE = [(0.0, 'nhan'), (0.8, 'chu_ky'), (2.7, 'nen', 7.4), (7.4, 'chu_ky_hut'), (15.2, 'ket')]`.
+- Đo (21/12, sau Kiểm duyệt độc lập): với không khai báo áo, nhạc ra GIỐNG HỆT bản cũ; lõi giai điệu (dải 300–1.000 Hz) tương quan 0,998–1,000 với bản không áo; lớp áo nhỏ hơn nhạc 8–19 dB (không lấn giai điệu); tiếng đồ vật ở 'chu_ky_hut' thấp hơn thân chữ ký 5–11 dB (RMS); không vỡ tiếng (-18,1 đến -18,5 LUFS, đỉnh -1,9 dBTP trước chuẩn hoá). Mẫu 6 s qua am_thanh_lop: -14,1 LUFS, kiểm duyệt tự động 4,83 ĐẠT; tổng hợp nhạc 11,5 s khoảng 2 giây.
+- `am_thanh_lop.py` nay dùng thư mục tạm riêng `_am_*` (tempfile) cạnh file ra và tự xoá sau khi ghép.
+- Mẫu: `thu_nghiem/DX12/am_noel.py` (lệnh chạy ở đầu file).
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.
