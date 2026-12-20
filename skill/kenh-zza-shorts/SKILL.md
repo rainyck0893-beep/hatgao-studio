@@ -315,6 +315,21 @@ Giữ nguyên lõi 7 nốt (nhận diện series), chỉ đổi "áo" quanh ch�
 - `am_thanh_lop.py` nay dùng thư mục tạm riêng `_am_*` (tempfile) cạnh file ra và tự xoá sau khi ghép.
 - Mẫu: `thu_nghiem/DX12/am_noel.py` (lệnh chạy ở đầu file).
 
+## 3g. Nhân vật cận cảnh v2, hiệu ứng nước, hậu kỳ và render song song (Duet viết 19–20/12, Xưởng đưa vào kho 21/12) – `engine/nang_cap.py`, `engine/render_song_song.py`
+
+Dùng cho mọi tập từ 21/12 (Chuẩn chất lượng 20/12, sheet "Hướng dẫn Duet" dòng 5). Từ nay lấy bản trong kho, không chép từ thư mục dự án hay dựng lại từ Hộp thư mã.
+- `from nang_cap import gao2, nep2, gon, bot, vet_xuong, hau_ky, ve_chu_len`.
+- **Nhân vật**: `gao2(c, x, y, s, bieu_cam, look, chop, tay_t, tay_p, chan, squash, rot, non_dy, non_tilt, t, mo_hoi, don_chan, tay_p_toi, chan_p_toi, bun)`, `nep2(...)` thay `core.grain` / `ep01_hatnep.nep` ở cảnh chính (s ≈ 205, Hạt Gạo chiếm 25–35% chiều cao khung).
+  - `bieu_cam`: vui, to_mo, thich, hoang, cuoi, ngai, tu_hao, nham. Đổi biểu cảm mỗi 1–2 giây, `chop` khoảng 3 giây một lần.
+  - `chan`: 'dung' | 'ngoi' | 'bay' | 'cuoi' (dạng chân khi cưỡi, Tập 6) | 'nhun'. Bám vật thì `tay_p_toi` / `chan_p_toi` (toạ độ cục bộ) để tay chân chạm vật.
+  - `bun` 0..1: Hạt Gạo lấm bùn thành màu gạo lứt (Tập 6), mặt bớt tái khi hoảng, có đốm bùn trên thân và nón.
+  - Bạn mới vẽ mặt bằng `mat2()`.
+- **Nước**: `gon` (vòng gợn, vẽ SAU thân xuồng), `bot` (nước bắn có trọng lực; cú lớn n=90, luc=1,9), `vet_xuong`.
+- **Hậu kỳ**: mọi khung trả về `ve_chu_len(hau_ky(img, vi_tri_mat_troi_tren_khung, t), ve_chu)` – chữ vẽ SAU hậu kỳ để luôn sắc.
+- **Render song song**: `cd engine; python3 render_song_song.py epNN_ten ../out/epNN_kt.mp4 4` → video KHÔNG tiếng, kèm `epNN_kt_chu.json` (ĐX11) và `epNN_kt_nhip.json` (ĐX09), tự xoá file tạm. Sau đó `python3 am_thanh_lop.py epNN_ten ../out/epNN_kt.mp4 ../out/HatGao_TapNN.mp4 <seed>` rồi `python3 kiem_duyet_tu_dong.py ../out/HatGao_TapNN.mp4 --chu ../out/epNN_kt_chu.json`.
+- Đo (21/12, máy 4 lõi): mẫu 5 giây `thu_nghiem/hoc/mau_nang_cap_5s.py` (đoạn gag tập mẫu chợ nổi, áo nhạc Noel + chữ ký hụt) render 59 giây bằng 4 tiến trình, ghép âm 2 giây; kiểm duyệt tự động 5,0/5 ĐẠT: -14,0 LUFS, đỉnh -1,4 dBTP, tương phản chữ thấp nhất 9,9:1, không lấn vùng an toàn. Máy 2 lõi: dùng 2 tiến trình, thời gian gần gấp đôi.
+- Mẫu đọc trước khi viết tập: `thu_nghiem/hoc/ep_thu_chonoi2.py` (clip chợ nổi 12,8 s dùng toàn bộ thư viện); lệnh chạy mẫu 5 s ở đầu `thu_nghiem/hoc/mau_nang_cap_5s.py`.
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.
