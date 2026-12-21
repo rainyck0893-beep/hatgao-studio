@@ -183,6 +183,27 @@ except Exception as e:
     loi.append(f'nang_cap/render_song_song: {e}')
     print(f'  LỖI nang_cap/render_song_song: {e}')
 
+# ĐX13: kiểm file tập trước render (nhịp truyện, vật trong khung, tiếng va chạm SU_KIEN)
+try:
+    import kiem_duyet_tu_dong as kd
+    kt = kd.kiem_tap(os.path.join(ROOT, 'thu_nghiem', 'DX13', 'tap_mau_dx13.py'))
+    assert kt['tong_giay'] == 12.0, kt['tong_giay']
+    assert kt['khoang_trong'] == [(1.5, 6.0)], f"đoạn trống nhịp sai {kt['khoang_trong']}"
+    assert abs(kt['lan1'] - 9.0) < 1e-6, f"LẦN 1 sai {kt['lan1']}"
+    vo, gao = kt['vat']
+    assert 'phải (cột nút)' in vo.get('loi', '') and vo.get('goi_y', '').startswith('dời F'), f'không bắt vớ lấn cột nút: {vo}'
+    assert gao.get('loi_cao') and gao['cao_thap_nhat'] < 0.25, f'không bắt nhân vật nhỏ: {gao}'
+    assert [n for _, n in kt['va_cham_su_kien']] == ['go', 'pop'], kt['va_cham_su_kien']
+    d = kd.cham_tap(kt)
+    assert all(v[0] is None and v[1].startswith('CẢNH BÁO') for v in d.values()), d
+    for f in sorted(glob.glob(os.path.join(ENGINE, 'ep*.py'))):   # mọi tập trong kho đọc được, không lỗi
+        kd.kiem_tap(f)
+    print(f"  OK  ĐX13 kiểm file tập: đoạn trống {kt['khoang_trong']}, LẦN 1 {kt['lan1']} s, vớ {vo['loi']}, Hạt Gạo {gao['cao_thap_nhat']:.0%}")
+except Exception as e:
+    loi.append(f'ĐX13 kiem_tap: {e}')
+    print(f'  LỖI ĐX13 kiem_tap: {e}')
+    traceback.print_exc()
+
 print(f'Thời gian: {time.time() - t0:.1f} giây')
 if loi:
     print('KẾT QUẢ: KHÔNG ĐẠT')

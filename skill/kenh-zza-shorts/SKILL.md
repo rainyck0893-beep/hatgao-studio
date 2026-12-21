@@ -174,6 +174,17 @@ Lưu ý:
 - Nhạc mới không còn tụt 2 s cuối: trống chạy tới 1 s cuối, mờ dần 1,5 s.
 - Cảnh thử: `cd skill/kenh-zza-shorts/engine && PYTHONPATH=../../../thu_nghiem/DX09 python3 make.py thu_dong_bo /tmp/dx09.mp4 && python3 kiem_duyet_tu_dong.py /tmp/dx09.mp4` (tiếng thứ 2 cố ý sớm 267 ms).
 
+### 3b-4. Kiểm file tập TRƯỚC render: nhịp truyện và vật trong khung (ĐX13)
+
+Chạy ở **Cổng 2**, mất dưới 1 giây, không cần render: `cd engine && python3 -I kiem_duyet_tu_dong.py --tap epNN_ten.py`. Công cụ chỉ **đọc file tập dạng văn bản** (ast), không chạy mã tập.
+- **Nhịp truyện:** gom mọi `pop_text` (giây thứ 5), `caption_pop` (giây thứ 3), `bong_thoai` (mốc `if a < t < b` bao quanh), tiếng lớn/giọng phản ứng trong `SU_KIEN` (pop, bom, go, hoang, oa, ting, haha, rung_cay) và mốc đổi cảnh theo `SCENES`. Cảnh báo đoạn **> 3 s không có nhịp mới** và **LẦN 1 sau giây 8** (khung Tập 8, Hướng dẫn Duet dòng 18). In dòng thời gian từng nhịp để Quản lý kênh đối chiếu đơn đặt hàng.
+- **Vật trong khung:** file tập khai báo hộp các vật chính theo toạ độ CẢNH:
+  `HOP_VAT = [('scene_gag', 4.5, 7.7, 'vớ Noel', (505, 1265, 705, 1625)), ('scene_gag', 0.0, 5.0, 'Hạt Gạo', (175, 1340, 325, 1560), True)]`
+  (tên hàm cảnh, từ giây – đến giây trong cảnh, tên vật, hộp x0, y0, x1, y1; `True` = nhân vật chính). Công cụ lấy mốc máy từ `BC.may(t, MOC_…)` của cảnh đó (MOC phải là danh sách số viết thẳng), quét mỗi 0,1 s và báo: lấn trái/phải/trên (lề 40/40/160 px), vào 330 px đáy, **lấn cột nút YouTube** (x > 930 khi y 1000–1700), nhân vật chính **< 25% chiều cao khung**. Kèm gợi ý toạ độ F mới cho mốc máy tệ nhất.
+- Cả hai là **cảnh báo** (không tính điểm Cổng 3). Có thể chạy kèm video: `python3 kiem_duyet_tu_dong.py out/HatGao_TapNN.mp4 --chu out/..._chu.json --tap epNN_ten.py` – báo cáo có thêm 2 mục, và tiếng **va chạm khai báo ở `SU_KIEN`** (pop, bom, go) được đưa vào mục "Đồng bộ âm – hình" (trước đây mục này báo 0 tiếng vì am_thanh_lop không ghi vào `_nhip.json`).
+- Đo trên Tập 8 bản 30 s (có thêm HOP_VAT): bắt đúng 3 lỗi buổi học 21/12 đo tay – vớ lấn cột nút 341 px ở 14,4 s, đoạn trống nhịp 2,4–5,4 s, Hạt Gạo chỉ cao 17% khung – gợi ý dời F về (505, 1420).
+- Thử: `python3 -I kiem_duyet_tu_dong.py --tap ../../../thu_nghiem/DX13/tap_mau_dx13.py` (file giả có lỗi cố ý).
+
 ## 3c. Ánh sáng, chiều sâu và nền chi tiết (ĐX08) – `engine/anh_sang.py`, `engine/nen_chi_tiet.py`
 
 Dùng cho MỌI tập mới. Cảnh không còn là một tờ giấy phẳng: dựng thành nhiều lớp theo độ sâu, có trời mây, nắng, sương xa, nước phản chiếu, bóng đổ, viền nắng trên nhân vật và máy quay 2.5D. **Mẫu đầy đủ, chạy được:** `thu_nghiem/DX08/canh_mau_chonoi.py` (chợ nổi 5 giây). Đọc file mẫu trước khi viết tập.
