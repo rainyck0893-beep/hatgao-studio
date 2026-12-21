@@ -11,14 +11,17 @@
   5. Chữ bật: độ tương phản chữ trắng / viền tối (WCAG)    – opencv
   6. Vùng an toàn Shorts: chữ không nằm dưới nút/giao diện – opencv
   7. Bảng khung mỗi 0,5 giây (ảnh PNG) để Kiểm duyệt xem   – opencv
+  8. (ĐX13, --tap) Nhịp truyện và Vật trong khung đọc từ FILE TẬP, chạy được TRƯỚC render (Cổng 2)
 
 Cách dùng:
-  python3 kiem_duyet_tu_dong.py video.mp4 [--ra thu_muc_bao_cao] [--buoc 0.5]
+  python3 kiem_duyet_tu_dong.py video.mp4 [--ra thu_muc_bao_cao] [--buoc 0.5] [--tap epNN_ten.py]
+  python3 kiem_duyet_tu_dong.py --tap epNN_ten.py        (Cổng 2: chỉ kiểm file tập, không cần video)
 Kết quả: <ra>/bao_cao.md, <ra>/bao_cao.json, <ra>/bang_khung.png
 Mã thoát: 0 nếu ĐẠT (điểm TB ≥ 4 và không mục nào < 3), 1 nếu CHƯA ĐẠT.
 Chỉ dùng ffmpeg, numpy, opencv. Không cần mạng.
 """
 import argparse
+import ast
 import json
 import os
 import re
@@ -297,6 +300,8 @@ def cham(kq):
         if db["khong_thay_hinh"]:
             ghi += "; không thấy chuyển động mạnh quanh: " + ", ".join(f"{n} {t:.2f}s" for t, n in db["khong_thay_hinh"][:6])
         d["Đồng bộ âm – hình"] = (None, ("CẢNH BÁO: " if db["lech"] else "") + ghi)
+    if kq.get("tap"):           # ĐX13: chỉ cảnh báo
+        d.update(cham_tap(kq["tap"]))
     co_diem = [v[0] for v in d.values() if v[0] is not None]
     tb = sum(co_diem) / len(co_diem)
     dat = tb >= 4 and min(co_diem) >= 3
@@ -364,7 +369,7 @@ def cham_chu_khai_bao(chu):
     return d
 
 
-SFX_VA_CHAM = {'thud', 'pop', 'boing', 'crack', 'clink', 'click', 'plink', 'ding'}   # tiếng va chạm phải trùng hình
+SFX_VA_CHAM = {'thud', 'pop', 'boing', 'crack', 'clink', 'click', 'plink', 'ding', 'bom', 'go'}   # tiếng va chạm phải trùng hình
 
 
 def do_dong_bo(nhip, chuyen_dong):
@@ -396,7 +401,227 @@ def do_dong_bo(nhip, chuyen_dong):
     return {"so_sfx": len(nhip.get("sfx", [])) - bo_qua, "lech": lech, "khong_thay_hinh": khong}
 
 
-def kiem_duyet(video, thu_muc, buoc=0.5, file_chu=None):
+# ---------------- ĐX13: kiểm file tập TRƯỚC render (Cổng 2) – đọc dạng văn bản, không import ----
+NHIP_NGUONG = 3.0           # giây; đoạn dài hơn mà không có nhịp mới (chữ bật, caption, thoại, tiếng lớn, đổi cảnh) → cảnh báo
+LAN1_TRE_NHAT = 8.0         # giây tuyệt đối; LẦN 1 phải trước mốc này (khung Tập 8)
+AM_LON = ('pop', 'bom', 'hoang', 'oa', 'ting', 'haha', 'go', 'rung_cay')   # tên am_thanh2 tính là nhịp
+AM_VA_CHAM = {'pop', 'bom', 'go'}           # tiếng va chạm trong SU_KIEN → đưa vào mục Đồng bộ âm – hình
+# vùng an toàn theo pixel 1080×1920 (thu_nghiem/hoc/khung_an_toan.py, Sổ tay bài 35)
+KH_TRAI, KH_PHAI, KH_TREN, KH_DAY = 40, 1040, 160, 1920 - 330
+KH_NUT_X, KH_NUT_Y = 930, (1000, 1700)      # cột nút YouTube bên phải
+CAO_CHINH_TOI_THIEU = 0.25                  # nhân vật chính ≥ 25% chiều cao khung
+
+
+def _so(n):
+    try:
+        v = ast.literal_eval(n)
+        return float(v) if isinstance(v, (int, float)) else None
+    except Exception:
+        return None
+
+
+def _hang(tree):
+    """Các hằng số cấp mô-đun gán bằng biểu thức literal (MOC…, HOP_VAT, SU_KIEN)."""
+    out = {}
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
+            try:
+                out[n.targets[0].id] = ast.literal_eval(n.value)
+            except Exception:
+                pass
+    return out
+
+
+def _ten_ham(call):
+    f = call.func
+    return f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else None
+
+
+def _khoang_if(node, cha, lech=None):
+    """Tìm 'if a < t < b' bao quanh node → a (giây trong cảnh). lech: {biến: hằng} của 'T = hằng + t' (xem _bien_lech)."""
+    while node in cha:
+        node = cha[node]
+        if isinstance(node, ast.If):
+            for c in ast.walk(node.test):
+                if isinstance(c, ast.Compare) and len(c.ops) == 2 and all(isinstance(o, (ast.Lt, ast.LtE)) for o in c.ops):
+                    a = _so(c.left)
+                    if a is not None:
+                        return a - _lech_cua(c.comparators[0], lech)
+    return None
+
+
+def _bien_lech(fn):
+    """Biến thời gian dời gốc trong hàm cảnh: 'T = 10.0 + t' (hoặc 't + 10.0') → {'T': 10.0}.
+    Tập viết theo kiểu này (vd ep_hai_xoai.py) ghi mốc chữ/máy theo T chứ không theo t của cảnh."""
+    out = {}
+    for n in ast.walk(fn):
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) \
+                and isinstance(n.value, ast.BinOp) and isinstance(n.value.op, ast.Add):
+            l, r = n.value.left, n.value.right
+            for k, bien in ((l, r), (r, l)):
+                v = _so(k)
+                if v is not None and isinstance(bien, ast.Name) and bien.id == 't':
+                    out[n.targets[0].id] = v
+    return out
+
+
+def _lech_cua(bieu_thuc, lech):
+    """Hằng dời gốc nếu đối số thời gian là biến trong lech, không thì 0."""
+    return (lech or {}).get(bieu_thuc.id, 0.0) if isinstance(bieu_thuc, ast.Name) else 0.0
+
+
+def _ease(x):
+    x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+
+
+def _may(t, moc):
+    """Như boi_canh.may (không rung): trả (F, S, Z)."""
+    if t <= moc[0][0]:
+        return moc[0][1:]
+    if t >= moc[-1][0]:
+        return moc[-1][1:]
+    for (t0, F0, S0, Z0), (t1, F1, S1, Z1) in zip(moc, moc[1:]):
+        if t0 <= t <= t1:
+            k = _ease((t - t0) / max(1e-6, t1 - t0)); L = lambda a, b: a + (b - a) * k
+            return (L(F0[0], F1[0]), L(F0[1], F1[1])), (L(S0[0], S1[0]), L(S0[1], S1[1])), max(1.0, L(Z0, Z1))
+    return moc[-1][1:]
+
+
+def _hop_man(F, S, Z, h):
+    return ((h[0] - F[0]) * Z + S[0], (h[1] - F[1]) * Z + S[1], (h[2] - F[0]) * Z + S[0], (h[3] - F[1]) * Z + S[1])
+
+
+def _loi_khung(h):
+    x0, y0, x1, y1 = h; ra = {}
+    phai = KH_NUT_X if (y1 > KH_NUT_Y[0] and y0 < KH_NUT_Y[1]) else KH_PHAI
+    if x1 > phai: ra['phải' + (' (cột nút)' if phai == KH_NUT_X else '')] = x1 - phai
+    if x0 < KH_TRAI: ra['trái'] = KH_TRAI - x0
+    if y0 < KH_TREN: ra['trên'] = KH_TREN - y0
+    if y1 > KH_DAY: ra['đáy'] = y1 - KH_DAY
+    return ra
+
+
+def _goi_y_F(F, S, Z, h):
+    """Dời F theo x để hộp vào vùng an toàn (giữ S, Z); None nếu hộp rộng hơn vùng."""
+    x0, y0, x1, y1 = _hop_man(F, S, Z, h)
+    phai = KH_NUT_X if (y1 > KH_NUT_Y[0] and y0 < KH_NUT_Y[1]) else KH_PHAI
+    if x1 - x0 > phai - KH_TRAI:
+        return None
+    d = (x1 - phai) if x1 > phai else (x0 - KH_TRAI) if x0 < KH_TRAI else 0.0
+    return round(F[0] + d / Z), round(F[1])
+
+
+def kiem_tap(file_tap, nguong=NHIP_NGUONG, buoc=0.1):
+    """Đọc file tập (văn bản) → nhịp truyện + vật trong khung + tiếng va chạm SU_KIEN. Không cần render."""
+    src = open(file_tap, encoding="utf-8").read()
+    tree = ast.parse(src)
+    hang = _hang(tree)
+    cha = {c: p for p in ast.walk(tree) for c in ast.iter_child_nodes(p)}
+    canh, off, bd = [], {}, 0.0
+    for n in tree.body:            # SCENES = [(scene_x, 8.0), ...]
+        if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'SCENES':
+            for e in n.value.elts:
+                ten, d = e.elts[0].id, _so(e.elts[1]) or 0.0
+                canh.append((ten, d)); off[ten] = bd; bd += d
+    tong = bd
+    ev = [(off[t], 'cảnh ' + t) for t, _ in canh]
+    moc_canh, moc_lech, lech_canh = {}, {}, {}
+    for fn in tree.body:
+        if not (isinstance(fn, ast.FunctionDef) and fn.name in off):
+            continue
+        o = off[fn.name]
+        lech = _bien_lech(fn)
+        lech_canh[fn.name] = lech
+        for c in ast.walk(fn):
+            if not isinstance(c, ast.Call):
+                continue
+            ten = _ten_ham(c)
+            chu = c.args[1].value if len(c.args) > 1 and isinstance(c.args[1], ast.Constant) and isinstance(c.args[1].value, str) else None
+            t = None
+            if ten == 'pop_text' and len(c.args) > 5:
+                t = _so(c.args[5]); loai = 'chữ'
+                t = None if t is None else t - _lech_cua(c.args[4], lech)
+            elif ten == 'caption_pop' and len(c.args) > 3:
+                t = _so(c.args[3]); loai = 'caption'
+                t = None if t is None else t - _lech_cua(c.args[2], lech)
+            elif ten == 'bong_thoai':
+                t = _khoang_if(c, cha, lech); loai = 'thoại'
+            elif ten == 'may' and len(c.args) > 1 and isinstance(c.args[1], ast.Name):
+                moc_canh[fn.name] = c.args[1].id
+                moc_lech[fn.name] = _lech_cua(c.args[0], lech)
+            if t is not None and chu is not None:
+                ev.append((o + t, f"{loai} {chu.replace(chr(10), ' ')}"))
+    su_kien = hang.get('SU_KIEN') or []
+    am = [(float(e[0]), str(e[1])) for e in su_kien if isinstance(e, tuple) and len(e) >= 2]
+    ev += [(a, 'âm ' + b) for a, b in am if b.split('@')[0] in AM_LON]
+    ev.sort()
+    mocs = sorted(set([0.0, tong] + [round(t, 3) for t, _ in ev]))
+    gap = [(round(a, 2), round(b, 2)) for a, b in zip(mocs, mocs[1:]) if b - a > nguong]
+    lan1 = next((t for t, n in ev if re.search(r'LẦN 1', n)), None)
+    kq = {"file": os.path.abspath(file_tap), "tong_giay": tong, "so_nhip": len(ev), "nhip": ev,
+          "khoang_trong": gap, "lan1": lan1, "nguong": nguong,
+          "va_cham_su_kien": [(a, b) for a, b in am if b.split('@')[0] in AM_VA_CHAM]}
+    # vật trong khung: HOP_VAT = [('scene_x', t0, t1, 'tên', (x0, y0, x1, y1) toạ độ cảnh, chính?), ...]
+    vat = []
+    for h in hang.get('HOP_VAT') or []:
+        sc, t0, t1, ten, hop = h[:5]; chinh = bool(h[5]) if len(h) > 5 else False
+        moc = hang.get(moc_canh.get(sc, ''))
+        if not moc:
+            vat.append({"vat": ten, "canh": sc, "loi": "không tìm thấy mốc máy BC.may(t, MOC…) của cảnh"}); continue
+        xau, cao_min = None, None
+        t = t0
+        while t <= t1 + 1e-9:
+            F, S, Z = _may(t + moc_lech.get(sc, 0.0), moc)      # mốc máy ghi theo T = hằng + t thì dời giờ
+            hm = _hop_man(F, S, Z, hop)
+            l = _loi_khung(hm); m = max(l.values(), default=0)
+            if l and (xau is None or m > xau[0]):
+                xau = (m, t, l, F, S, Z)
+            if chinh:
+                c = (hm[3] - hm[1]) / 1920
+                if cao_min is None or c < cao_min[0]:
+                    cao_min = (c, t)
+            t = round(t + buoc, 3)
+        r = {"vat": ten, "canh": sc, "tu": off.get(sc, 0) + t0, "den": off.get(sc, 0) + t1}
+        if xau:
+            m, t, l, F, S, Z = xau
+            r["loi"] = ", ".join(f"lấn {k} {v:.0f}px" for k, v in l.items()) + f" ở {off.get(sc, 0) + t:.1f}s (Z {Z:.2f})"
+            g = _goi_y_F(F, S, Z, hop)
+            r["goi_y"] = f"dời F về {g} ở mốc gần {t:.1f}s trong cảnh" if g else "giảm Z hoặc đặt các vật gần nhau hơn"
+        if chinh and cao_min:
+            r["cao_thap_nhat"] = round(cao_min[0], 3)
+            if cao_min[0] < CAO_CHINH_TOI_THIEU:
+                r["loi_cao"] = f"chỉ cao {cao_min[0]:.0%} khung ở {off.get(sc, 0) + cao_min[1]:.1f}s (cần ≥ {CAO_CHINH_TOI_THIEU:.0%}: tăng s hoặc Z)"
+        vat.append(r)
+    kq["vat"] = vat
+    kq["co_hop_vat"] = 'HOP_VAT' in hang
+    return kq
+
+
+def cham_tap(kt):
+    """Hai mục CẢNH BÁO (điểm None) cho báo cáo."""
+    d = {}
+    ghi = f"{kt['so_nhip']} nhịp trong {kt['tong_giay']:.1f} s; "
+    ghi += ("đoạn > %.0f s không nhịp mới: " % kt['nguong'] + ", ".join(f"{a}–{b}s" for a, b in kt['khoang_trong'])) \
+        if kt['khoang_trong'] else "không có đoạn trống nhịp"
+    if kt['lan1'] is None:
+        ghi += "; không thấy chữ 'LẦN 1'"
+    elif kt['lan1'] > LAN1_TRE_NHAT:
+        ghi += f"; LẦN 1 ở {kt['lan1']:.1f}s – trễ hơn mốc {LAN1_TRE_NHAT:.0f}s"
+    else:
+        ghi += f"; LẦN 1 ở {kt['lan1']:.1f}s"
+    xau = kt['khoang_trong'] or (kt['lan1'] or 0) > LAN1_TRE_NHAT
+    d["Nhịp truyện (file tập)"] = (None, ("CẢNH BÁO: " if xau else "") + ghi)
+    if not kt['co_hop_vat']:
+        d["Vật trong khung (file tập)"] = (None, "File tập chưa khai báo HOP_VAT – xem SKILL.md 3b-4")
+    else:
+        loi = [f"{v['vat']}: {v.get('loi', '')}{'; ' if v.get('loi') and v.get('loi_cao') else ''}{v.get('loi_cao', '')}"
+               + (f" → {v['goi_y']}" if v.get('goi_y') else "") for v in kt['vat'] if v.get('loi') or v.get('loi_cao')]
+        d["Vật trong khung (file tập)"] = (None, ("CẢNH BÁO: " + " | ".join(loi)) if loi else
+                                           f"{len(kt['vat'])} vật trong vùng an toàn, nhân vật chính đủ cao")
+    return d
+
+
+def kiem_duyet(video, thu_muc, buoc=0.5, file_chu=None, file_tap=None):
     os.makedirs(thu_muc, exist_ok=True)
     t0 = time.time()
     tt = thong_tin(video)
@@ -408,8 +633,13 @@ def kiem_duyet(video, thu_muc, buoc=0.5, file_chu=None):
     cd = [v for t, v in cdong if t <= 1.0]
     kq["chuyen_dong_giay_dau"] = round(float(np.mean(cd)) if cd else 0.0, 3)
 
-    file_nhip = (file_chu or os.path.splitext(video)[0] + "_chu.json").replace("_chu.json", "_nhip.json")
-    kq["dong_bo"] = do_dong_bo(json.load(open(file_nhip, encoding="utf-8")), cdong) if os.path.exists(file_nhip) else None
+    goc_chu = file_chu or os.path.splitext(video)[0] + "_chu.json"     # góp ý ĐX09: chỉ suy _nhip.json từ tên đúng đuôi
+    file_nhip = goc_chu[:-len("_chu.json")] + "_nhip.json" if goc_chu.endswith("_chu.json") else os.path.splitext(video)[0] + "_nhip.json"
+    nhip = json.load(open(file_nhip, encoding="utf-8")) if os.path.exists(file_nhip) else None
+    kq["tap"] = kiem_tap(file_tap) if file_tap else None
+    if kq["tap"] and kq["tap"]["va_cham_su_kien"]:      # tiếng động khai báo ở SU_KIEN (am_thanh_lop) cũng được đo
+        nhip = dict(nhip or {}); nhip["sfx"] = list(nhip.get("sfx", [])) + [[t, n.split('@')[0]] for t, n in kq["tap"]["va_cham_su_kien"]]
+    kq["dong_bo"] = do_dong_bo(nhip, cdong) if nhip is not None else None
     file_chu = file_chu or os.path.splitext(video)[0] + "_chu.json"
     nhat_ky = json.load(open(file_chu, encoding="utf-8")) if os.path.exists(file_chu) else None
     if nhat_ky is not None:      # ĐX11: chấm theo hộp chữ khai báo
@@ -444,13 +674,25 @@ def kiem_duyet(video, thu_muc, buoc=0.5, file_chu=None):
 
 def main():
     ap = argparse.ArgumentParser(description="Kiểm duyệt tự động video Shorts")
-    ap.add_argument("video")
+    ap.add_argument("video", nargs="?", default=None)
     ap.add_argument("--ra", default=None, help="thư mục báo cáo")
     ap.add_argument("--buoc", type=float, default=0.5, help="giây giữa 2 khung trong bảng khung")
     ap.add_argument("--chu", default=None, help="nhật ký hộp chữ make.py ghi (mặc định <video>_chu.json)")
+    ap.add_argument("--tap", default=None, help="file tập epNN_ten.py: kiểm nhịp truyện + vật trong khung (ĐX13)")
     a = ap.parse_args()
+    if a.video is None:         # Cổng 2: chỉ kiểm file tập, trước render
+        if not a.tap:
+            ap.error("cần video hoặc --tap <file tập>")
+        kt = kiem_tap(a.tap)
+        print(f"# Kiểm file tập trước render – {os.path.basename(a.tap)}\n")
+        for t, n in kt["nhip"]:
+            print(f"{t:6.2f}  {n}")
+        print()
+        for k, v in cham_tap(kt).items():
+            print(f"- {k}: {v[1]}")
+        sys.exit(0)
     ra = a.ra or os.path.splitext(a.video)[0] + "_kiem_duyet"
-    kq = kiem_duyet(a.video, ra, a.buoc, a.chu)
+    kq = kiem_duyet(a.video, ra, a.buoc, a.chu, a.tap)
     print(open(os.path.join(ra, "bao_cao.md"), encoding="utf-8").read())
     sys.exit(0 if kq["dat"] else 1)
 
