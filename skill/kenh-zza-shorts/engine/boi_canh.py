@@ -290,7 +290,7 @@ def nhay(t, t0, cao=220, da=0.25, bay=0.6, dap=0.35):
 
 
 # ------------------------------------------------------------------ sân vườn miền Tây (Tập 5): nhà lá, hàng rào tre, cây gòn
-def _san_vuon(bang_mau='trua'):
+def _san_vuon(bang_mau='trua', co_gon=True):
     import cairocffi as cairo
     from core import rgb, ellipse, H
     from dao_cu import nha_la, hang_rao_tre, cay_gon, day_den
@@ -335,7 +335,7 @@ def _san_vuon(bang_mau='trua'):
 
     return AS.Canh(AS.troi(mat_troi=sun, chan_troi=CT, bang_mau=bang_mau, seed=7),
                    lop=[AS.Lop(cay_xa, z=6, chat_lieu=0.4), AS.Lop(nha, z=2.4, chat_lieu=0.9), AS.Lop(rao, z=1.6, chat_lieu=0.6),
-                        AS.Lop(gon, z=1.15, mo=0, chat_lieu=0.5), AS.Lop(dat, z=1.0, mo=0, chat_lieu=0.7)],
+                        AS.Lop(dat, z=1.0, mo=0, chat_lieu=0.7)] + ([AS.Lop(gon, z=1.15, mo=0, chat_lieu=0.5)] if co_gon else []),
                    truoc=[AS.Lop(co_gan, z=0.6)], chan_troi=CT, mat_troi=sun, nuoc=False, hao_quang=0.3)
 
 
@@ -345,3 +345,7 @@ THONG_TIN['san_vuon'] = dict(chan_troi=1020, dat_y=1240, chan_nv=1560, gon=(905,
 THONG_TIN['san_vuon_chieu'] = dict(THONG_TIN['san_vuon'], mat_troi=(230, 820), huong_nang=(-0.6, -0.7))
 _DUNG['san_vuon'] = lambda: _san_vuon('trua')
 _DUNG['san_vuon_chieu'] = lambda: _san_vuon('hoang_hon')
+# vườn xoài (Hạt Gạo hái xoài, 21/12): sân vườn trưa, bỏ cây gòn để dựng cây xoài động (dao_cu.cay_xoai) ở mặt phẳng nhân vật
+THONG_TIN['vuon_xoai'] = dict(THONG_TIN['san_vuon'], gon=None,
+                              ghi_chu='như san_vuon nhưng không có cây gòn; cây xoài vẽ động bằng dao_cu.cay_xoai trong ve_nhan_vat')
+_DUNG['vuon_xoai'] = lambda: _san_vuon('trua', co_gon=False)

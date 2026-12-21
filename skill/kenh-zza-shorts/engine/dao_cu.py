@@ -464,3 +464,168 @@ def vung_bun(c, x, y, rx, ry, t=0.0, truoc=False):
         c.arc(0, 0, 20 + 40 * ph, 0, 2 * math.pi); c.restore()
         c.set_source_rgba(1, 0.95, 0.85, 0.25 * (1 - ph)); c.set_line_width(2.5); c.stroke()
     c.restore()
+
+
+# ================================================================ vườn xoài (Hạt Gạo hái xoài, 21/12)
+CAY_XOAI_TRAI = ((190, 185), (-60, 205))   # vị trí trái xoài treo so với tâm tán (dx, dy)
+
+
+def tam_tan_xoai(x, y, cao=700):
+    """Tâm tán cây xoài (điểm xoay khi cây rung) cho cây gốc (x, y)."""
+    return x, y - cao
+
+
+def vi_tri_trai_xoai(x, y, i, lac=0.0, cao=700):
+    """Toạ độ khung cảnh của trái xoài thứ i đang treo (dùng làm điểm bắt đầu rơi)."""
+    tx, ty = x, y - cao * 0.62
+    dx, dy = CAY_XOAI_TRAI[i]
+    dx, dy = dx, dy - cao * 0.38
+    return (tx + dx * math.cos(lac) - dy * math.sin(lac), ty + dx * math.sin(lac) + dy * math.cos(lac) + 46)
+
+
+def trai_xoai(c, x, y, s=1.0, rot=0.0, can=0.0):
+    """Trái xoài cát chín vàng (x, y) = tâm trái, s = tỉ lệ (1 = dài 92 px). can 0..1: vết cắn ở má phải."""
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    c.move_to(0, -48); c.curve_to(34, -46, 44, -6, 30, 26); c.curve_to(20, 48, -14, 50, -26, 30)
+    c.curve_to(-40, 6, -34, -44, 0, -48); c.close_path()
+    g = cairo.RadialGradient(-12, -16, 4, 0, 0, 56)
+    g.add_color_stop_rgba(0, 1, 0.93, 0.45, 1); g.add_color_stop_rgba(0.6, 0.98, 0.74, 0.16, 1); g.add_color_stop_rgba(1, 0.86, 0.5, 0.1, 1)
+    c.set_source(g); c.fill_preserve()
+    c.save(); c.clip()
+    _el2 = lambda a, b, rx, ry: (c.save(), c.translate(a, b), c.scale(rx, ry), c.arc(0, 0, 1, 0, 2 * math.pi), c.restore())
+    _el2(22, -30, 16, 12); c.set_source_rgba(0.55, 0.72, 0.2, 0.55); c.fill()       # vai xoài còn ửng xanh
+    _el2(-12, -22, 7, 12); c.set_source_rgba(1, 1, 1, 0.55); c.fill()
+    if can > 0:
+        for k in range(3):
+            _el2(30, -4 + k * 17, 15 * can, 11 * can); c.set_source_rgba(1, 0.88, 0.35, 1); c.fill()
+    c.restore()
+    c.set_source_rgba(0.45, 0.25, 0.05, 1); c.set_line_width(3); c.stroke()
+    c.move_to(0, -48); c.line_to(4, -64); c.set_source_rgba(0.35, 0.25, 0.12, 1); c.set_line_width(5); c.stroke()
+    c.restore()
+
+
+def cay_xoai(c, x, y, t=0.0, lac=0.0, con=(1, 1), cao=700, seed=31):
+    """Cây xoài sân vườn, gốc (x, y). lac: góc rung của tán (radian, xoay quanh chạc cây); con: trái xoài nào còn treo
+    (theo CAY_XOAI_TRAI). Tán xanh đậm nhiều chùm lá, có trái xoài vàng treo lủng lẳng."""
+    rng = random.Random(seed)
+    # thân + rễ
+    c.move_to(x - 46, y + 6); c.curve_to(x - 30, y - 120, x - 40, y - cao * 0.45, x - 22, y - cao * 0.62)
+    c.line_to(x + 24, y - cao * 0.62); c.curve_to(x + 34, y - cao * 0.45, x + 26, y - 120, x + 50, y + 6); c.close_path()
+    g = cairo.LinearGradient(x - 46, 0, x + 50, 0)
+    g.add_color_stop_rgba(0, 0.52, 0.38, 0.26, 1); g.add_color_stop_rgba(0.5, 0.42, 0.3, 0.2, 1); g.add_color_stop_rgba(1, 0.3, 0.21, 0.14, 1)
+    c.set_source(g); c.fill_preserve(); c.set_source_rgba(0.22, 0.15, 0.1, 1); c.set_line_width(3.5); c.stroke()
+    for k in range(7):          # vân vỏ cây
+        yy = y - 40 - k * cao * 0.08
+        c.move_to(x - 20 + rng.uniform(-8, 8), yy); c.curve_to(x - 6, yy - 18, x + 4, yy - 6, x + 14 + rng.uniform(-6, 6), yy - 26)
+        c.set_source_rgba(0.25, 0.17, 0.11, 0.55); c.set_line_width(3); c.stroke()
+    px, py = x, y - cao * 0.62
+    c.save(); c.translate(px, py); c.rotate(lac)
+    for sd in (-1, 1):          # cành chính
+        c.move_to(sd * 8, 0); c.curve_to(sd * 60, -60, sd * 140, -120, sd * 230, -190)
+        c.set_source_rgba(0.36, 0.25, 0.16, 1); c.set_line_width(26); c.set_line_cap(1); c.stroke()
+    c.move_to(0, 0); c.curve_to(-6, -90, 10, -170, 0, -260); c.set_line_width(22); c.stroke()
+    # tán lá: chùm tối phía sau → chùm sáng phía trước
+    tan = [(rng.uniform(-330, 330), rng.uniform(-430, -120), rng.uniform(70, 120)) for _ in range(34)]
+    for lop, (m0, m1) in enumerate((((0.13, 0.3, 0.12), (0.18, 0.36, 0.15)), ((0.2, 0.42, 0.16), (0.28, 0.52, 0.2)),
+                                    ((0.3, 0.55, 0.2), (0.42, 0.66, 0.26)))):
+        for i, (dx, dy, r) in enumerate(tan):
+            if i % 3 != lop:
+                continue
+            rr = r * (1.15 - 0.15 * lop)
+            sw = 4 * math.sin(t * 1.3 + i)
+            c.save(); c.translate(dx + sw, dy - 30 * lop); c.scale(1, 0.78)
+            c.arc(0, 0, rr, 0, 2 * math.pi); c.restore()
+            g = cairo.RadialGradient(dx - rr * 0.3, dy - 30 * lop - rr * 0.4, 4, dx, dy - 30 * lop, rr)
+            g.add_color_stop_rgba(0, *m1, 1); g.add_color_stop_rgba(1, *m0, 1)
+            c.set_source(g); c.fill()
+            for q in range(5):      # lá xoài dài nhọn ở mép chùm
+                a = rng.uniform(0, 2 * math.pi); lx, ly = dx + sw + rr * 0.85 * math.cos(a), dy - 30 * lop + rr * 0.66 * math.sin(a)
+                c.save(); c.translate(lx, ly); c.rotate(a + 0.3)
+                c.move_to(-22, 0); c.curve_to(-6, -9, 10, -8, 24, 0); c.curve_to(10, 8, -6, 9, -22, 0)
+                c.set_source_rgba(*m1, 1); c.fill(); c.restore()
+    for i, (dx, dy) in enumerate(CAY_XOAI_TRAI):     # trái treo
+        if i < len(con) and con[i]:
+            dy = dy - cao * 0.38
+            c.move_to(dx, dy - 60); c.line_to(dx + 3, dy + 4); c.set_source_rgba(0.3, 0.32, 0.12, 1); c.set_line_width(4); c.stroke()
+            trai_xoai(c, dx + 2, dy + 46, 1.0, 0.25 * math.sin(t * 2.2 + i) + 0.6 * lac)
+    c.restore()
+
+
+def la_roi(c, t, t0, x0, x1, y0, n=14, seed=8, dur=2.2):
+    """Lá xoài rơi lả tả sau khi cây bị rung tại t0, vùng ngang x0..x1, bắt đầu ở độ cao y0."""
+    if t < t0 or t > t0 + dur:
+        return
+    rng = random.Random(seed); p = t - t0
+    for i in range(n):
+        x = rng.uniform(x0, x1); d = rng.uniform(0, 0.4); q = p - d
+        if q < 0:
+            continue
+        yy = y0 + rng.uniform(-80, 60) + 260 * q + 40 * q * q; xx = x + 40 * math.sin(q * 5 + i)
+        a = max(0.0, 1 - q / (dur - d))
+        c.save(); c.translate(xx, yy); c.rotate(q * 4 + i)
+        c.move_to(-20, 0); c.curve_to(-6, -8, 8, -8, 20, 0); c.curve_to(8, 8, -6, 8, -20, 0)
+        c.set_source_rgba(0.3, 0.55, 0.2, a); c.fill(); c.restore()
+
+
+def ro_tre(c, x, y, w=150, rot=0.0):
+    """Rổ tre úp ngược (đứng lên được), (x, y) = tâm mép dưới, cao 0,46·w."""
+    h = 0.46 * w
+    c.save(); c.translate(x, y); c.rotate(rot)
+    c.move_to(-w / 2, 0); c.line_to(-w * 0.38, -h); c.line_to(w * 0.38, -h); c.line_to(w / 2, 0); c.close_path()
+    g = cairo.LinearGradient(0, -h, 0, 0)
+    g.add_color_stop_rgba(0, 0.86, 0.7, 0.42, 1); g.add_color_stop_rgba(1, 0.68, 0.5, 0.26, 1)
+    c.set_source(g); c.fill_preserve()
+    c.save(); c.clip()
+    c.set_source_rgba(0.45, 0.3, 0.14, 0.55); c.set_line_width(2)
+    for i in range(-8, 9):
+        c.move_to(i * w / 15, 0); c.line_to(i * w / 15 * 0.76, -h); c.stroke()
+    for j in range(1, 5):
+        c.move_to(-w, -h * j / 5); c.line_to(w, -h * j / 5); c.stroke()
+    c.restore()
+    c.set_source_rgba(0.35, 0.22, 0.1, 1); c.set_line_width(3); c.stroke()
+    c.rectangle(-w / 2 - 4, -8, w + 8, 10); c.set_source_rgba(0.55, 0.38, 0.18, 1); c.fill()
+    c.restore()
+
+
+def vong(c, x0, x1, y, vong_y=130, phia='sau', lac=0.0):
+    """Võng dù sọc treo giữa 2 cọc tre (x0, x1) ở độ cao y, võng chùng xuống vong_y. phia='sau': cọc + nửa sau võng
+    (vẽ trước nhân vật); 'truoc': mép trước võng (vẽ sau nhân vật, che nửa dưới người nằm)."""
+    xm = (x0 + x1) / 2 + 20 * lac
+    if phia == 'sau':
+        for xx in (x0, x1):
+            c.rectangle(xx - 12, y - 40, 24, 1560 - y + 40); c.set_source_rgba(0.6, 0.52, 0.3, 1); c.fill()
+            for yy in range(int(y), 1550, 70):
+                c.rectangle(xx - 14, yy, 28, 5); c.set_source_rgba(0.44, 0.38, 0.2, 1); c.fill()
+        c.move_to(x0, y); c.curve_to(x0 + 80, y + vong_y * 0.9, x1 - 80, y + vong_y * 0.9, x1, y)
+        c.set_source_rgba(0.35, 0.25, 0.15, 1); c.set_line_width(4); c.stroke()
+        c.move_to(x0 + 70, y + 40); c.curve_to(xm - 60, y + vong_y + 10, xm + 60, y + vong_y + 10, x1 - 70, y + 40)
+        c.curve_to(xm + 70, y + vong_y - 70, xm - 70, y + vong_y - 70, x0 + 70, y + 40); c.close_path()
+        c.set_source_rgba(0.2, 0.45, 0.55, 1); c.fill()
+        return
+    c.move_to(x0 + 30, y + 14); c.curve_to(xm - 90, y + vong_y + 60, xm + 90, y + vong_y + 60, x1 - 30, y + 14)
+    c.curve_to(xm + 110, y + vong_y - 10, xm - 110, y + vong_y - 10, x0 + 30, y + 14); c.close_path()
+    g = cairo.LinearGradient(0, y, 0, y + vong_y + 60)
+    g.add_color_stop_rgba(0, 0.95, 0.45, 0.25, 1); g.add_color_stop_rgba(1, 0.75, 0.28, 0.15, 1)
+    c.set_source(g); c.fill_preserve()
+    c.save(); c.clip()
+    for k in range(-8, 9):       # sọc võng dù
+        c.move_to(xm + k * 34, y); c.line_to(xm + k * 34 + 10, y + vong_y + 80)
+        c.set_source_rgba(1, 0.86, 0.3, 0.55) if k % 2 else c.set_source_rgba(0.2, 0.45, 0.6, 0.55)
+        c.set_line_width(12); c.stroke()
+    c.restore()
+    c.set_source_rgba(0.4, 0.15, 0.08, 1); c.set_line_width(3.5); c.stroke()
+    for xx, sd in ((x0, 1), (x1, -1)):     # dây treo
+        c.move_to(xx, y); c.line_to(xx + sd * 34, y + 16); c.set_source_rgba(0.3, 0.22, 0.12, 1); c.set_line_width(4); c.stroke()
+
+
+def sao_choang(c, x, y, t, r=70, n=4):
+    """Sao vàng xoay quanh đầu nhân vật bị choáng (vòng elip quanh (x, y))."""
+    for i in range(n):
+        a = t * 5 + i * 2 * math.pi / n
+        sx, sy = x + r * math.cos(a), y + 0.32 * r * math.sin(a)
+        c.save(); c.translate(sx, sy); c.rotate(a); c.move_to(0, -16)
+        for k in range(10):
+            rr = 16 if k % 2 == 0 else 7; aa = -math.pi / 2 + k * math.pi / 5
+            c.line_to(rr * math.cos(aa), rr * math.sin(aa))
+        c.close_path(); c.set_source_rgba(1, 0.85, 0.2, 1); c.fill_preserve()
+        c.set_source_rgba(0.55, 0.35, 0.05, 1); c.set_line_width(2.5); c.stroke(); c.restore()
