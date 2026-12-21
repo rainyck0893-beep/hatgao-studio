@@ -197,7 +197,10 @@ try:
     d = kd.cham_tap(kt)
     assert all(v[0] is None and v[1].startswith('CẢNH BÁO') for v in d.values()), d
     for f in sorted(glob.glob(os.path.join(ENGINE, 'ep*.py'))):   # mọi tập trong kho đọc được, không lỗi
-        kd.kiem_tap(f)
+        k_ = kd.kiem_tap(f)
+        assert all(t_ <= k_['tong_giay'] + 1e-6 for t_, _ in k_['nhip']), f'{os.path.basename(f)}: nhịp vượt quá độ dài tập'
+    kx = kd.kiem_tap(os.path.join(ENGINE, 'ep_hai_xoai.py'))     # tập viết mốc theo T = hằng + t (gộp 22/12)
+    assert abs(kx['lan1'] - 5.0) < 1e-6 and not kx['khoang_trong'], f"ep_hai_xoai: LẦN 1 {kx['lan1']}, trống {kx['khoang_trong']}"
     print(f"  OK  ĐX13 kiểm file tập: đoạn trống {kt['khoang_trong']}, LẦN 1 {kt['lan1']} s, vớ {vo['loi']}, Hạt Gạo {gao['cao_thap_nhat']:.0%}")
 except Exception as e:
     loi.append(f'ĐX13 kiem_tap: {e}')

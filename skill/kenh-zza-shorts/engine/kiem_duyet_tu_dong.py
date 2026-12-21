@@ -437,8 +437,8 @@ def _ten_ham(call):
     return f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else None
 
 
-def _khoang_if(node, cha):
-    """Tìm 'if a < t < b' bao quanh node → a (giây trong cảnh)."""
+def _khoang_if(node, cha, lech=None):
+    """Tìm 'if a < t < b' bao quanh node → a (giây trong cảnh). lech: {biến: hằng} của 'T = hằng + t' (xem _bien_lech)."""
     while node in cha:
         node = cha[node]
         if isinstance(node, ast.If):
@@ -446,8 +446,28 @@ def _khoang_if(node, cha):
                 if isinstance(c, ast.Compare) and len(c.ops) == 2 and all(isinstance(o, (ast.Lt, ast.LtE)) for o in c.ops):
                     a = _so(c.left)
                     if a is not None:
-                        return a
+                        return a - _lech_cua(c.comparators[0], lech)
     return None
+
+
+def _bien_lech(fn):
+    """Biến thời gian dời gốc trong hàm cảnh: 'T = 10.0 + t' (hoặc 't + 10.0') → {'T': 10.0}.
+    Tập viết theo kiểu này (vd ep_hai_xoai.py) ghi mốc chữ/máy theo T chứ không theo t của cảnh."""
+    out = {}
+    for n in ast.walk(fn):
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) \
+                and isinstance(n.value, ast.BinOp) and isinstance(n.value.op, ast.Add):
+            l, r = n.value.left, n.value.right
+            for k, bien in ((l, r), (r, l)):
+                v = _so(k)
+                if v is not None and isinstance(bien, ast.Name) and bien.id == 't':
+                    out[n.targets[0].id] = v
+    return out
+
+
+def _lech_cua(bieu_thuc, lech):
+    """Hằng dời gốc nếu đối số thời gian là biến trong lech, không thì 0."""
+    return (lech or {}).get(bieu_thuc.id, 0.0) if isinstance(bieu_thuc, ast.Name) else 0.0
 
 
 def _ease(x):
@@ -505,11 +525,13 @@ def kiem_tap(file_tap, nguong=NHIP_NGUONG, buoc=0.1):
                 canh.append((ten, d)); off[ten] = bd; bd += d
     tong = bd
     ev = [(off[t], 'cảnh ' + t) for t, _ in canh]
-    moc_canh = {}
+    moc_canh, moc_lech, lech_canh = {}, {}, {}
     for fn in tree.body:
         if not (isinstance(fn, ast.FunctionDef) and fn.name in off):
             continue
         o = off[fn.name]
+        lech = _bien_lech(fn)
+        lech_canh[fn.name] = lech
         for c in ast.walk(fn):
             if not isinstance(c, ast.Call):
                 continue
@@ -518,12 +540,15 @@ def kiem_tap(file_tap, nguong=NHIP_NGUONG, buoc=0.1):
             t = None
             if ten == 'pop_text' and len(c.args) > 5:
                 t = _so(c.args[5]); loai = 'chữ'
+                t = None if t is None else t - _lech_cua(c.args[4], lech)
             elif ten == 'caption_pop' and len(c.args) > 3:
                 t = _so(c.args[3]); loai = 'caption'
+                t = None if t is None else t - _lech_cua(c.args[2], lech)
             elif ten == 'bong_thoai':
-                t = _khoang_if(c, cha); loai = 'thoại'
+                t = _khoang_if(c, cha, lech); loai = 'thoại'
             elif ten == 'may' and len(c.args) > 1 and isinstance(c.args[1], ast.Name):
                 moc_canh[fn.name] = c.args[1].id
+                moc_lech[fn.name] = _lech_cua(c.args[0], lech)
             if t is not None and chu is not None:
                 ev.append((o + t, f"{loai} {chu.replace(chr(10), ' ')}"))
     su_kien = hang.get('SU_KIEN') or []
@@ -546,7 +571,7 @@ def kiem_tap(file_tap, nguong=NHIP_NGUONG, buoc=0.1):
         xau, cao_min = None, None
         t = t0
         while t <= t1 + 1e-9:
-            F, S, Z = _may(t, moc)
+            F, S, Z = _may(t + moc_lech.get(sc, 0.0), moc)      # mốc máy ghi theo T = hằng + t thì dời giờ
             hm = _hop_man(F, S, Z, hop)
             l = _loi_khung(hm); m = max(l.values(), default=0)
             if l and (xau is None or m > xau[0]):

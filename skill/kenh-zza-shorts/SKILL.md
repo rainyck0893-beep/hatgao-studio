@@ -184,6 +184,7 @@ Chạy ở **Cổng 2**, mất dưới 1 giây, không cần render: `cd engine 
 - Cả hai là **cảnh báo** (không tính điểm Cổng 3). Có thể chạy kèm video: `python3 kiem_duyet_tu_dong.py out/HatGao_TapNN.mp4 --chu out/..._chu.json --tap epNN_ten.py` – báo cáo có thêm 2 mục, và tiếng **va chạm khai báo ở `SU_KIEN`** (pop, bom, go) được đưa vào mục "Đồng bộ âm – hình" (trước đây mục này báo 0 tiếng vì am_thanh_lop không ghi vào `_nhip.json`).
 - Đo trên Tập 8 bản 30 s (có thêm HOP_VAT): bắt đúng 3 lỗi buổi học 21/12 đo tay – vớ lấn cột nút 341 px ở 14,4 s, đoạn trống nhịp 2,4–5,4 s, Hạt Gạo chỉ cao 17% khung – gợi ý dời F về (505, 1420).
 - Thử: `python3 -I kiem_duyet_tu_dong.py --tap ../../../thu_nghiem/DX13/tap_mau_dx13.py` (file giả có lỗi cố ý).
+- Tập ghi mốc theo biến dời gốc (vd `T = 10.0 + t` trong hàm cảnh, rồi `pop_text(..., T, 12.95, ...)`, `if 11.7 < T < 12.95`, `may(T, MOC_GAG)` như `ep_hai_xoai.py`) được tự quy về giây tuyệt đối (sửa khi gộp main 22/12; trước đó báo nhịp vượt quá độ dài tập).
 
 ## 3c. Ánh sáng, chiều sâu và nền chi tiết (ĐX08) – `engine/anh_sang.py`, `engine/nen_chi_tiet.py`
 
@@ -281,6 +282,8 @@ def scene1(c, t, dur):
 - Đạo cụ: `cum_may`, `bui_lua`, `song`, `sun_face`.
 - Đạo cụ Noel – sân vườn (Tập 5): `cay_gon`, `gon_trai`, `trai_gon` (nứt bung), `bong`, `bong_gon_bay` (có `nguoc=True` bay ngược), `thiep_noel`, `ly_da_bao`, `day_den` (nhấp nháy), `den_ong_sao`, `nha_la`, `hang_rao_tre`.
 - Chú Trâu (Tập 6): `trau(c, x, y, s, t, nam, lan, bieu_cam, chop, quay, nhai, bun)` – thân xám đá, sừng lưỡi liềm, dây mũi đỏ nâu, chuông tre; `vung_bun(c, x, y, rx, ry, t, truoc)`. Mẫu dùng: `engine/ep06_trau.py`.
+- Vườn xoài (tập đặc biệt hái xoài, vào kho 22/12): bối cảnh `vuon_xoai` (= `san_vuon` trưa bỏ cây gòn; `_san_vuon(bang_mau, co_gon=True)` mặc định như cũ, tập cũ không đổi); đạo cụ `cay_xoai` (cây động, lắc khi bị húc), `trai_xoai`, `la_roi`, `ro_tre`, `vong` (vẽ 2 lớp `phia='sau'|'truoc'`), `sao_choang` (sao quay quanh đầu khi choáng). Mẫu dùng: `engine/ep_hai_xoai.py` (máy trôi chậm, tự kẹp không lộ mép nền).
+- Tập mẫu bản 30 s: `engine/ep08_noel.py` (Tập 8, chuẩn mẫu Minh chốt 21/12; nón Noel, hộp quà, vớ còn nằm trong file tập, chưa vào `dao_cu`) và `engine/ep_hai_xoai.py`.
 - Mẫu 4 giây (san_vuon_chieu + Chú Trâu đằm bùn): `thu_nghiem/hoc/mau_tap5_6_4s.py`, render 4 tiến trình 23 giây, kiểm duyệt tự động 5,0/5 (-13,9 LUFS).
 - Đạo cụ nền nằm trong `nen_chi_tiet`. Hạt Nếp: `from ep01_hatnep import nep`.
 
