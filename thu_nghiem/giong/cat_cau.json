@@ -1,7 +1,7 @@
 {
  "nguon": "CuaMieng_ban1_2026-12-22.aac",
  "sr": 44100,
- "cao_do_mac_dinh_ban_cung": 5,
+ "cao_do_mac_dinh_ban_cung": 6,
  "cach_cat": "cắt theo năng lượng khung 20 ms (dưới -40 dB là lặng), gom cụm theo thứ tự anh Minh đọc; chưa ai nghe kiểm tra",
  "cau": [
   {

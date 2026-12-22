@@ -5,7 +5,7 @@ GOC = '/mnt/project-files/hatgao/giong/CuaMieng_ban1_2026-12-22.aac'
 RA = '/mnt/project-files/hatgao/giong/cua_mieng'
 TMP = '/tmp/cm/tam'
 os.makedirs(RA + '/goc', exist_ok=True); os.makedirs(RA + '/hatgao', exist_ok=True); os.makedirs(TMP, exist_ok=True)
-CAO_DO = 5  # bán cung, bản mặc định
+CAO_DO = 6  # bán cung, bản mặc định (anh Minh chọn +6 ngày 22/12)
 
 # (tên file, câu, các cụm tiếng [giây], độ tin cậy, ghi chú)
 CAU = [

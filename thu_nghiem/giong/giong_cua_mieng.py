@@ -1,6 +1,6 @@
 """Giọng cửa miệng Hạt Gạo (thu từ giọng anh Minh 22/12, đã cắt sẵn 12 câu).
 
-Thư mục câu: cua_mieng/goc/NN_ten.wav (giọng gốc) và cua_mieng/hatgao/NN_ten.wav (giọng Hạt Gạo, +5 bán cung).
+Thư mục câu: cua_mieng/goc/NN_ten.wav (giọng gốc) và cua_mieng/hatgao/NN_ten.wav (giọng Hạt Gạo, +6 bán cung).
 Mặc định tìm ở biến môi trường HATGAO_GIONG, rồi /mnt/project-files/hatgao/giong/cua_mieng,
 rồi giong/cua_mieng cạnh file này (khi thư viện câu đã vào kho), rồi ./giong/cua_mieng.
 
@@ -20,7 +20,7 @@ import os, wave, subprocess, tempfile, functools
 import numpy as np
 
 SR = 44100
-CAO_DO_MAC_DINH = 5            # bán cung của bản 'hatgao' đã làm sẵn
+CAO_DO_MAC_DINH = 6            # bán cung của bản 'hatgao' đã làm sẵn (anh Minh chọn +6 ngày 22/12)
 
 CAU = {                         # tên gọi → (tên file, câu)
     'ua': ('01_ua', 'Ủa?!'),
