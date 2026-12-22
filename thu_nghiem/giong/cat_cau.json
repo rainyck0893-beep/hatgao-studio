@@ -1,0 +1,200 @@
+{
+ "nguon": "CuaMieng_ban1_2026-12-22.aac",
+ "sr": 44100,
+ "cao_do_mac_dinh_ban_cung": 5,
+ "cach_cat": "cắt theo năng lượng khung 20 ms (dưới -40 dB là lặng), gom cụm theo thứ tự anh Minh đọc; chưa ai nghe kiểm tra",
+ "cau": [
+  {
+   "ten": "01_ua",
+   "cau": "Ủa?!",
+   "cat_tu": 1.44,
+   "cat_den": 2.14,
+   "dai_s": 0.7,
+   "cum_tieng": [
+    [
+     1.52,
+     2.08
+    ]
+   ],
+   "tin_cay": "cao",
+   "ghi_chu": "nguyên âm u rõ (dải cao rất thấp), 1 cụm ngắn"
+  },
+  {
+   "ten": "02_hat_gao_ne",
+   "cau": "Hạt Gạo nè!",
+   "cat_tu": 2.14,
+   "cat_den": 3.19,
+   "dai_s": 1.05,
+   "cum_tieng": [
+    [
+     2.2,
+     3.02
+    ]
+   ],
+   "tin_cay": "cao",
+   "ghi_chu": "3–4 đỉnh, liền ngay sau câu 1"
+  },
+  {
+   "ten": "03_troi_dat_oi",
+   "cau": "Trời đất ơi!",
+   "cat_tu": 3.28,
+   "cat_den": 4.28,
+   "dai_s": 1.0,
+   "cum_tieng": [
+    [
+     3.36,
+     4.1
+    ]
+   ],
+   "tin_cay": "cao",
+   "ghi_chu": "3 đỉnh"
+  },
+  {
+   "ten": "04_de_tui",
+   "cau": "Để tui! Để tui!",
+   "cat_tu": 4.48,
+   "cat_den": 5.9,
+   "dai_s": 1.42,
+   "cum_tieng": [
+    [
+     4.56,
+     5.72
+    ]
+   ],
+   "tin_cay": "cao",
+   "ghi_chu": "3 cụm sát nhau, dài 1,2 s"
+  },
+  {
+   "ten": "05_lan_nay_chac_an",
+   "cau": "Lần này chắc ăn nè!",
+   "cat_tu": 6.0,
+   "cat_den": 7.28,
+   "dai_s": 1.28,
+   "cum_tieng": [
+    [
+     6.08,
+     7.1
+    ]
+   ],
+   "tin_cay": "cao",
+   "ghi_chu": "4–5 đỉnh, dài 1 s"
+  },
+  {
+   "ten": "06_ui_da",
+   "cau": "Ui da!",
+   "cat_tu": 7.5,
+   "cat_den": 8.2,
+   "dai_s": 0.7,
+   "cum_tieng": [
+    [
+     7.58,
+     8.02
+    ]
+   ],
+   "tin_cay": "cao",
+   "ghi_chu": "2 đỉnh ngắn"
+  },
+  {
+   "ten": "07_ha_sao_ky_vay",
+   "cau": "Hả?! Sao kỳ vậy?",
+   "cat_tu": 8.32,
+   "cat_den": 10.3,
+   "dai_s": 1.98,
+   "cum_tieng": [
+    [
+     8.4,
+     8.86
+    ],
+    [
+     9.38,
+     10.12
+    ]
+   ],
+   "tin_cay": "vừa",
+   "ghi_chu": "gồm 2 cụm cách nhau 0,5 s (Hả?! rồi Sao kỳ vậy?); nếu 2 cụm là 2 câu khác thì các câu sau lệch"
+  },
+  {
+   "ten": "08_e_cua_tui",
+   "cau": "Ê, của tui mà!",
+   "cat_tu": 10.72,
+   "cat_den": 12.56,
+   "dai_s": 1.84,
+   "cum_tieng": [
+    [
+     10.8,
+     11.26
+    ],
+    [
+     11.34,
+     11.82
+    ],
+    [
+     11.9,
+     12.38
+    ]
+   ],
+   "tin_cay": "vừa",
+   "ghi_chu": "gồm 3 cụm: Ê (nguyên âm e) – của tui (u, dải cao rất thấp) – mà (a); khớp nguyên âm"
+  },
+  {
+   "ten": "09_hihi",
+   "cau": "Hihi",
+   "cat_tu": 12.9,
+   "cat_den": 13.86,
+   "dai_s": 0.96,
+   "cum_tieng": [
+    [
+     12.98,
+     13.7
+    ]
+   ],
+   "tin_cay": "vừa",
+   "ghi_chu": "3–4 đỉnh nhỏ, kiểu cười"
+  },
+  {
+   "ten": "10_ha_ha_ha",
+   "cau": "Há há há!",
+   "cat_tu": 13.94,
+   "cat_den": 14.84,
+   "dai_s": 0.9,
+   "cum_tieng": [
+    [
+     14.02,
+     14.66
+    ]
+   ],
+   "tin_cay": "vừa",
+   "ghi_chu": "4 đỉnh liền, kiểu cười lớn"
+  },
+  {
+   "ten": "11_a_a_a",
+   "cau": "Á á á á!",
+   "cat_tu": 14.94,
+   "cat_den": 15.88,
+   "dai_s": 0.94,
+   "cum_tieng": [
+    [
+     15.02,
+     15.7
+    ]
+   ],
+   "tin_cay": "cao",
+   "ghi_chu": "to nhất file, cao độ ~356 Hz (giọng nói thường ~105 Hz) – đúng tiếng la"
+  },
+  {
+   "ten": "12_hum",
+   "cau": "Hừm…",
+   "cat_tu": 16.02,
+   "cat_den": 16.76,
+   "dai_s": 0.74,
+   "cum_tieng": [
+    [
+     16.1,
+     16.58
+    ]
+   ],
+   "tin_cay": "cao",
+   "ghi_chu": "1 đỉnh rồi tắt dần"
+  }
+ ]
+}
