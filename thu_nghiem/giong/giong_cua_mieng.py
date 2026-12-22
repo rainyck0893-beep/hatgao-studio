@@ -123,4 +123,4 @@ def dang_ky(A2, cao_do=None):
 if __name__ == '__main__':          # tự kiểm tra: đọc đủ 12 câu, in độ dài
     for k, (f, c) in CAU.items():
         print(f'{k:16s} {dai(k):4.2f} s  {c}')
-    x = doc('hihi', cao_do=6); print('thử +6 bán cung:', round(len(x) / SR, 2), 's')
+    x = doc('hihi', cao_do=4); print('thử +4 bán cung:', round(len(x) / SR, 2), 's')
