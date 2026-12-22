@@ -207,6 +207,114 @@ except Exception as e:
     print(f'  LỖI ĐX13 kiem_tap: {e}')
     traceback.print_exc()
 
+# Xưởng 23/12: đạo cụ Tập 8, Tập 7 trong dao_cu + anh_sang.phu_dem vẽ GIỐNG HỆT bản trong file tập
+try:
+    import numpy as _np, cairocffi as _cairo, math as _m
+    import dao_cu as D, ep08_noel as E8, ep07_dua as E7, anh_sang as A
+    def _ve(f):
+        s_ = _cairo.ImageSurface(_cairo.FORMAT_ARGB32, 1080, 1920); c_ = _cairo.Context(s_); f(c_); s_.flush()
+        return _np.frombuffer(s_.get_data(), _np.uint8).astype(int)
+    ca = [('mu_noel', lambda c: E8.mu_noel(c, 400, 900, 180, 0.1, 1.05, 0.4, 1.3, 0.2), lambda c: D.mu_noel(c, 400, 900, 180, 0.1, 1.05, 0.4, 1.3, 0.2)),
+          ('hop_qua', lambda c: E8.hop_qua(c, 500, 1200, 220, 0.2, 0.6), lambda c: D.hop_qua(c, 500, 1200, 220, 0.2, 0.6)),
+          ('vo_noel', lambda c: E8.vo(c, 2.1, 0.3, 0.4, 0.05, 1, 1), lambda c: D.vo_noel(c, E8.NX, E8.NY, 2.1, 0.3, 0.4, 0.05, 1, 1)),
+          ('chan_kech', lambda c: E8.chan_kech(c, 0.7, 500, 1000, 150), lambda c: D.chan_kech(c, 0.7, 500, 1000, 150)),
+          ('trai_dua', lambda c: [E7.trai_dua(c, 400, 900, 90, 0.2, n) for n in (0, 0.5, 1)], lambda c: [D.trai_dua(c, 400, 900, 90, 0.2, n) for n in (0, 0.5, 1)]),
+          ('chay', lambda c: E7.chay(c, 300, 800, 0.7), lambda c: D.chay(c, 300, 800, 0.7)),
+          ('khay', lambda c: [E7.khay(c, 'sau', 0, 0.8), E7.khay(c, 'truoc', 0.7)], lambda c: [D.khay(c, E7.KX, E7.KW, 'sau', 0, 0.8), D.khay(c, E7.KX, E7.KW, 'truoc', 0.7)]),
+          ('keo_vien', lambda c: E7.keo_vien(c, 300, 800, 1.3, 0.4), lambda c: D.keo_vien(c, 300, 800, 1.3, 0.4)),
+          ('cay_can', lambda c: E7.cay_can(c, 300, 800, 0.4), lambda c: D.cay_can(c, 300, 800, 0.4)),
+          ('voi_nuoc', lambda c: E7.voi_nuoc(c, 500, 1400, 600, 1.7), lambda c: D.voi_nuoc(c, 500, 1400, 600, 1.7))]
+    for ten_, f1, f2 in ca:
+        a_, b_ = _ve(f1), _ve(f2)
+        assert (a_ > 0).sum() > 1000 and _np.abs(a_ - b_).max() == 0, f'{ten_} vẽ khác bản trong file tập'
+    _ve(lambda c: D.hop_qua(c, 500, 1200, 200, mau='#d8343a', mau_no='#ffffff')); _ve(lambda c: D.khay(c, 540, 400, 'sau', cat=1, mau_keo='#e8c070'))
+    img_ = (_np.random.RandomState(1).rand(1920, 1080, 3) * 255).astype(_np.uint8)
+    cam_ = dict(zoom=1.45, tam_zoom=(540, 1150), may_x=0, rung=(0, 0))
+    assert _np.array_equal(E8.dem(img_, cam_, 0), A.phu_dem(img_, E8.proj(cam_, E8.NX + 60, E8.NY + 180), 380 * 1.16)), 'phu_dem khác dem() Tập 8'
+    print(f'  OK  dao_cu đạo cụ Tập 8 + Tập 7 ({len(ca)} hàm) và anh_sang.phu_dem: giống hệt file tập, tuỳ chọn màu chạy được')
+except Exception as e:
+    loi.append(f'đạo cụ Tập 7–8: {e}')
+    print(f'  LỖI đạo cụ Tập 7–8: {e}')
+    traceback.print_exc()
+
+# Xưởng 23/12 (Tập 9): bối cảnh 'bep', nồi cơm điện, cơm, chén, hơi (dao_cu), thoai + cham (nang_cap) GIỐNG HỆT ep09_noicom.py
+try:
+    import ep09_noicom as E9, nang_cap as NC, boi_canh as BC_
+    ca9 = [('noi_sau', lambda c: E9.noi_sau(c, 1, 0.4), lambda c: D.noi_sau(c)),
+           ('noi_truoc', lambda c: E9.noi_truoc(c, 1.3, 1, 5, 0.8), lambda c: D.noi_truoc(c, 1.3, den=1, rung=5, vet=0.8)),
+           ('nap', lambda c: [E9.nap(c, m, 1.1, 4, 0.5) for m in (0.0, 0.7)], lambda c: [D.nap(c, m, 1.1, rung=4, mu=0.5) for m in (0.0, 0.7)]),
+           ('hoi', lambda c: E9.hoi(c, 500, 900, 1.7), lambda c: D.hoi(c, 500, 900, 1.7)),
+           ('bong_bong', lambda c: E9.bong_bong(c, 1.7), lambda c: D.bong_bong(c, E9.CX, E9.RIM, 1.7)),
+           ('com', lambda c: E9.com(c, 500, 900, 200, 150), lambda c: D.com(c, 500, 900, 200, 150)),
+           ('gao_com', lambda c: E9.gao_com(c, 540, 900, 1.0, 'hoang', (0, 0), 0, 1.2, (1, 0.5), 5, 0.8), lambda c: D.gao_com(c, 540, 900, 1.0, 'hoang', (0, 0), 0, 1.2, (1, 0.5), 5, 0.8)),
+           ('chen', lambda c: E9.chen(c, 300, 800, 1.2), lambda c: D.chen(c, 300, 800, 1.2)),
+           ('thoai', lambda c: E9.thoai(c, 'Thơm quá!', 500, 600, 420, 900), lambda c: NC.thoai(c, 'Thơm quá!', 500, 600, 420, 900))]
+    for ten_, f1, f2 in ca9:
+        a_, b_ = _ve(f1), _ve(f2)
+        assert (a_ > 0).sum() > 1000 and _np.abs(a_ - b_).max() == 0, f'{ten_} vẽ khác bản trong ep09'
+    _ve(lambda c: [D.noi_sau(c, 300, 1500, 0.6), c.save(), D.cat_vom(c, 300, 1500, 0.6), D.com(c, 300, 1230, 100, 80), c.restore(), D.noi_truoc(c, 0.5, 300, 1500, 0.6), D.nap(c, 0, 0.5, 300, 1500, 0.6)])
+    assert _np.array_equal(E9.cham(img_), NC.cham(img_)) and not _np.array_equal(NC.cham(img_, (0.3, 0.4)), NC.cham(img_)), 'cham khác bản trong ep09'
+    cam_ = BC_.may(0, [(0, (560, 1300), (540, 1130), 1.3)])
+    assert _np.array_equal(E9.canh().ve(1.0, **cam_), BC_.lay('bep').ve(1.0, **cam_)), "bối cảnh 'bep' khác ep09"
+    assert kd.kiem_tap(E9.__file__)['khoang_trong'] == [] and (14.77, 'chữ SẬP!') in [(round(a, 2), b) for a, b in kd.kiem_tap(E9.__file__)['nhip']], '--tap không đọc được mốc hằng số của ep09'
+    print(f"  OK  Tập 9: bối cảnh 'bep', {len(ca9)} hàm vẽ và cham giống hệt ep09_noicom.py; --tap đọc được mốc hằng số và bong bóng thoai")
+except Exception as e:
+    loi.append(f'Tập 9: {e}')
+    print(f'  LỖI Tập 9: {e}')
+    traceback.print_exc()
+
+# Xưởng 23/12: bộ nhảy múa + giọng cửa miệng phải chạy được khi KHÔNG có file giọng (kho công khai không chứa giọng)
+try:
+    import numpy as _np, am_thanh2 as A2, dieu_nhay as DN, nhac_nhay as NN, bai_tiec as BT, giong_cua_mieng as GC
+    def _khong(): raise FileNotFoundError
+    giu = (GC.thu_muc, NN.GIONG); GC.thu_muc = _khong; NN.GIONG = '/khong/co/'; GC._doc_cache.cache_clear()
+    try:
+        assert not GC.co_giong() and not NN.co_giong()
+        for k_ in GC.CAU:
+            x_ = GC.doc(k_); assert _np.isfinite(x_).all() and 0.2 < len(x_) / GC.SR < 2.5, k_
+        GC.dang_ky(A2)
+        with tempfile.TemporaryDirectory() as td:
+            A2.tron(os.path.join(td, 'a.wav'), 3.0, [(0.5, 'cm_troi_dat_oi'), (1.8, 'cm_hihi', 0.8)], nen_kieu='bep'); assert os.path.getsize(os.path.join(td, 'a.wav')) > 400000
+        for m_ in (67, 72, 79):          # hát tổng hợp đúng nốt (sai dưới nửa cung), đúng độ dài
+            x_ = NN.la([(m_, 0.5)]); y_ = _np.abs(_np.fft.rfft(x_[4000:18000] * _np.hanning(14000), 1 << 18)); f_ = _np.fft.rfftfreq(1 << 18, 1 / NN.SR)
+            v_ = (f_ > NN.mf(m_) * 0.8) & (f_ < NN.mf(m_) * 1.25); d_ = f_[v_][y_[v_].argmax()]
+            assert abs(12 * _np.log2(d_ / NN.mf(m_))) < 0.5 and abs(len(x_) - 0.5 * NN.SR) < 300, f'la({m_}) ra {d_:.0f} Hz'
+        m_, kk_ = BT.lam(34.0); o_ = m_.tron(kk_, BT.MUC); assert _np.isfinite(o_).all() and o_.shape == (2, 34 * NN.SR) and _np.abs(o_).max() > 0.3
+    finally:
+        GC.thu_muc, NN.GIONG = giu; GC._doc_cache.cache_clear()
+    for l_ in DN.LOAI:
+        for p_ in (DN.nhun(1.3), DN.lac(0.4), DN.dam(1.8, 2), DN.bay(2.7, 2), DN.xoay(1.2), DN.deo(1.6), DN.vo_tay(0.3), DN.rut_re(2), DN.tao_dang(1, 0, 2)):
+            assert (_ve(lambda c: DN.ve(c, l_, 540, 1300, 200, p_, 'cuoi', pk=('non', 'chuong'), t=0.3)) > 0).sum() > 5000, l_
+    print(f'  OK  bộ nhảy múa (5 bạn × 9 động tác, bài Trâu Dậm 34 s) + 12 câu cửa miệng: chạy được khi không có file giọng')
+except Exception as e:
+    loi.append(f'bộ nhảy/giọng: {e}')
+    print(f'  LỖI bộ nhảy/giọng: {e}')
+    traceback.print_exc()
+
+# Công cụ buổi học 22/12
+try:
+    sys.path.insert(0, os.path.join(ROOT, 'thu_nghiem', 'hoc'))
+    from cho_dong import cho_dong; from doi_chieu_giu_chan import phan_tich
+    k_ = [cho_dong(t_ / 30, 1) for t_ in range(300)]
+    assert all(0.97 < v['sq'] < 1.03 and -6 <= v['dy'] <= 0 for v in k_) and 5 < sum(v['chop'] for v in k_) < 25
+    p_ = phan_tich([(q / 20, 1.0 if q < 5 else 0.5) for q in range(21)], 20, [(1, 'a'), (3, 'b'), (8, 'c')])
+    assert p_['doc'][0]['khoang_trong'] == [(3, 8, 'b', 'c')], p_
+    print('  OK  thu_nghiem/hoc: cho_dong.py, doi_chieu_giu_chan.py')
+except Exception as e:
+    loi.append(f'thu_nghiem/hoc: {e}')
+    print(f'  LỖI thu_nghiem/hoc: {e}')
+
+# Kho công khai: không được có file tiếng (giọng anh Minh giữ lại, 23/12)
+try:
+    ds_ = subprocess.run(['git', '-C', ROOT, 'ls-files', '-c', '-o', '--exclude-standard'], capture_output=True, text=True, check=True).stdout.splitlines()
+    ds_ = [x for x in ds_ if x.lower().endswith(('.wav', '.aac', '.m4a', '.mp3', '.ogg', '.flac', '.opus', '.mp4'))]
+    assert not ds_, f'có file tiếng/video trong kho: {ds_[:5]}'
+    print('  OK  kho không chứa file tiếng hay video')
+except (OSError, subprocess.CalledProcessError):
+    print('  BỎ QUA kiểm file tiếng (không đọc được danh sách git)')
+except AssertionError as e:
+    loi.append(str(e)); print(f'  LỖI {e}')
+
 print(f'Thời gian: {time.time() - t0:.1f} giây')
 if loi:
     print('KẾT QUẢ: KHÔNG ĐẠT')

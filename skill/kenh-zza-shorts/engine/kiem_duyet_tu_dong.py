@@ -404,7 +404,7 @@ def do_dong_bo(nhip, chuyen_dong):
 # ---------------- ĐX13: kiểm file tập TRƯỚC render (Cổng 2) – đọc dạng văn bản, không import ----
 NHIP_NGUONG = 3.0           # giây; đoạn dài hơn mà không có nhịp mới (chữ bật, caption, thoại, tiếng lớn, đổi cảnh) → cảnh báo
 LAN1_TRE_NHAT = 8.0         # giây tuyệt đối; LẦN 1 phải trước mốc này (khung Tập 8)
-AM_LON = ('pop', 'bom', 'hoang', 'oa', 'ting', 'haha', 'go', 'rung_cay')   # tên am_thanh2 tính là nhịp
+AM_LON = ('pop', 'bom', 'hoang', 'oa', 'ting', 'haha', 'go', 'rung_cay')   # tên am_thanh2 tính là nhịp, cùng mọi câu cửa miệng 'cm_…'
 AM_VA_CHAM = {'pop', 'bom', 'go'}           # tiếng va chạm trong SU_KIEN → đưa vào mục Đồng bộ âm – hình
 # vùng an toàn theo pixel 1080×1920 (thu_nghiem/hoc/khung_an_toan.py, Sổ tay bài 35)
 KH_TRAI, KH_PHAI, KH_TREN, KH_DAY = 40, 1040, 160, 1920 - 330
@@ -412,23 +412,44 @@ KH_NUT_X, KH_NUT_Y = 930, (1000, 1700)      # cột nút YouTube bên phải
 CAO_CHINH_TOI_THIEU = 0.25                  # nhân vật chính ≥ 25% chiều cao khung
 
 
-def _so(n):
+def _gia_tri(n, hang=None):
+    """Tính biểu thức literal, có thể kèm tên hằng cấp mô-đun và + - * / (vd T_SAP + 0.02). Không chạy mã tập; không tính được → ValueError."""
+    if isinstance(n, ast.Name) and hang and n.id in hang:
+        return hang[n.id]
+    if isinstance(n, (ast.Tuple, ast.List)):
+        v = [_gia_tri(e, hang) for e in n.elts]
+        return tuple(v) if isinstance(n, ast.Tuple) else v
+    if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
+        a, b = _gia_tri(n.left, hang), _gia_tri(n.right, hang)
+        if not all(isinstance(v, (int, float)) for v in (a, b)) or (isinstance(n.op, ast.Div) and b == 0):
+            raise ValueError
+        return a + b if isinstance(n.op, ast.Add) else a - b if isinstance(n.op, ast.Sub) else a * b if isinstance(n.op, ast.Mult) else a / b
+    return ast.literal_eval(n)
+
+
+def _so(n, hang=None):
     try:
-        v = ast.literal_eval(n)
+        v = _gia_tri(n, hang)
         return float(v) if isinstance(v, (int, float)) else None
     except Exception:
         return None
 
 
 def _hang(tree):
-    """Các hằng số cấp mô-đun gán bằng biểu thức literal (MOC…, HOP_VAT, SU_KIEN)."""
+    """Các hằng số cấp mô-đun gán bằng biểu thức literal (MOC…, HOP_VAT, SU_KIEN), kể cả gán nhiều tên 'A, B = 1.0, 2.0'
+    và biểu thức dùng hằng đã khai báo phía trên."""
     out = {}
     for n in tree.body:
-        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
+        if isinstance(n, ast.Assign) and len(n.targets) == 1:
             try:
-                out[n.targets[0].id] = ast.literal_eval(n.value)
+                v = _gia_tri(n.value, out)
             except Exception:
-                pass
+                continue
+            d = n.targets[0]
+            if isinstance(d, ast.Name):
+                out[d.id] = v
+            elif isinstance(d, ast.Tuple) and isinstance(v, (tuple, list)) and len(v) == len(d.elts):
+                out.update({e.id: x for e, x in zip(d.elts, v) if isinstance(e, ast.Name)})
     return out
 
 
@@ -437,14 +458,14 @@ def _ten_ham(call):
     return f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else None
 
 
-def _khoang_if(node, cha, lech=None):
+def _khoang_if(node, cha, lech=None, hang=None):
     """Tìm 'if a < t < b' bao quanh node → a (giây trong cảnh). lech: {biến: hằng} của 'T = hằng + t' (xem _bien_lech)."""
     while node in cha:
         node = cha[node]
         if isinstance(node, ast.If):
             for c in ast.walk(node.test):
                 if isinstance(c, ast.Compare) and len(c.ops) == 2 and all(isinstance(o, (ast.Lt, ast.LtE)) for o in c.ops):
-                    a = _so(c.left)
+                    a = _so(c.left, hang)
                     if a is not None:
                         return a - _lech_cua(c.comparators[0], lech)
     return None
@@ -539,13 +560,13 @@ def kiem_tap(file_tap, nguong=NHIP_NGUONG, buoc=0.1):
             chu = c.args[1].value if len(c.args) > 1 and isinstance(c.args[1], ast.Constant) and isinstance(c.args[1].value, str) else None
             t = None
             if ten == 'pop_text' and len(c.args) > 5:
-                t = _so(c.args[5]); loai = 'chữ'
+                t = _so(c.args[5], hang); loai = 'chữ'
                 t = None if t is None else t - _lech_cua(c.args[4], lech)
             elif ten == 'caption_pop' and len(c.args) > 3:
-                t = _so(c.args[3]); loai = 'caption'
+                t = _so(c.args[3], hang); loai = 'caption'
                 t = None if t is None else t - _lech_cua(c.args[2], lech)
-            elif ten == 'bong_thoai':
-                t = _khoang_if(c, cha, lech); loai = 'thoại'
+            elif ten in ('bong_thoai', 'thoai'):      # thoai: nang_cap.thoai (từ Tập 9)
+                t = _khoang_if(c, cha, lech, hang); loai = 'thoại'
             elif ten == 'may' and len(c.args) > 1 and isinstance(c.args[1], ast.Name):
                 moc_canh[fn.name] = c.args[1].id
                 moc_lech[fn.name] = _lech_cua(c.args[0], lech)
@@ -553,7 +574,7 @@ def kiem_tap(file_tap, nguong=NHIP_NGUONG, buoc=0.1):
                 ev.append((o + t, f"{loai} {chu.replace(chr(10), ' ')}"))
     su_kien = hang.get('SU_KIEN') or []
     am = [(float(e[0]), str(e[1])) for e in su_kien if isinstance(e, tuple) and len(e) >= 2]
-    ev += [(a, 'âm ' + b) for a, b in am if b.split('@')[0] in AM_LON]
+    ev += [(a, 'âm ' + b) for a, b in am if b.split('@')[0] in AM_LON or b.startswith('cm_')]
     ev.sort()
     mocs = sorted(set([0.0, tong] + [round(t, 3) for t, _ in ev]))
     gap = [(round(a, 2), round(b, 2)) for a, b in zip(mocs, mocs[1:]) if b - a > nguong]

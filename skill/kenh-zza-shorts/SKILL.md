@@ -186,6 +186,8 @@ Chạy ở **Cổng 2**, mất dưới 1 giây, không cần render: `cd engine 
 - Thử: `python3 -I kiem_duyet_tu_dong.py --tap ../../../thu_nghiem/DX13/tap_mau_dx13.py` (file giả có lỗi cố ý).
 - Tập ghi mốc theo biến dời gốc (vd `T = 10.0 + t` trong hàm cảnh, rồi `pop_text(..., T, 12.95, ...)`, `if 11.7 < T < 12.95`, `may(T, MOC_GAG)` như `ep_hai_xoai.py`) được tự quy về giây tuyệt đối (sửa khi gộp main 22/12; trước đó báo nhịp vượt quá độ dài tập).
 
+- Từ 23/12, `--tap` hiểu mốc viết bằng hằng số cấp mô-đun và phép cộng trừ nhân chia (`T_SAP`, `T_TING + 0.12`, `A, B = 1.0, 2.0`), bong bóng `thoai(...)` và câu cửa miệng `cm_…`. Tập 9 trước đó báo nhầm 4 đoạn trống nhịp, nay đọc đủ 71 nhịp. Chỉ tính biểu thức số, vẫn không chạy mã tập.
+
 ## 3c. Ánh sáng, chiều sâu và nền chi tiết (ĐX08) – `engine/anh_sang.py`, `engine/nen_chi_tiet.py`
 
 Dùng cho MỌI tập mới. Cảnh không còn là một tờ giấy phẳng: dựng thành nhiều lớp theo độ sâu, có trời mây, nắng, sương xa, nước phản chiếu, bóng đổ, viền nắng trên nhân vật và máy quay 2.5D. **Mẫu đầy đủ, chạy được:** `thu_nghiem/DX08/canh_mau_chonoi.py` (chợ nổi 5 giây). Đọc file mẫu trước khi viết tập.
@@ -283,7 +285,15 @@ def scene1(c, t, dur):
 - Đạo cụ Noel – sân vườn (Tập 5): `cay_gon`, `gon_trai`, `trai_gon` (nứt bung), `bong`, `bong_gon_bay` (có `nguoc=True` bay ngược), `thiep_noel`, `ly_da_bao`, `day_den` (nhấp nháy), `den_ong_sao`, `nha_la`, `hang_rao_tre`.
 - Chú Trâu (Tập 6): `trau(c, x, y, s, t, nam, lan, bieu_cam, chop, quay, nhai, bun)` – thân xám đá, sừng lưỡi liềm, dây mũi đỏ nâu, chuông tre; `vung_bun(c, x, y, rx, ry, t, truoc)`. Mẫu dùng: `engine/ep06_trau.py`.
 - Vườn xoài (tập đặc biệt hái xoài, vào kho 22/12): bối cảnh `vuon_xoai` (= `san_vuon` trưa bỏ cây gòn; `_san_vuon(bang_mau, co_gon=True)` mặc định như cũ, tập cũ không đổi); đạo cụ `cay_xoai` (cây động, lắc khi bị húc), `trai_xoai`, `la_roi`, `ro_tre`, `vong` (vẽ 2 lớp `phia='sau'|'truoc'`), `sao_choang` (sao quay quanh đầu khi choáng). Mẫu dùng: `engine/ep_hai_xoai.py` (máy trôi chậm, tự kẹp không lộ mép nền).
-- Tập mẫu bản 30 s: `engine/ep08_noel.py` (Tập 8, chuẩn mẫu Minh chốt 21/12; nón Noel, hộp quà, vớ còn nằm trong file tập, chưa vào `dao_cu`) và `engine/ep_hai_xoai.py`.
+- Đồ Noel Tập 8 (vào `dao_cu` 23/12, vẽ giống hệt bản trong `ep08_noel.py`): `mu_noel(c, x, y, s, rot, sq, sup, t, bay)` nón Noel quá khổ chụp lên nón lá, toạ độ như `gao2`, `sup` 0..1 sụp che mắt; `hop_qua(c, x, y, w, rot, mo, mau=None, mau_no=None)` tâm đáy, `mo` bật nắp, đổi màu bằng '#rrggbb'; `vo_noel(c, x, y, t, keo, phong, lac, den, da)` vớ treo ở đinh (x, y), `den` quấn dây đèn, `da=1` đèn chớp nhanh; `chan_kech(c, t, x, y, s)` hai chân đạp loạn ló ra (nhân vật cắm đầu trong vớ, khay, nồi…).
+- Đồ làm kẹo Tập 7 (vào `dao_cu` 23/12, giống hệt `ep07_dua.py`): `trai_dua(c, x, y, r, rot, nut)` (`nut` 0..1 nứt, ≥ 1 bật nắp); `chay(c, x, y, ang, L)`; `khay(c, x, w, phan, lom, cat, y=1478, mau_keo=None)` vẽ 2 lần `phan='sau'` trước nhân vật rồi `'truoc'` sau nhân vật; `keo_vien`, `cay_can`; `voi_nuoc(c, x, y0, y1, t, a, rong)` vòi nước phun lên có vương miện giọt, dùng cho mọi tập nước.
+- Cảnh ĐÊM: `anh_sang.phu_dem(img, diem_sang=(x, y), ban_kinh=380, manh=1.0)` ám xanh tối + quầng đèn ấm quanh điểm trên khung (đã qua máy quay), gọi sau `hau_ky`, trước `ve_chu_len` – là `dem()` của Tập 8 tách ra. Mẫu 4 giây đêm + ngày: `thu_nghiem/xuong_23_12/mau_dao_cu_7_8.py` (render 1 tiến trình 72 giây).
+- Tập mẫu bản 30 s: `engine/ep08_noel.py` (Tập 8, chuẩn mẫu Minh chốt 21/12), `engine/ep07_dua.py` (Tập 7 Trái Dừa, 57/80), `engine/ep09_noicom.py` (Tập 9 Nồi cơm điện, 60/80), `engine/ep_hai_xoai.py` và `engine/ep_tiec_nhac.py` (tập nhảy 34 s, 63/80, xem 3h).
+- Gian bếp + nồi cơm điện Tập 9 (vào kho 23/12, vẽ giống hệt `ep09_noicom.py`): bối cảnh `BC.lay('bep')` (cửa sổ nắng, kệ hũ, mặt bàn gỗ y 1355–1685, chân nhân vật y ≈ 1566). Đạo cụ trong `dao_cu`, nồi đặt bằng tâm x, đáy y, tỉ lệ s (mặc định 610, 1562, 1.0):
+  - Thứ tự vẽ: `nap(c, mo, t, ...)` khi nắp mở → `noi_sau(c, nuoc=1)` → đồ trong nồi → `noi_truoc(c, t, den=0|1|2, rung, vet)` (đèn NẤU / HÂM) → `nap(c, 0, t, mu)` khi nắp đóng. Đồ trong nồi đậy nắp: `c.save(); cat_vom(c); …; c.restore()`.
+  - `gao_com(c, x, y, p, bieu_cam, look, chop, t, tay, non, ep)` Hạt Gạo nở thành cơm; `com` khối cơm; `chen` chén sứ; `hoi` hơi nước mềm (nồi, ly, chảo); `bong_bong(c, x, y, t)` bong bóng nước.
+- Bong bóng thoại và màu cuối (`nang_cap`, 23/12): `thoai(c, 'chữ', x, y, dx, dy, size)` đuôi cong chỉ vào người nói, toạ độ khung, bọc bằng `if a < T < b:`; `cham(hau_ky(...))` kéo đen nhẹ và tối góc, gọi trước `ve_chu_len`. Dùng hai hàm này thay cho bản chép riêng trong từng tập.
+- Mẫu 6 giây bếp + sân khấu nhảy: `thu_nghiem/xuong_23_12/mau_bep_nhay.py` (render 4 tiến trình 35 giây).
 - Mẫu 4 giây (san_vuon_chieu + Chú Trâu đằm bùn): `thu_nghiem/hoc/mau_tap5_6_4s.py`, render 4 tiến trình 23 giây, kiểm duyệt tự động 5,0/5 (-13,9 LUFS).
 - Đạo cụ nền nằm trong `nen_chi_tiet`. Hạt Nếp: `from ep01_hatnep import nep`.
 
@@ -333,6 +343,15 @@ Giữ nguyên lõi 7 nốt (nhận diện series), chỉ đổi "áo" quanh ch�
 - `am_thanh_lop.py` nay dùng thư mục tạm riêng `_am_*` (tempfile) cạnh file ra và tự xoá sau khi ghép.
 - Mẫu: `thu_nghiem/DX12/am_noel.py` (lệnh chạy ở đầu file).
 
+### 3f-3. Giọng cửa miệng của Hạt Gạo (vào kho 23/12) – `engine/giong_cua_mieng.py`
+
+12 câu anh Minh tự thu, đã đổi sang giọng em bé **mức 1** (khoảng 320 Hz, anh Minh chọn 22/12; bản +6 cũ không dùng).
+- **FILE GIỌNG KHÔNG CÓ TRONG KHO.** Kho công khai, anh Minh chọn giữ giọng lại (23/12). Cấm commit bản thu, WAV gốc hay đã đổi giọng, bản nhạc có giọng (`.gitignore` và kiểm tra nhanh chặn file tiếng). Giọng ở `/mnt/project-files/hatgao/giong/cua_mieng/`, module tự tìm; chỗ khác thì đặt `HATGAO_GIONG=<thư mục>`.
+- Lần chạy không có thư mục đó: không cần sửa gì, mỗi câu tự thay bằng tiếng tổng hợp gần nghĩa và in một dòng báo. Ghi vào Nhật ký tập là tập dùng giọng tổng hợp.
+- Dùng trong file tập: `import am_thanh2 as A2, giong_cua_mieng as GC; GC.dang_ky(A2); A2.GIONG_NV.update(gao=1.10, nep=1.02)`, rồi `SU_KIEN = [(giây, 'cm_troi_dat_oi', 0.9), …]`, nhạc tự né. Độ dài câu: `GC.dai('troi_dat_oi')`.
+- Tên câu: cm_ua, cm_hat_gao_ne, cm_troi_dat_oi, cm_de_tui, cm_lan_nay_chac_an, cm_ui_da, cm_ha_sao_ky_vay, cm_e_cua_tui, cm_hihi, cm_ha_ha_ha, cm_a_a_a, cm_hum. Câu 7–10 chưa được anh Minh xác nhận đúng thứ tự: ưu tiên 8 câu còn lại. Mỗi tập 1–3 câu ở điểm nhấn.
+- Làm lại thư viện câu (hiếm): `thu_nghiem/giong/cat_cau_mieng.py` cắt bản thu, `engine/giong_em_be.py` đổi giọng (cần pyworld, scipy). Thư mục vào, ra để ngoài kho.
+
 ## 3g. Nhân vật cận cảnh v2, hiệu ứng nước, hậu kỳ và render song song (Duet viết 19–20/12, Xưởng đưa vào kho 21/12) – `engine/nang_cap.py`, `engine/render_song_song.py`
 
 Dùng cho mọi tập từ 21/12 (Chuẩn chất lượng 20/12, sheet "Hướng dẫn Duet" dòng 5). Từ nay lấy bản trong kho, không chép từ thư mục dự án hay dựng lại từ Hộp thư mã.
@@ -347,6 +366,17 @@ Dùng cho mọi tập từ 21/12 (Chuẩn chất lượng 20/12, sheet "Hướng
 - **Render song song**: `cd engine; python3 render_song_song.py epNN_ten ../out/epNN_kt.mp4 4` → video KHÔNG tiếng, kèm `epNN_kt_chu.json` (ĐX11) và `epNN_kt_nhip.json` (ĐX09), tự xoá file tạm. Sau đó `python3 am_thanh_lop.py epNN_ten ../out/epNN_kt.mp4 ../out/HatGao_TapNN.mp4 <seed>` rồi `python3 kiem_duyet_tu_dong.py ../out/HatGao_TapNN.mp4 --chu ../out/epNN_kt_chu.json`.
 - Đo (21/12, máy 4 lõi): mẫu 5 giây `thu_nghiem/hoc/mau_nang_cap_5s.py` (đoạn gag tập mẫu chợ nổi, áo nhạc Noel + chữ ký hụt) render 59 giây bằng 4 tiến trình, ghép âm 2 giây; kiểm duyệt tự động 5,0/5 ĐẠT: -14,0 LUFS, đỉnh -1,4 dBTP, tương phản chữ thấp nhất 9,9:1, không lấn vùng an toàn. Máy 2 lõi: dùng 2 tiến trình, thời gian gần gấp đôi.
 - Mẫu đọc trước khi viết tập: `thu_nghiem/hoc/ep_thu_chonoi2.py` (clip chợ nổi 12,8 s dùng toàn bộ thư viện); lệnh chạy mẫu 5 s ở đầu `thu_nghiem/hoc/mau_nang_cap_5s.py`.
+
+## 3h. Bộ nhảy múa: nhạc nhảy, điệu nhảy, sân khấu đêm (Tập đặc biệt Tiệc âm nhạc, vào kho 23/12)
+
+Anh Minh khen nhạc và nhịp của tập này (22/12) và muốn các video sau giữ nhịp vui nhộn như vậy. Cần `scipy`; `pyworld` chỉ cần để hát bằng giọng thật.
+- `engine/dieu_nhay.py`: `import dieu_nhay as DN`; `b = t / 0.5` là phách ở 120 BPM. Động tác trả về tư thế: `DN.nhun(b)`, `lac(b)`, `dam(b, b0)`, `bay(b, b0, dai, cao, dang)`, `xoay(b)`, `deo(b)`, `vo_tay(b)`, `rut_re(b)`, `tao_dang(k, b, kieu)`; hoà hai tư thế bằng `DN.tron(p, q, k)`. Vẽ: `DN.ve(c, 'gao'|'nep'|'giot'|'caphe'|'trau', x, y_san, s, p, bieu_cam, pk=('non','khan','kinh','chuong'), t=t)`. y là mặt sàn dưới chân, không phải tâm thân.
+- `engine/san_khau_dem.py`: `SK = SanKhau(); SK.ve(T, cam, nv, den, ...)` sân khấu đêm có đèn, loa, bàn DJ, khán giả, bóng gương trên sàn. `nv(c, guong)` được gọi 2 lần. Cách khai báo đèn: đầu file và `mau_bep_nhay.py`.
+- `engine/nhac_nhay.py`: nhạc cụ tổng hợp (kick, bass, đàn t'rưng, đàn tranh, sáo…), lớp `Ban` để phối, `la()` và `hat_cau()` để hát. Không có file giọng hoặc pyworld thì hát bằng giọng tổng hợp, vẫn đúng nốt.
+- Nhạc nhảy ghép bằng `./ghep_am.sh nhac.wav video_khong_tieng.mp4 ra.mp4` (-14 LUFS, 2 lượt), không qua `am_thanh_lop.py`.
+- Tập mẫu 34 giây: `python3 bai_tiec.py nhac.wav` (đặt trong engine/ để cột nhạc trên sân khấu nhảy theo), `python3 render_song_song.py ep_tiec_nhac ../out/tn_kt.mp4 4` (khoảng 3,5 phút), rồi `ghep_am.sh`. Dựng tập nhảy mới: chỉ sửa `S(T)` tư thế, `den(T)` đèn, `cam_(T)` máy quay, `chu()` chữ.
+- Nhạc có giọng thật là file ngoài kho: không commit `nhac.wav`.
+- Chuyển động chờ cho bạn đứng yên: `thu_nghiem/hoc/cho_dong.py` (đang thử). So giữ chân YouTube với mốc tập: `thu_nghiem/hoc/doi_chieu_giu_chan.py`.
 
 ## 4. Đăng video
 
