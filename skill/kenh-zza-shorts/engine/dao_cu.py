@@ -629,3 +629,370 @@ def sao_choang(c, x, y, t, r=70, n=4):
             c.line_to(rr * math.cos(aa), rr * math.sin(aa))
         c.close_path(); c.set_source_rgba(1, 0.85, 0.2, 1); c.fill_preserve()
         c.set_source_rgba(0.55, 0.35, 0.05, 1); c.set_line_width(2.5); c.stroke(); c.restore()
+
+
+# ================================================================ đạo cụ Tập 8 Noel (Xưởng 23/12, trích ep08_noel.py)
+# ep08_noel.py giữ bản riêng để hình Tập 8 không đổi; tập mới gọi các hàm dưới đây.
+
+def mu_noel(c, x, y, s, rot=0.0, sq=1.0, sup=0.0, t=0.0, bay=0.0):
+    """Nón ông già Noel QUÁ KHỔ chụp lên nón lá. Toạ độ (x, y, s) như gao2. sup 0..1: sụp che mắt; bay: chóp hất theo gió."""
+    c.save(); c.translate(x, y); c.rotate(rot); k = s / 100.0; c.scale(k / math.sqrt(sq), k * sq)
+    by = -74 + 66 * sup; lac = 0.25 * math.sin(t * 6) + bay
+    c.move_to(-60, by); c.curve_to(-50, by - 70, 10, by - 120, 70 + 30 * lac, by - 95 + 20 * lac)
+    c.curve_to(30, by - 70, 50, by - 30, 60, by); c.close_path()
+    g = cairo.LinearGradient(-60, 0, 60, 0); g.add_color_stop_rgba(0, 0.85, 0.12, 0.14, 1); g.add_color_stop_rgba(1, 0.62, 0.05, 0.1, 1)
+    c.set_source(g); c.fill_preserve(); c.set_source_rgba(0.35, 0.05, 0.05, 1); c.set_line_width(2.4); c.stroke()
+    for i in range(9):            # vành lông trắng xù
+        ellipse(c, -66 + i * 16.5, by + 3 * math.sin(i * 2.1), 13, 15); c.set_source_rgba(1, 0.98, 0.95, 1); c.fill()
+    ellipse(c, 72 + 30 * lac, by - 93 + 20 * lac, 17, 17); c.set_source_rgba(1, 0.98, 0.95, 1); c.fill_preserve()
+    c.set_source_rgba(0.6, 0.55, 0.5, 1); c.set_line_width(1.6); c.stroke()
+    c.restore()
+
+
+def hop_qua(c, x, y, w, rot=0.0, mo=0.0, mau=None, mau_no=None):
+    """Hộp quà nơ vàng (mặc định xanh lá như Tập 8), (x, y) = tâm đáy, w = bề rộng. mo 0..1: nắp bật lên.
+    mau/mau_no: mã màu '#rrggbb' để đổi màu hộp, nơ (None = màu Tập 8)."""
+    if mau is None:
+        than, nap, vien = (0.2, 0.55, 0.32), (0.15, 0.45, 0.26), (0.1, 0.25, 0.15)
+    else:
+        m = rgb(mau)[:3]; than = m; nap = tuple(v * 0.8 for v in m); vien = tuple(v * 0.45 for v in m)
+    if mau_no is None:
+        day, no, no_vien = (1, 0.82, 0.25), (1, 0.78, 0.2), (0.6, 0.4, 0.05)
+    else:
+        n = rgb(mau_no)[:3]; day = no = n; no_vien = (n[0] * 0.6, n[1] * 0.5, n[2] * 0.2)
+    c.save(); c.translate(x, y); c.rotate(rot)
+    c.rectangle(-w / 2, -w * 0.8, w, w * 0.8); c.set_source_rgba(*than, 1); c.fill_preserve()
+    c.set_source_rgba(*vien, 1); c.set_line_width(3); c.stroke()
+    c.rectangle(-w * 0.08, -w * 0.8, w * 0.16, w * 0.8); c.set_source_rgba(*day, 1); c.fill()
+    c.translate(0, -w * 0.8 - 90 * mo); c.rotate(-0.5 * mo)
+    c.rectangle(-w * 0.56, -w * 0.18, w * 1.12, w * 0.18); c.set_source_rgba(*nap, 1); c.fill_preserve()
+    c.set_source_rgba(*vien, 1); c.stroke()
+    for sd in (-1, 1):
+        ellipse(c, sd * w * 0.16, -w * 0.25, w * 0.16, w * 0.09); c.set_source_rgba(*no, 1); c.fill_preserve()
+        c.set_source_rgba(*no_vien, 1); c.set_line_width(2); c.stroke()
+    c.restore()
+
+
+def vo_noel(c, x, y, t, keo=0.0, phong=0.0, lac=0.0, den=0.0, da=0.0):
+    """Vớ Noel đỏ treo ở đinh (x, y). keo: giãn dài; phong: phồng; lac: góc lắc; den 0..1: quấn dây đèn; da: chân đạp làm đèn chớp nhanh."""
+    c.save(); c.translate(x, y); c.rotate(lac); c.scale(1 + 0.22 * phong, 1 + 0.45 * keo)
+    c.move_to(-62, 40); c.line_to(-62, 190); c.curve_to(-62, 255, 10, 262, 70, 258); c.curve_to(125, 255, 128, 200, 90, 190)
+    c.curve_to(70, 185, 62, 180, 62, 150); c.line_to(62, 40); c.close_path()
+    g = cairo.LinearGradient(-62, 0, 62, 0); g.add_color_stop_rgba(0, 0.88, 0.14, 0.16, 1); g.add_color_stop_rgba(1, 0.6, 0.05, 0.09, 1)
+    c.set_source(g); c.fill_preserve(); c.set_source_rgba(0.32, 0.04, 0.05, 1); c.set_line_width(3); c.stroke()
+    for yy in (110, 165):          # sọc trắng
+        c.rectangle(-60, yy, 120, 12); c.set_source_rgba(1, 0.96, 0.92, 0.9); c.fill()
+    for i in range(8):             # cổ vớ lông trắng
+        ellipse(c, -66 + i * 19, 22 + 4 * math.sin(i * 1.7), 16, 22); c.set_source_rgba(1, 0.98, 0.95, 1); c.fill()
+    if den > 0:
+        for j, yy in enumerate((70, 140, 205)):
+            if den > j / 3:
+                day_den(c, -70, 80 + 30 * (j == 2), yy - 25, t * (1 + 3 * da), vong=18, so=5, nhay=True)
+    c.restore()
+
+
+def chan_kech(c, t, x, y, s):
+    """Hai chân que đạp loạn ló ra (nhân vật cắm đầu trong vớ, khay, nồi…). (x, y) = chỗ chân ló ra, s như gao2."""
+    k = s / 100
+    for sd, ph in ((-1, 0), (1, 1.9)):
+        a = math.sin(t * 20 + ph)
+        x0, y0 = x + sd * 14 * k, y; x1, y1 = x0 + sd * (18 + 26 * a) * k, y - (50 + 14 * a) * k
+        c.move_to(x0, y0); c.curve_to(x0 + sd * 10 * k, y0 - 20 * k, x1, y1 + 15 * k, x1, y1)
+        c.set_source_rgba(0.98, 0.95, 0.88, 1); c.set_line_width(13 * k); c.set_line_cap(1); c.stroke_preserve()
+        c.set_source_rgba(0.37, 0.25, 0.16, 1); c.set_line_width(5 * k); c.stroke()
+        ellipse(c, x1 + sd * 5 * k, y1 - 4 * k, 12 * k, 9 * k); c.set_source_rgba(0.37, 0.25, 0.16, 1); c.fill()
+        for q in range(3):
+            c.move_to(x1 + sd * (22 + 8 * q) * k, y1 - (12 - 10 * q) * k); c.line_to(x1 + sd * (36 + 8 * q) * k, y1 - (16 - 12 * q) * k)
+            c.set_source_rgba(1, 1, 1, 0.8 * abs(a)); c.set_line_width(3 * k); c.stroke()
+
+
+# ================================================================ đạo cụ Tập 7 Trái Dừa (Xưởng 23/12, trích ep07_dua.py)
+
+def trai_dua(c, x, y, r, rot=0.0, nut=0.0):
+    """Trái dừa xiêm xanh, (x, y) = tâm, r = bán kính. nut 0..1: vết nứt lan; ≥ 1: nắp bật, lộ cơm dừa trắng + nước."""
+    c.save(); c.translate(x, y); c.rotate(rot)
+    ellipse(c, 0, 0, r, r * 0.93)
+    g = cairo.RadialGradient(-r * 0.35, -r * 0.4, 4, 0, 0, r * 1.1)
+    g.add_color_stop_rgba(0, 0.86, 0.9, 0.45, 1); g.add_color_stop_rgba(0.55, 0.6, 0.72, 0.25, 1); g.add_color_stop_rgba(1, 0.42, 0.52, 0.16, 1)
+    c.set_source(g); c.fill_preserve(); c.set_source_rgba(0.29, 0.18, 0.09, 1); c.set_line_width(4); c.stroke()
+    ellipse(c, -r * 0.38, -r * 0.42, r * 0.18, r * 0.12); c.set_source_rgba(1, 1, 1, 0.45); c.fill()
+    if nut < 1:                                 # núm nâu ba cánh + cuống
+        for k in range(3):
+            a = -math.pi / 2 + (k - 1) * 0.9
+            ellipse(c, 14 * math.cos(a), -r * 0.86 + 6 * math.sin(a), 12, 7); c.set_source_rgba(0.5, 0.34, 0.16, 1); c.fill()
+        c.move_to(0, -r * 0.9); c.line_to(5, -r * 0.9 - 22); c.set_source_rgba(0.42, 0.3, 0.14, 1); c.set_line_width(7); c.stroke()
+    if 0 < nut < 1:
+        n = int(2 + 6 * nut); c.move_to(-4, -r * 0.85)
+        for i in range(n):
+            c.line_to((14 if i % 2 else -10) + i * 3, -r * 0.85 + (i + 1) * r * 0.2)
+        c.set_source_rgba(0.15, 0.1, 0.05, 1); c.set_line_width(4); c.stroke()
+    if nut >= 1:
+        ellipse(c, 0, -r * 0.62, r * 0.62, r * 0.2); c.set_source_rgba(1, 0.99, 0.94, 1); c.fill_preserve()
+        c.set_source_rgba(0.29, 0.18, 0.09, 1); c.set_line_width(3); c.stroke()
+        ellipse(c, 0, -r * 0.62, r * 0.4, r * 0.11); c.set_source_rgba(0.75, 0.9, 1, 0.9); c.fill()
+    c.restore()
+
+
+def chay(c, x, y, ang, L=230):
+    """Chày gỗ giã, (x, y) = đầu cầm, ang = góc từ đầu cầm tới đầu nện, L = dài."""
+    c.save(); c.translate(x, y); c.rotate(ang)
+    c.move_to(0, -11); c.line_to(L * 0.55, -13); c.line_to(L, -24); c.line_to(L, 24); c.line_to(L * 0.55, 13); c.line_to(0, 11)
+    c.close_path()
+    g = cairo.LinearGradient(0, -24, 0, 24); g.add_color_stop_rgba(0, 0.82, 0.62, 0.4, 1); g.add_color_stop_rgba(1, 0.55, 0.37, 0.2, 1)
+    c.set_source(g); c.fill_preserve(); c.set_source_rgba(0.29, 0.18, 0.09, 1); c.set_line_width(3.5); c.stroke()
+    c.restore()
+
+
+def khay(c, x, w, phan, lom=0.0, cat=0.0, y=1478, mau_keo=None):
+    """Khay gỗ có lớp kẹo/bánh. x = tâm, w = rộng, y = mặt khay. Vẽ 2 lần: phan='sau' (lòng khay + mặt kẹo) trước nhân vật,
+    phan='truoc' (vành trước, che phần chìm) sau nhân vật. cat 0..1: vạch cắt kẹo; lom: kẹo trào quanh chỗ lún.
+    mau_keo '#rrggbb' đổi món (None = kẹo dừa nâu Tập 7)."""
+    x0, x1, yt, yb = x - w / 2, x + w / 2, y, y + 82
+    if mau_keo is None:
+        k, k_sang, k_vach = (0.62, 0.4, 0.2), (0.8, 0.58, 0.32), (0.38, 0.22, 0.1)
+    else:
+        k = rgb(mau_keo)[:3]; k_sang = tuple(min(1, v * 1.3) for v in k); k_vach = tuple(v * 0.6 for v in k)
+    if phan == 'sau':
+        c.rectangle(x0 + 10, yt - 26, w - 20, 40); c.set_source_rgba(k[0], k[1], k[2], 1); c.fill()
+        c.rectangle(x0 + 10, yt - 26, w - 20, 9); c.set_source_rgba(*k_sang, 0.9); c.fill()
+        for i in range(1, 5):
+            if cat * 5 > i:
+                xx = x0 + 10 + i * (w - 20) / 5
+                c.move_to(xx, yt - 26); c.line_to(xx, yt + 12); c.set_source_rgba(*k_vach, 0.9); c.set_line_width(3); c.stroke()
+        return
+    c.move_to(x0, yt); c.line_to(x1, yt); c.line_to(x1 - 16, yb); c.line_to(x0 + 16, yb); c.close_path()
+    g = cairo.LinearGradient(0, yt, 0, yb); g.add_color_stop_rgba(0, 0.78, 0.56, 0.3, 1); g.add_color_stop_rgba(1, 0.56, 0.37, 0.18, 1)
+    c.set_source(g); c.fill_preserve(); c.set_source_rgba(0.29, 0.18, 0.09, 1); c.set_line_width(4); c.stroke()
+    for j in range(3):
+        c.move_to(x0 + 14, yt + 20 + j * 20); c.line_to(x1 - 14, yt + 20 + j * 20)
+        c.set_source_rgba(0.42, 0.27, 0.12, 0.35); c.set_line_width(3); c.stroke()
+    if lom > 0:
+        for dx, rr in ((-58, 26), (-22, 32), (22, 30), (58, 24)):
+            ellipse(c, x + dx * w / 270, yt - 4, rr * lom, 14 * lom); c.set_source_rgba(k[0], k[1], k[2], 1); c.fill()
+        ellipse(c, x - 30 * w / 270, yt - 10, 14 * lom, 4 * lom); c.set_source_rgba(0.95, 0.8, 0.55, 0.8); c.fill()
+
+
+def keo_vien(c, x, y, s=1.0, rot=0.0):
+    """Viên kẹo dừa gói giấy trắng xoắn hai đầu, (x, y) = tâm."""
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    for sd in (-1, 1):
+        c.move_to(sd * 22, 0); c.line_to(sd * 42, -14); c.line_to(sd * 42, 14); c.close_path()
+        c.set_source_rgba(0.98, 0.97, 0.92, 1); c.fill_preserve(); c.set_source_rgba(0.29, 0.18, 0.09, 1); c.set_line_width(2.5); c.stroke()
+    c.rectangle(-24, -15, 48, 30); c.set_source_rgba(0.98, 0.97, 0.92, 1); c.fill_preserve(); c.stroke()
+    c.rectangle(-16, -10, 32, 20); c.set_source_rgba(0.62, 0.4, 0.2, 1); c.fill()
+    c.restore()
+
+
+def cay_can(c, x, y, ang):
+    """Cây cán bột gỗ, (x, y) = tâm, ang = góc."""
+    c.save(); c.translate(x, y); c.rotate(ang)
+    c.rectangle(-70, -13, 140, 26); c.set_source_rgba(0.93, 0.8, 0.58, 1); c.fill_preserve()
+    c.set_source_rgba(0.29, 0.18, 0.09, 1); c.set_line_width(3); c.stroke()
+    for sd in (-1, 1):
+        c.rectangle(sd * 70 + (0 if sd > 0 else -26), -6, 26, 12); c.set_source_rgba(0.75, 0.55, 0.32, 1); c.fill_preserve(); c.stroke()
+    c.restore()
+
+
+def voi_nuoc(c, x, y0, y1, t, a=1.0, rong=1.0):
+    """Vòi nước phun thẳng lên từ y0 (miệng) tới y1 (đỉnh), có vương miện giọt ở đỉnh. Dùng cho mọi tập nước (dừa, vòi, giếng)."""
+    if y0 - y1 < 10:
+        return
+    h = y0 - y1; c.move_to(x - 18 * rong, y0)
+    for k in range(9):
+        q = k / 8; c.line_to(x - (18 + 42 * q) * rong + 6 * math.sin(t * 30 + k), y0 - h * q)
+    for k in range(8, -1, -1):
+        q = k / 8; c.line_to(x + (18 + 42 * q) * rong + 6 * math.sin(t * 27 + k * 1.7), y0 - h * q)
+    c.close_path()
+    g = cairo.LinearGradient(x - 60 * rong, 0, x + 60 * rong, 0)
+    g.add_color_stop_rgba(0, 0.62, 0.85, 1, 0.85 * a); g.add_color_stop_rgba(0.5, 0.97, 1, 1, 0.95 * a); g.add_color_stop_rgba(1, 0.6, 0.82, 0.98, 0.85 * a)
+    c.set_source(g); c.fill_preserve(); c.set_source_rgba(0.25, 0.45, 0.65, 0.8 * a); c.set_line_width(3); c.stroke()
+    rng = random.Random(3)
+    for i in range(16):
+        an = rng.uniform(math.pi * 1.05, math.pi * 1.95); d = 40 + 70 * ((t * 2.2 + i * 0.13) % 1)
+        ellipse(c, x + d * math.cos(an) * 1.4 * rong, y1 + 20 + d * math.sin(an) * 0.6 + 40 * ((t * 2.2 + i * 0.13) % 1) ** 2, 8, 11)
+        c.set_source_rgba(0.75, 0.92, 1, 0.9 * a); c.fill()
+
+
+# ================================================================ đạo cụ Tập 9 Nồi cơm điện (Xưởng 23/12, trích ep09_noicom.py)
+# ep09_noicom.py giữ bản riêng để hình Tập 9 không đổi; tập mới gọi các hàm dưới đây.
+# Nồi đặt bằng (x, y, s): x = tâm nồi, y = đáy nồi (mặt bàn), s = tỉ lệ. Mặc định (610, 1562, 1.0) đúng chỗ đứng trong
+# bối cảnh 'bep'. Thứ tự vẽ: nap (khi mở) → noi_sau → đồ trong nồi → noi_truoc → nap (khi đóng).
+INK_NAU = (0.37, 0.25, 0.16)                          # viền nâu của nang_cap
+NOI_X, NOI_Y, NOI_CAO, NOI_RW = 610, 1562, 382, 205      # chỗ đặt mặc định; miệng nồi cao 382 trên đáy, rộng nửa bên 205
+
+
+def _dat_noi(c, x, y, s):
+    """Dời gốc về toạ độ nồi chuẩn: từ đây vẽ như nồi đứng ở (NOI_X, NOI_Y), tỉ lệ 1."""
+    c.translate(x, y); c.scale(s, s); c.translate(-NOI_X, -NOI_Y)
+
+
+def _vom_noi(c, dx=0.0):
+    """Đường vòm kính theo toạ độ bản lề (0, 0)."""
+    c.move_to(-404 - dx, 2); c.curve_to(-412 - dx, -185, -325, -292 - dx, -205, -292 - dx)
+    c.curve_to(-85, -292 - dx, 2 + dx, -185, -6 + dx, 2); c.close_path()
+
+
+def cat_vom(c, x=NOI_X, y=NOI_Y, s=1.0, noi=2.0):
+    """Cắt vùng vẽ còn trong lòng nồi đang ĐẬY NẮP (vòm kính + miệng nồi). Gọi giữa c.save() và c.restore()."""
+    m = c.get_matrix(); _dat_noi(c, x, y, s); rim = NOI_Y - NOI_CAO
+    c.translate(NOI_X + NOI_RW, rim - 2); _vom_noi(c, noi); c.translate(-NOI_X - NOI_RW, -rim + 2)
+    c.rectangle(NOI_X - NOI_RW, rim - 2, 2 * NOI_RW, 60); c.clip(); c.set_matrix(m)
+
+
+def noi_sau(c, x=NOI_X, y=NOI_Y, s=1.0, nuoc=1.0):
+    """Lòng nồi cơm điện (vẽ TRƯỚC đồ trong nồi). nuoc > 0: có nước."""
+    c.save(); _dat_noi(c, x, y, s); rim = NOI_Y - NOI_CAO
+    ellipse(c, NOI_X, rim, NOI_RW, 40); c.set_source_rgba(0.2, 0.2, 0.23, 1); c.fill()
+    ellipse(c, NOI_X, rim + 5, NOI_RW - 16, 31); c.set_source_rgba(0.42, 0.44, 0.48, 1); c.fill()
+    if nuoc > 0:
+        ellipse(c, NOI_X, rim + 9, NOI_RW - 22, 25)
+        g = cairo.LinearGradient(NOI_X - 180, 0, NOI_X + 180, 0); g.add_color_stop_rgba(0, 0.72, 0.93, 0.97, 1); g.add_color_stop_rgba(1, 0.36, 0.7, 0.82, 1)
+        c.set_source(g); c.fill()
+    c.restore()
+
+
+def noi_truoc(c, t, x=NOI_X, y=NOI_Y, s=1.0, den=0, rung=0.0, vet=0.0):
+    """Thân nồi cơm điện đỏ hoa mai (vẽ SAU đồ trong nồi). den 0 tắt | 1 NẤU | 2 HÂM; rung: biên độ lắc (px); vet 0..1: vệt kẹo dính chảy bên trái."""
+    c.save(); _dat_noi(c, x, y, s); rim = NOI_Y - NOI_CAO
+    dx = rung * math.sin(t * 62)
+    c.save(); c.translate(dx, 0)
+    for x in (-150, 150):
+        c.rectangle(NOI_X + x - 26, NOI_Y - 12, 52, 18); c.set_source_rgba(0.16, 0.13, 0.13, 1); c.fill()
+    def than():
+        c.move_to(NOI_X - NOI_RW, rim); c.curve_to(NOI_X - NOI_RW - 40, rim + 110, NOI_X - NOI_RW - 34, NOI_Y - 60, NOI_X - NOI_RW + 14, NOI_Y - 6)
+        c.curve_to(NOI_X - 90, NOI_Y + 4, NOI_X + 90, NOI_Y + 4, NOI_X + NOI_RW - 14, NOI_Y - 6)
+        c.curve_to(NOI_X + NOI_RW + 34, NOI_Y - 60, NOI_X + NOI_RW + 40, rim + 110, NOI_X + NOI_RW, rim)
+        c.curve_to(NOI_X + NOI_RW - 10, rim + 52, NOI_X - NOI_RW + 10, rim + 52, NOI_X - NOI_RW, rim); c.close_path()
+    than(); g = cairo.LinearGradient(NOI_X - NOI_RW - 30, 0, NOI_X + NOI_RW + 30, 0)
+    for k, m in ((0, '#f4685a'), (0.25, '#ea4f43'), (0.7, '#cc3631'), (1, '#8f2024')):
+        g.add_color_stop_rgba(k, *rgb(m))
+    c.set_source(g); c.fill_preserve()
+    c.save(); c.clip()
+    c.move_to(NOI_X - NOI_RW - 60, NOI_Y - 74); c.curve_to(NOI_X - 80, NOI_Y - 58, NOI_X + 80, NOI_Y - 58, NOI_X + NOI_RW + 60, NOI_Y - 74); c.line_to(NOI_X + NOI_RW + 60, NOI_Y + 20); c.line_to(NOI_X - NOI_RW - 60, NOI_Y + 20)
+    c.close_path(); c.set_source_rgba(1, 0.95, 0.86, 1); c.fill()                      # chân nồi màu kem
+    ellipse(c, NOI_X - 165, rim + 150, 20, 95); c.set_source_rgba(1, 1, 1, 0.3); c.fill()     # vệt bóng
+    for hx, hy, k_ in ((NOI_X - 118, rim + 118, 1.0), (NOI_X + 138, rim + 150, 0.8), (NOI_X + 88, rim + 92, 0.5)):   # hoa mai
+        for k in range(5):
+            a = k * 1.2566 - 0.3; ellipse(c, hx + 19 * k_ * math.cos(a), hy + 19 * k_ * math.sin(a), 13 * k_, 13 * k_); c.set_source_rgba(1, 0.86, 0.36, 1); c.fill()
+        ellipse(c, hx, hy, 8 * k_, 8 * k_); c.set_source_rgba(0.75, 0.3, 0.1, 1); c.fill()
+    if vet > 0:                                                                        # vệt kẹo Hạt Gạo để lại lúc tuột
+        c.move_to(NOI_X - NOI_RW - 6, rim + 92); c.curve_to(NOI_X - NOI_RW - 20, rim + 160, NOI_X - NOI_RW - 6, rim + 230, NOI_X - NOI_RW + 2, rim + 92 + 220 * vet)
+        c.set_source_rgba(0.5, 0.27, 0.1, 0.8); c.set_line_width(46); c.set_line_cap(1); c.stroke()
+    c.restore()
+    than(); c.set_source_rgba(*INK_NAU, 1); c.set_line_width(5); c.stroke()
+    # viền miệng nồi
+    c.move_to(NOI_X - NOI_RW, rim); c.curve_to(NOI_X - NOI_RW + 10, rim + 52, NOI_X + NOI_RW - 10, rim + 52, NOI_X + NOI_RW, rim)
+    c.set_source_rgba(*INK_NAU, 1); c.set_line_width(22); c.stroke_preserve(); c.set_source_rgba(0.93, 0.93, 0.92, 1); c.set_line_width(13); c.stroke()
+    # bảng điều khiển: đèn NẤU / HÂM + cần gạt
+    px, py = NOI_X, rim + 232
+    c.save(); c.translate(px, py)
+    for q, m in ((4, (0.25, 0.08, 0.06, 0.35)), (0, (1, 0.97, 0.9, 1))):
+        c.new_sub_path(); r = 26
+        for (ax, ay, a0) in ((92 - r, -66 + r, -90), (92 - r, 66 - r, 0), (-92 + r, 66 - r, 90), (-92 + r, -66 + r, 180)):
+            c.arc(ax + q, ay + q * 1.5, r, math.radians(a0), math.radians(a0 + 90))
+        c.close_path(); c.set_source_rgba(*m); c.fill_preserve(); c.set_source_rgba(*INK_NAU, 1 if q == 0 else 0); c.set_line_width(3.5); c.stroke()
+    c.select_font_face('Montserrat', 0, 1); c.set_font_size(25)
+    for x, ten, mau, on in ((-48, 'NẤU', (1, 0.16, 0.1), den == 1), (48, 'HÂM', (1, 0.72, 0.1), den == 2)):
+        if on:
+            g = cairo.RadialGradient(x, -34, 4, x, -34, 70 + 8 * math.sin(t * 9)); g.add_color_stop_rgba(0, *mau, 0.75); g.add_color_stop_rgba(1, *mau, 0)
+            ellipse(c, x, -34, 80, 80); c.set_source(g); c.fill()
+        ellipse(c, x, -34, 15, 15); c.set_source_rgba(*(mau if on else (0.5, 0.42, 0.38)), 1); c.fill_preserve(); c.set_source_rgba(*INK_NAU, 1); c.set_line_width(3); c.stroke()
+        ellipse(c, x - 4, -39, 5, 4); c.set_source_rgba(1, 1, 1, 0.8); c.fill()
+        w = c.text_extents(ten)[4]; c.move_to(x - w / 2, 10); c.set_source_rgba(0.4, 0.15, 0.1, 1); c.show_text(ten); c.new_path()
+    c.rectangle(-9, 18, 18, 42); c.set_source_rgba(0.3, 0.22, 0.2, 1); c.fill()
+    ky = 48 if den == 1 else 24
+    ellipse(c, 0, ky, 25, 13); c.set_source_rgba(0.16, 0.14, 0.15, 1); c.fill(); ellipse(c, -5, ky - 4, 12, 4); c.set_source_rgba(1, 1, 1, 0.35); c.fill()
+    c.restore()
+    # nút mở nắp (mép trái)
+    c.save(); c.translate(NOI_X - NOI_RW - 8, rim + 22); c.rotate(-0.25)
+    ellipse(c, 0, 0, 38, 17); c.set_source_rgba(1, 0.83, 0.3, 1); c.fill_preserve(); c.set_source_rgba(*INK_NAU, 1); c.set_line_width(4); c.stroke()
+    ellipse(c, -6, -5, 18, 5); c.set_source_rgba(1, 1, 1, 0.6); c.fill(); c.restore()
+    c.restore()
+    c.restore()
+
+
+def nap(c, mo, t, x=NOI_X, y=NOI_Y, s=1.0, rung=0.0, mu=0.0):
+    """Nắp vòm kính của nồi, bản lề bên phải. mo 0 đóng .. 1 mở; mu 0..1: hơi nước đọng mờ kính; rung: nắp nảy khi sôi."""
+    c.save(); _dat_noi(c, x, y, s); rim = NOI_Y - NOI_CAO
+    c.save(); c.translate(NOI_X + NOI_RW + rung * math.sin(t * 62), rim - 2 - abs(rung) * 0.9 * abs(math.sin(t * 41)) * (mo < 0.05)); c.rotate(1.72 * mo)
+    _vom_noi(c); g = cairo.LinearGradient(-400, -200, 0, 0)
+    g.add_color_stop_rgba(0, 0.86, 0.97, 1, 0.30 + 0.5 * mu); g.add_color_stop_rgba(1, 0.65, 0.85, 0.92, 0.22 + 0.55 * mu)
+    c.set_source(g); c.fill_preserve(); c.set_source_rgba(0.24, 0.36, 0.4, 0.95); c.set_line_width(5); c.stroke()
+    c.move_to(-370, -75); c.curve_to(-362, -165, -325, -225, -275, -255); c.set_source_rgba(1, 1, 1, 0.85); c.set_line_width(15); c.set_line_cap(1); c.stroke()
+    c.move_to(-376, -26); c.line_to(-374, -36); c.stroke()
+    c.move_to(-48, -85); c.curve_to(-56, -145, -80, -195, -115, -225); c.set_source_rgba(1, 1, 1, 0.35); c.set_line_width(9); c.stroke()
+    c.rectangle(-222, -311, 34, 22); c.set_source_rgba(0.16, 0.14, 0.15, 1); c.fill()
+    ellipse(c, -205, -321, 34, 16); c.set_source_rgba(0.9, 0.3, 0.26, 1); c.fill_preserve(); c.set_source_rgba(*INK_NAU, 1); c.set_line_width(4); c.stroke()
+    c.move_to(-410, 0); c.line_to(0, 0); c.set_source_rgba(*INK_NAU, 1); c.set_line_width(24); c.stroke_preserve(); c.set_source_rgba(0.95, 0.95, 0.94, 1); c.set_line_width(15); c.stroke()
+    c.restore()
+    c.restore()
+
+
+def hoi(c, x, y, t, a=0.6, n=7, cao=330, rong=70, co=60):
+    """Hơi nước mềm: cụm khói tròn bay lên, nở dần, tan."""
+    for i in range(n):
+        ph = (t * 0.55 + i / n) % 1; r = co * (0.4 + 1.1 * ph)
+        xx = x + rong * math.sin(i * 2.4 + t * 1.3) * (0.3 + ph); yy = y - cao * ph
+        g = cairo.RadialGradient(xx, yy, r * 0.1, xx, yy, r); al = a * math.sin(math.pi * min(1, ph * 1.15)) ** 1.2
+        g.add_color_stop_rgba(0, 1, 1, 1, al); g.add_color_stop_rgba(0.6, 1, 1, 1, al * 0.55); g.add_color_stop_rgba(1, 1, 1, 1, 0)
+        ellipse(c, xx, yy, r, r); c.set_source(g); c.fill()
+
+
+def bong_bong(c, x, y, t, a=1.0, n=10, rong=165):
+    """Bong bóng xà phòng/nước sôi nổi lên từ mặt nước. (x, y) = tâm mặt nước, rong = nửa bề rộng."""
+    for i in range(n):
+        ph = (t * 0.7 + i * 0.37) % 1; xx = x + rong * math.sin(i * 1.9); yy = y + 6 - 150 * ph * (0.5 + 0.5 * (i % 3) / 2); r = 7 + 9 * ((i * 0.53) % 1)
+        ellipse(c, xx + 8 * math.sin(t * 4 + i), yy, r, r); c.set_source_rgba(0.85, 0.97, 1, 0.35 * a * (1 - ph)); c.fill_preserve(); c.set_source_rgba(1, 1, 1, 0.95 * a * (1 - ph)); c.set_line_width(2.5); c.stroke()
+
+
+_HAT_COM = None
+
+
+def com(c, x, y, rx, ry, t=0.0):
+    """Khối cơm nở: mặt ngoài toàn hạt cơm bông xù. (x, y) = tâm, rx/ry = bán kính."""
+    global _HAT_COM
+    if _HAT_COM is None:
+        r = random.Random(12); _HAT_COM = []
+        for k in range(46):
+            a = k / 46 * 2 * math.pi; _HAT_COM.append((1, a, r.uniform(0.95, 1.05), a + r.uniform(-0.9, 0.9), r.uniform(0.9, 1.25)))
+        for k in range(170):
+            _HAT_COM.append((0, r.uniform(0, 2 * math.pi), math.sqrt(r.random()) * 0.95, r.uniform(0, math.pi), r.uniform(0.75, 1.1)))
+    def hat(px, py, rot, k, gx, gy):
+        c.save(); c.translate(px, py); c.rotate(rot); ellipse(c, 0, 0, gx * k, gy * k); c.restore()
+    vien = [h for h in _HAT_COM if h[0]]
+    for _, a, d, rot, k in vien:
+        hat(x + rx * d * math.cos(a), y + ry * d * math.sin(a), rot, k, 36, 24); c.set_source_rgba(*INK_NAU, 1); c.fill()
+    for _, a, d, rot, k in vien:
+        hat(x + rx * d * math.cos(a), y + ry * d * math.sin(a), rot, k, 31.5, 19.5); c.set_source_rgba(1, 0.995, 0.97, 1); c.fill()
+    ellipse(c, x, y, rx, ry); g = cairo.RadialGradient(x - rx * 0.35, y - ry * 0.4, 10, x, y, max(rx, ry) * 1.15)
+    g.add_color_stop_rgba(0, 1, 1, 1, 1); g.add_color_stop_rgba(0.65, 0.985, 0.97, 0.93, 1); g.add_color_stop_rgba(1, 0.87, 0.82, 0.74, 1); c.set_source(g); c.fill()
+    for v, a, d, rot, k in _HAT_COM:
+        if v:
+            continue
+        px, py = x + rx * d * math.cos(a), y + ry * d * math.sin(a)
+        hat(px + 2.5, py + 4, rot, k, 23, 12.5); c.set_source_rgba(0.66, 0.56, 0.44, 0.5); c.fill()
+        hat(px, py, rot, k, 22, 11.5); c.set_source_rgba(1, 1, 0.99, 0.95); c.fill()
+
+
+def gao_com(c, x, y, p, bc, look, chop, t, tay=(0.0, 0.0), non=0.0, ep=1.0):
+    """Hạt Gạo nở thành CƠM: khối cơm to, mặt + nón nhỏ xíu trên đỉnh. p: cỡ (1 = đầy nồi), ep: bẹp/giãn, tay 0..1 giơ tay, non: nón lệch (px)."""
+    from nang_cap import mat2, non_la, _chi
+    rx, ry = 222 * p / math.sqrt(ep), 200 * p * ep
+    for sd, a in ((-1, tay[0]), (1, tay[1])):
+        ang = math.radians(25 - 95 * a + (16 * math.sin(t * 36) if bc == 'hoang' else 0)); x0 = x + sd * rx * 0.93; y0 = y + 25
+        _chi(c, x0, y0, x0 + sd * 74 * math.cos(ang), y0 + 74 * math.sin(ang), -sd * 14, day=12)
+    com(c, x, y, rx, ry, t)
+    c.save(); c.translate(x, y - ry * 0.12); c.scale(2.9 * p, 2.9 * p)
+    ellipse(c, 0, 6, 33, 26); g = cairo.RadialGradient(0, 6, 4, 0, 6, 33); g.add_color_stop_rgba(0, 1, 1, 0.99, 0.95); g.add_color_stop_rgba(0.75, 1, 1, 0.98, 0.8); g.add_color_stop_rgba(1, 1, 1, 0.98, 0); c.set_source(g); c.fill()
+    mat2(c, bc, look, chop, t=t); c.restore()
+    c.save(); c.translate(x, y - ry + 78 + non); c.scale(1.85, 1.85); non_la(c, 0.09 * math.sin(t * 2.2)); c.restore()
+
+
+def chen(c, x, y, s=1.0):
+    """Chén sứ trắng viền xanh, (x, y) = tâm chén."""
+    c.save(); c.translate(x, y); c.scale(s, s)
+    c.move_to(-46, -20); c.curve_to(-42, 26, -20, 34, 0, 34); c.curve_to(20, 34, 42, 26, 46, -20); c.close_path()
+    c.set_source_rgba(0.96, 0.97, 0.98, 1); c.fill_preserve(); c.set_source_rgba(*INK_NAU, 1); c.set_line_width(3.5); c.stroke()
+    c.move_to(-43, -2); c.curve_to(-20, 8, 20, 8, 43, -2); c.set_source_rgba(0.23, 0.44, 0.72, 1); c.set_line_width(6); c.stroke()
+    ellipse(c, 0, -20, 46, 9); c.set_source_rgba(0.82, 0.85, 0.88, 1); c.fill_preserve(); c.set_source_rgba(*INK_NAU, 1); c.set_line_width(3); c.stroke()
+    c.restore()

@@ -454,3 +454,19 @@ def khung_may(diem, vi_tri=(540, 1100), zoom=1.0, rung=(0.0, 0.0)):
     lia, đẩy vào, kéo ra mượt; các lớp tự có thị sai theo độ sâu."""
     fx, fy = diem; sx, sy = vi_tri
     return dict(may_x=fx - sx, zoom=zoom, tam_zoom=(sx, sy), rung=(rung[0], -(fy - sy) * zoom + rung[1]))
+
+
+def phu_dem(img, diem_sang=None, ban_kinh=380, manh=1.0):
+    """Biến khung chiều tà thành ĐÊM (trích dem() của Tập 8, Xưởng 23/12): ám xanh tối, quầng đèn ấm quanh diem_sang
+    (toạ độ trên khung, đã qua máy quay; None = không quầng). manh 0..1 trộn với khung gốc. Gọi trước hau_ky/ve_chu_len."""
+    f0 = img.astype(np.float32)
+    f = f0 * np.float32([0.74, 0.55, 0.48]) + np.float32([18, 6, 0])
+    if diem_sang is not None:
+        x, y = diem_sang; h, w = img.shape[:2]
+        yy, xx = np.mgrid[0:h:8, 0:w:8].astype(np.float32)
+        q = np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * float(ban_kinh) ** 2))
+        q = cv2.resize(q, (w, h))[..., None]
+        f = f * (1 + 0.6 * q) + q * np.float32([0, 22, 48])
+    if manh < 1:
+        f = f0 + (f - f0) * manh
+    return np.clip(f, 0, 255).astype(np.uint8)

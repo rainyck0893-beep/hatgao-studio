@@ -349,3 +349,131 @@ _DUNG['san_vuon_chieu'] = lambda: _san_vuon('hoang_hon')
 THONG_TIN['vuon_xoai'] = dict(THONG_TIN['san_vuon'], gon=None,
                               ghi_chu='như san_vuon nhưng không có cây gòn; cây xoài vẽ động bằng dao_cu.cay_xoai trong ve_nhan_vat')
 _DUNG['vuon_xoai'] = lambda: _san_vuon('trua', co_gon=False)
+
+
+# ------------------------------------------------------------------ gian bếp buổi sáng (Tập 9, Xưởng 23/12 trích ep09_noicom.py)
+def _bep():
+    import cairocffi as cairo
+    from core import rgb, H
+    from nang_cap import _el, INK
+    SUN = (200, 560)
+
+    def _tuong(c):
+        c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+        c.rectangle(-170, 0, 1420, 1400); c.rectangle(30, 330, 360, 460)
+        g = cairo.LinearGradient(-170, 300, 1250, 1100)
+        g.add_color_stop_rgba(0, *rgb('#6fb6ad')); g.add_color_stop_rgba(0.45, *rgb('#4d9a95')); g.add_color_stop_rgba(1, *rgb('#2f6f74'))
+        c.set_source(g); c.fill(); c.set_fill_rule(cairo.FILL_RULE_WINDING)
+        rng = random.Random(9)
+        for _ in range(70):                              # vết sơn cũ
+            _el(c, rng.uniform(-160, 1240), rng.uniform(0, 960), rng.uniform(20, 90), rng.uniform(8, 30))
+            c.set_source_rgba(*(rgb(rng.choice(['#8accc2', '#2c6a6c']))[:3]), 0.10); c.fill()
+        for j, y in enumerate(range(985, 1400, 74)):     # gạch men trắng ngà
+            for x in range(-180 + 37 * (j % 2), 1260, 74):
+                c.rectangle(x + 2, y + 2, 70, 70); c.set_source_rgba(*rgb(rng.choice(['#e8e0cc', '#ddd3bb', '#efe8d6', '#d3cbb4']))); c.fill()
+                if rng.random() < 0.16:                  # gạch hoa
+                    for k in range(4):
+                        a = k * math.pi / 2 + math.pi / 4; _el(c, x + 37 + 13 * math.cos(a), y + 37 + 13 * math.sin(a), 10, 10)
+                        c.set_source_rgba(*rgb('#3b7fa0')); c.fill()
+                    _el(c, x + 37, y + 37, 6, 6); c.set_source_rgba(*rgb('#e8a83a')); c.fill()
+        c.rectangle(-170, 968, 1420, 18); c.set_source_rgba(*rgb('#8a5a33')); c.fill()
+        # cửa sổ gỗ + song
+        go, dam = rgb('#9a6337'), rgb('#5e3a1e')
+        for (x, y, w, h) in ((12, 312, 396, 22), (12, 780, 396, 26), (12, 312, 22, 480), (386, 312, 22, 480)):
+            c.rectangle(x, y, w, h); c.set_source_rgba(*go); c.fill_preserve(); c.set_source_rgba(*dam); c.set_line_width(3); c.stroke()
+        for x in (105, 185, 265, 345):
+            c.rectangle(x - 5, 334, 10, 446); c.set_source_rgba(*go); c.fill()
+        c.rectangle(-10, 806, 440, 20); c.set_source_rgba(*rgb('#7a4a28')); c.fill()
+        for i, x in enumerate((60, 330)):                # chậu hành trên bệ cửa
+            c.move_to(x - 34, 746); c.line_to(x + 34, 746); c.line_to(x + 25, 806); c.line_to(x - 25, 806); c.close_path()
+            c.set_source_rgba(*rgb('#c8653a')); c.fill_preserve(); c.set_source_rgba(*dam); c.stroke()
+            for k in range(9):
+                a = rng.uniform(-0.5, 0.5); L = rng.uniform(60, 120)
+                c.move_to(x + rng.uniform(-22, 22), 748); c.curve_to(x + a * 20, 748 - L * 0.5, x + a * 50, 748 - L * 0.8, x + a * 100, 748 - L)
+                c.set_source_rgba(*rgb(rng.choice(['#5f9f3a', '#7dbb4a', '#478a34']))); c.set_line_width(7); c.stroke()
+        # kệ gỗ + hũ, treo vá, rổ
+        for y in (560, 800):
+            c.rectangle(560, y, 640, 22); c.set_source_rgba(*rgb('#8a5a33')); c.fill()
+            c.rectangle(560, y + 22, 640, 10); c.set_source_rgba(0.1, 0.12, 0.12, 0.35); c.fill()
+        for x, y, w, h, m, n in ((600, 560, 84, 120, '#d9a441', '#8a4b2a'), (706, 560, 70, 90, '#c94f3d', '#6d2a22'), (800, 560, 100, 140, '#e9dcc0', '#8a5a33'),
+                                 (930, 560, 76, 104, '#7fae58', '#3f6a35'), (1030, 560, 90, 126, '#c9793a', '#6b3a1c'),
+                                 (620, 800, 96, 100, '#e7ddcb', '#4a77a8'), (744, 800, 72, 130, '#a9432f', '#5a231a'), (842, 800, 96, 88, '#e0b45a', '#8a5a33')):
+            g = cairo.LinearGradient(x, 0, x + w, 0); r0 = rgb(m)
+            g.add_color_stop_rgba(0, *[min(1, v * 1.12) for v in r0[:3]], 1); g.add_color_stop_rgba(1, *[v * 0.72 for v in r0[:3]], 1)
+            c.move_to(x + 8, y - h); c.curve_to(x - 6, y - h * 0.7, x - 4, y, x + 6, y); c.line_to(x + w - 6, y); c.curve_to(x + w + 4, y, x + w + 6, y - h * 0.7, x + w - 8, y - h)
+            c.close_path(); c.set_source(g); c.fill_preserve(); c.set_source_rgba(*INK, 1); c.set_line_width(3); c.stroke()
+            c.rectangle(x + 4, y - h - 18, w - 8, 20); c.set_source_rgba(*rgb(n)); c.fill()
+        for i, x in enumerate((980, 1050, 1120)):        # vá, chảo treo
+            c.move_to(x, 832); c.line_to(x, 905); c.set_source_rgba(*rgb('#5b4a3c')); c.set_line_width(9); c.stroke()
+            _el(c, x, 925, 26 + 4 * i, 26 + 4 * i); c.set_source_rgba(*rgb('#4c4f55')); c.fill_preserve(); c.set_source_rgba(0.15, 0.15, 0.17, 1); c.set_line_width(3); c.stroke()
+            _el(c, x - 8, 917, 8, 8); c.set_source_rgba(1, 1, 1, 0.35); c.fill()
+
+    def _do_ban(c):
+        """Đồ đặt cuối bàn: bình thủy, chai nước mắm, rổ trứng – hơi nhoè."""
+        c.save()
+        g = cairo.LinearGradient(985, 0, 1115, 0); g.add_color_stop_rgba(0, *rgb('#f08a9a')); g.add_color_stop_rgba(1, *rgb('#a83f56'))
+        c.rectangle(985, 1090, 130, 270); c.set_source(g); c.fill()
+        c.move_to(995, 1090); c.line_to(1105, 1090); c.line_to(1080, 1030); c.line_to(1020, 1030); c.close_path(); c.set_source_rgba(*rgb('#d9dde0')); c.fill()
+        for k in range(3):
+            _el(c, 1050 + 18 * math.cos(k * 2.1), 1220 + 18 * math.sin(k * 2.1), 17, 17); c.set_source_rgba(1, 0.93, 0.6, 1); c.fill()
+        c.move_to(-60, 1360); c.line_to(-60, 1180); c.curve_to(-60, 1140, -35, 1140, -35, 1090); c.line_to(-5, 1090); c.curve_to(-5, 1140, 20, 1140, 20, 1180); c.line_to(20, 1360); c.close_path()
+        g = cairo.LinearGradient(-60, 0, 20, 0); g.add_color_stop_rgba(0, *rgb('#b05a1e')); g.add_color_stop_rgba(1, *rgb('#5a260c')); c.set_source(g); c.fill()
+        c.rectangle(-58, 1220, 76, 80); c.set_source_rgba(*rgb('#f3e3b8')); c.fill()
+        c.rectangle(-38, 1072, 36, 24); c.set_source_rgba(*rgb('#c0392b')); c.fill()
+        for i, x in enumerate((95, 150, 205, 122, 178)):
+            _el(c, x, 1305 - 34 * (i > 2), 32, 40); c.set_source_rgba(*rgb('#f0d3ae' if i % 2 else '#e8bd92')); c.fill_preserve(); c.set_source_rgba(*INK, 0.7); c.set_line_width(2.5); c.stroke()
+        c.move_to(50, 1300); c.line_to(250, 1300); c.line_to(225, 1365); c.line_to(75, 1365); c.close_path(); c.set_source_rgba(*rgb('#b98a4a')); c.fill()
+        for k in range(9):
+            c.move_to(55 + 23 * k, 1302); c.line_to(76 + 18 * k, 1364); c.set_source_rgba(*rgb('#7d5a2a')); c.set_line_width(4); c.stroke()
+        c.restore()
+
+    def _ban(c):
+        c.rectangle(-170, 1355, 1420, 330); g = cairo.LinearGradient(0, 1355, 0, 1685)
+        g.add_color_stop_rgba(0, *rgb('#a9692f')); g.add_color_stop_rgba(0.5, *rgb('#c98642')); g.add_color_stop_rgba(1, *rgb('#b87437')); c.set_source(g); c.fill()
+        rng = random.Random(5)
+        for x in range(-900, 2000, 190):                 # ván gỗ theo phối cảnh
+            c.move_to(540 + (x - 540) * 0.72, 1355); c.line_to(540 + (x - 540) * 1.12, 1685); c.set_source_rgba(0.28, 0.14, 0.05, 0.55); c.set_line_width(4); c.stroke()
+        for _ in range(80):
+            y = rng.uniform(1362, 1680); x = rng.uniform(-160, 1240); L = rng.uniform(20, 90)
+            c.move_to(x, y); c.line_to(x + (x - 540) * 0.08, y + L * 0.4); c.set_source_rgba(0.3, 0.15, 0.05, 0.22); c.set_line_width(rng.uniform(2, 5)); c.stroke()
+        # nắng cửa sổ hắt trên bàn
+        for i in range(4):
+            x = 60 + i * 95; c.move_to(x, 1360); c.line_to(x + 70, 1360); c.line_to(x + 150, 1680); c.line_to(x + 60, 1680); c.close_path()
+            c.set_source_rgba(1, 0.88, 0.55, 0.22); c.fill()
+        c.rectangle(-170, 1685, 1420, 44); c.set_source_rgba(*rgb('#8a4f22')); c.fill()
+        c.rectangle(-170, 1685, 1420, 6); c.set_source_rgba(*rgb('#e0a662')); c.fill()
+        c.rectangle(-170, 1729, 1420, H - 1729); g = cairo.LinearGradient(0, 1729, 0, H)
+        g.add_color_stop_rgba(0, *rgb('#3d2413')); g.add_color_stop_rgba(1, *rgb('#6b4124')); c.set_source(g); c.fill()
+        for x in range(-160, 1250, 235):
+            c.rectangle(x, 1765, 205, 200); c.set_source_rgba(0.55, 0.34, 0.18, 0.6); c.fill()
+
+    def _truoc(c):
+        """Tiền cảnh nhoè: chén, đũa góc trái; ớt, lá góc phải."""
+        c.move_to(-160, 1700); c.curve_to(-150, 1900, 170, 1900, 185, 1700); c.close_path(); c.set_source_rgba(*rgb('#f0ece0')); c.fill()
+        c.move_to(-150, 1745); c.curve_to(-60, 1770, 80, 1770, 172, 1745); c.set_source_rgba(*rgb('#3b6fb6')); c.set_line_width(14); c.stroke()
+        for d in (0, 34):
+            c.move_to(20 + d, 1705); c.line_to(235 + d, 1652 + d * 0.4); c.set_source_rgba(*rgb('#7a3f1c')); c.set_line_width(15); c.stroke()
+        for x, y, a in ((1010, 1790, -0.3), (1100, 1740, -0.7)):
+            c.save(); c.translate(x, y); c.rotate(a); c.move_to(-90, 0); c.curve_to(-60, -45, 60, -40, 100, 10); c.curve_to(50, 30, -50, 45, -90, 0)
+            c.set_source_rgba(*rgb('#d2342a')); c.fill(); c.move_to(-90, 0); c.line_to(-130, -22); c.set_source_rgba(*rgb('#4c8a35')); c.set_line_width(13); c.stroke(); c.restore()
+
+    def _vuon(c):
+        """Vườn cau, chuối ngoài cửa sổ."""
+        c.rectangle(-170, 660, 1420, 300); c.set_source_rgba(*rgb('#9cc46a')); c.fill()
+        c.save(); c.scale(0.6, 0.6); N.hang_cay(c, -280, 1100, 1130, random.Random(3), cao=(260, 420)); c.restore()
+
+    cu = AS.Lop.mau_suong; AS.Lop.mau_suong = AS._hex('#cfe3d6')          # sương xanh ngoài vườn, trả lại màu cũ sau khi dựng
+    try:
+        k = AS.Canh(AS.troi(mat_troi=SUN, chan_troi=900, bang_mau='trua', seed=4),
+                    lop=[AS.Lop(_vuon, z=5, mo=2.0, chat_lieu=0.3), AS.Lop(_tuong, z=1.9, mo=1.6, suong=0.04, chat_lieu=0.7),
+                         AS.Lop(_do_ban, z=1.2, mo=2.2, suong=0.0, chat_lieu=0.3), AS.Lop(_ban, z=1.0, mo=0, chat_lieu=0.8)],
+                    truoc=[AS.Lop(_truoc, z=0.62)], chan_troi=900, mat_troi=SUN, nuoc=False, hao_quang=0.22, bao_hoa=1.12, toi_vien=0.3)
+    finally:
+        AS.Lop.mau_suong = cu
+    return k
+
+
+THONG_TIN['bep'] = dict(chan_troi=900, mat_troi=(200, 560), huong_nang=(-0.55, -0.8), ban_y=(1355, 1685), chan_nv=1566, noi=(610, 1562, 1.0),
+                        ghi_chu='gian bếp sáng: tường xanh, gạch men, cửa sổ nắng bên trái, kệ hũ bên phải; mặt bàn gỗ y 1355–1685, chân nhân vật '
+                                'y≈1566; nồi cơm điện đặt (610, 1562) bằng dao_cu.noi_sau / noi_truoc / nap; máy quay đừng lia quá x -155..1238')
+_DUNG['bep'] = _bep

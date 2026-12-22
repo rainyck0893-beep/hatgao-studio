@@ -409,3 +409,34 @@ def ve_chu_len(anh, ve):
     s = cairo.ImageSurface.create_for_data(memoryview(b.reshape(-1)), cairo.FORMAT_ARGB32, W, H, W * 4)
     ve(cairo.Context(s)); s.flush()
     return np.ascontiguousarray(b[:, :, :3])
+
+
+# ---------------------------------------------------------------- màu cuối + bong bóng thoại (Tập 9, Xưởng 23/12)
+_TOI_GOC = {}
+
+
+def cham(img, tam=(0.5, 0.52)):
+    """Chấm màu cuối: kéo đen nhẹ, tối góc quanh tam (tỉ lệ khung) – Sổ tay bài 38. Gọi SAU hau_ky, TRƯỚC ve_chu_len; ảnh 1080×1920."""
+    if tam not in _TOI_GOC:
+        yy, xx = np.mgrid[0:1920, 0:1080].astype(np.float32); d = ((xx / 1080 - tam[0]) / 0.72) ** 2 + ((yy / 1920 - tam[1]) / 0.70) ** 2
+        v = np.clip(1.03 - 0.30 * d ** 1.4, 0.55, 1.03); _TOI_GOC[tam] = np.dstack([v * 0.99, v, v * 1.01])
+    x = np.arange(256, dtype=np.float32) / 255; lut = np.clip((x - 0.035) * 1.05 + 0.055 * np.sin(2 * np.pi * (x - 0.5)) * 0.5, 0, 1) * 255
+    return np.clip(cv2.LUT(img, lut.astype(np.float32)) * _TOI_GOC[tam], 0, 255).astype(np.uint8)
+
+
+def thoai(c, text, x, y, dx, dy, size=52):
+    """Bong bóng thoại tâm (x, y), đuôi cong gọn chỉ vào người nói (dx, dy) – toạ độ KHUNG. Tự ghi hộp chữ cho kiểm duyệt.
+    Gọi trong hàm vẽ chữ, bọc bằng 'if a < T < b:' để kiem_duyet --tap đọc được mốc."""
+    from core import rrect, ghi_hop_chu
+    c.select_font_face('Montserrat', 0, 1); c.set_font_size(size); ls = text.split('\n'); lh = size * 1.27
+    w = max(c.text_extents(l)[4] for l in ls) + 72; h = lh * len(ls) + 42
+    ax = max(x - w / 2 + 70, min(x + w / 2 - 70, dx)); hy = y + h / 2 - 4; L = min(1.0, 150 / max(1.0, math.hypot(dx - ax, dy - hy)))
+    tx, ty = ax + (dx - ax) * L, hy + (dy - hy) * L
+    def duoi():
+        c.move_to(ax - 26, hy); c.curve_to(ax - 14, hy + 30, tx - 6, ty - 20, tx, ty); c.curve_to(tx + 4, ty - 26, ax + 22, hy + 26, ax + 28, hy)
+    duoi(); c.set_source_rgba(0.42, 0.2, 0.06, 1); c.set_line_width(10); c.set_line_join(1); c.stroke()
+    rrect(c, x - w / 2, y - h / 2, w, h, 36); c.set_source_rgba(1, 0.99, 0.95, 1); c.fill_preserve(); c.set_source_rgba(0.42, 0.2, 0.06, 1); c.set_line_width(5); c.stroke()
+    duoi(); c.close_path(); c.set_source_rgba(1, 0.99, 0.95, 1); c.fill()
+    ghi_hop_chu(c, x - w / 2, y - h / 2, x + w / 2, y + h / 2, text, '#4a2f17', '#fffcf2', 'bong_thoai')
+    for i, l in enumerate(ls):
+        c.move_to(x - c.text_extents(l)[4] / 2, y - h / 2 + 21 + size * 0.98 + i * lh); c.set_source_rgba(0.29, 0.18, 0.09, 1); c.show_text(l); c.new_path()

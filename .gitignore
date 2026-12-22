@@ -5,3 +5,11 @@ __pycache__/
 *_parts/
 out/
 /tmp/
+# Tiếng: không đưa lên kho công khai (anh Minh giữ giọng lại, 23/12)
+*.aac
+*.m4a
+*.mp3
+*.ogg
+*.flac
+*.opus
+giong/cua_mieng*/
