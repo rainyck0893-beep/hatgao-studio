@@ -107,10 +107,11 @@ def _doc_cache(ten, ban, cao_do):
     elif cao_do in (None, CAO_DO_MAC_DINH):
         x = _doc_wav(os.path.join(d, 'hatgao', f + '.wav'))
     else:
-        ra = os.path.join(tempfile.gettempdir(), f'giong_cm_{f}_{cao_do:+.1f}.wav')
+        goc = os.path.join(d, 'goc', f + '.wav')
+        ra = os.path.join(tempfile.gettempdir(), f'giong_cm_{f}_{cao_do:+.1f}_{os.stat(goc).st_mtime_ns}.wav')     # thu giọng mới thì tạo lại
         if not os.path.exists(ra):
             subprocess.check_call(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y',
-                                   '-i', os.path.join(d, 'goc', f + '.wav'),
+                                   '-i', goc,
                                    '-af', f'rubberband=pitch={2 ** (cao_do / 12):.6f}:pitchq=quality',
                                    '-ar', str(SR), '-ac', '1', ra])
         x = _doc_wav(ra)

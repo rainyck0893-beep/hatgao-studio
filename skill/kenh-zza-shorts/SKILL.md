@@ -290,7 +290,7 @@ def scene1(c, t, dur):
 - Cảnh ĐÊM: `anh_sang.phu_dem(img, diem_sang=(x, y), ban_kinh=380, manh=1.0)` ám xanh tối + quầng đèn ấm quanh điểm trên khung (đã qua máy quay), gọi sau `hau_ky`, trước `ve_chu_len` – là `dem()` của Tập 8 tách ra. Mẫu 4 giây đêm + ngày: `thu_nghiem/xuong_23_12/mau_dao_cu_7_8.py` (render 1 tiến trình 72 giây).
 - Tập mẫu bản 30 s: `engine/ep08_noel.py` (Tập 8, chuẩn mẫu Minh chốt 21/12), `engine/ep07_dua.py` (Tập 7 Trái Dừa, 57/80), `engine/ep09_noicom.py` (Tập 9 Nồi cơm điện, 60/80), `engine/ep_hai_xoai.py` và `engine/ep_tiec_nhac.py` (tập nhảy 34 s, 63/80, xem 3h).
 - Gian bếp + nồi cơm điện Tập 9 (vào kho 23/12, vẽ giống hệt `ep09_noicom.py`): bối cảnh `BC.lay('bep')` (cửa sổ nắng, kệ hũ, mặt bàn gỗ y 1355–1685, chân nhân vật y ≈ 1566). Đạo cụ trong `dao_cu`, nồi đặt bằng tâm x, đáy y, tỉ lệ s (mặc định 610, 1562, 1.0):
-  - Thứ tự vẽ: `nap(c, mo, t, ...)` khi nắp mở → `noi_sau(c, nuoc=1)` → đồ trong nồi → `noi_truoc(c, t, den=0|1|2, rung, vet)` (đèn NẤU / HÂM) → `nap(c, 0, t, mu)` khi nắp đóng. Đồ trong nồi đậy nắp: `c.save(); cat_vom(c); …; c.restore()`.
+  - Thứ tự vẽ: `nap(c, mo, t)` khi nắp mở → `noi_sau(c, nuoc=1)` → đồ trong nồi → `noi_truoc(c, t, den=1, rung=3, vet=0)` (`den` 0 tắt, 1 NẤU, 2 HÂM) → `nap(c, 0, t, mu=0.5)` khi nắp đóng. Các tham số sau `t` phải ghi tên; dời nồi thì truyền `x=, y=, s=` giống nhau cho mọi hàm. Đồ trong nồi đậy nắp: `c.save(); cat_vom(c); …; c.restore()`.
   - `gao_com(c, x, y, p, bieu_cam, look, chop, t, tay, non, ep)` Hạt Gạo nở thành cơm; `com` khối cơm; `chen` chén sứ; `hoi` hơi nước mềm (nồi, ly, chảo); `bong_bong(c, x, y, t)` bong bóng nước.
 - Bong bóng thoại và màu cuối (`nang_cap`, 23/12): `thoai(c, 'chữ', x, y, dx, dy, size)` đuôi cong chỉ vào người nói, toạ độ khung, bọc bằng `if a < T < b:`; `cham(hau_ky(...))` kéo đen nhẹ và tối góc, gọi trước `ve_chu_len`. Dùng hai hàm này thay cho bản chép riêng trong từng tập.
 - Mẫu 6 giây bếp + sân khấu nhảy: `thu_nghiem/xuong_23_12/mau_bep_nhay.py` (render 4 tiến trình 35 giây).
@@ -376,6 +376,7 @@ Anh Minh khen nhạc và nhịp của tập này (22/12) và muốn các video s
 - Nhạc nhảy ghép bằng `./ghep_am.sh nhac.wav video_khong_tieng.mp4 ra.mp4` (-14 LUFS, 2 lượt), không qua `am_thanh_lop.py`.
 - Tập mẫu 34 giây: `python3 bai_tiec.py nhac.wav` (đặt trong engine/ để cột nhạc trên sân khấu nhảy theo), `python3 render_song_song.py ep_tiec_nhac ../out/tn_kt.mp4 4` (khoảng 3,5 phút), rồi `ghep_am.sh`. Dựng tập nhảy mới: chỉ sửa `S(T)` tư thế, `den(T)` đèn, `cam_(T)` máy quay, `chu()` chữ.
 - Nhạc có giọng thật là file ngoài kho: không commit `nhac.wav`.
+- `kiem_duyet_tu_dong.py --tap` trên tập nhảy kiểu `ep_tiec_nhac.py` luôn báo trống nhịp, vì chữ và động tác nằm trong hàm phụ mà công cụ không đọc. Bỏ qua cảnh báo này, xem bảng khung thay thế.
 - Chuyển động chờ cho bạn đứng yên: `thu_nghiem/hoc/cho_dong.py` (đang thử). So giữ chân YouTube với mốc tập: `thu_nghiem/hoc/doi_chieu_giu_chan.py`.
 
 ## 4. Đăng video
