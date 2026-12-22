@@ -24,7 +24,7 @@ CAU = [
   'gồm 3 cụm: Ê (nguyên âm e) – của tui (u, dải cao rất thấp) – mà (a); khớp nguyên âm'),
  ('09_hihi', 'Hihi', [(12.98, 13.70)], 'vừa', '3–4 đỉnh nhỏ, kiểu cười'),
  ('10_ha_ha_ha', 'Há há há!', [(14.02, 14.66)], 'vừa', '4 đỉnh liền, kiểu cười lớn'),
- ('11_a_a_a', 'Á á á á!', [(15.02, 15.70)], 'cao', 'to nhất file, cao độ ~356 Hz (giọng nói thường ~105 Hz) – đúng tiếng la'),
+ ('11_a_a_a', 'Á á á á!', [(15.02, 15.70)], 'cao', 'to nhất file, cao độ vọt lên – đúng tiếng la'),
  ('12_hum', 'Hừm…', [(16.10, 16.58)], 'cao', '1 đỉnh rồi tắt dần'),
 ]
 

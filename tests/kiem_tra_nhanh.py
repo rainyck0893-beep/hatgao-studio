@@ -208,12 +208,15 @@ except Exception as e:
     traceback.print_exc()
 
 # Xưởng 23/12: đạo cụ Tập 8, Tập 7 trong dao_cu + anh_sang.phu_dem vẽ GIỐNG HỆT bản trong file tập
+def _ve(f):
+    import numpy as _np, cairocffi as _cairo
+    s_ = _cairo.ImageSurface(_cairo.FORMAT_ARGB32, 1080, 1920); c_ = _cairo.Context(s_); f(c_); s_.flush()
+    return _np.frombuffer(s_.get_data(), _np.uint8).astype(int)
+
+
 try:
-    import numpy as _np, cairocffi as _cairo, math as _m
+    import numpy as _np
     import dao_cu as D, ep08_noel as E8, ep07_dua as E7, anh_sang as A
-    def _ve(f):
-        s_ = _cairo.ImageSurface(_cairo.FORMAT_ARGB32, 1080, 1920); c_ = _cairo.Context(s_); f(c_); s_.flush()
-        return _np.frombuffer(s_.get_data(), _np.uint8).astype(int)
     ca = [('mu_noel', lambda c: E8.mu_noel(c, 400, 900, 180, 0.1, 1.05, 0.4, 1.3, 0.2), lambda c: D.mu_noel(c, 400, 900, 180, 0.1, 1.05, 0.4, 1.3, 0.2)),
           ('hop_qua', lambda c: E8.hop_qua(c, 500, 1200, 220, 0.2, 0.6), lambda c: D.hop_qua(c, 500, 1200, 220, 0.2, 0.6)),
           ('vo_noel', lambda c: E8.vo(c, 2.1, 0.3, 0.4, 0.05, 1, 1), lambda c: D.vo_noel(c, E8.NX, E8.NY, 2.1, 0.3, 0.4, 0.05, 1, 1)),
@@ -239,7 +242,8 @@ except Exception as e:
 
 # Xưởng 23/12 (Tập 9): bối cảnh 'bep', nồi cơm điện, cơm, chén, hơi (dao_cu), thoai + cham (nang_cap) GIỐNG HỆT ep09_noicom.py
 try:
-    import ep09_noicom as E9, nang_cap as NC, boi_canh as BC_
+    import numpy as _np, dao_cu as D, ep09_noicom as E9, nang_cap as NC, boi_canh as BC_, kiem_duyet_tu_dong as kd
+    img_ = (_np.random.RandomState(1).rand(1920, 1080, 3) * 255).astype(_np.uint8)
     ca9 = [('noi_sau', lambda c: E9.noi_sau(c, 1, 0.4), lambda c: D.noi_sau(c)),
            ('noi_truoc', lambda c: E9.noi_truoc(c, 1.3, 1, 5, 0.8), lambda c: D.noi_truoc(c, 1.3, den=1, rung=5, vet=0.8)),
            ('nap', lambda c: [E9.nap(c, m, 1.1, 4, 0.5) for m in (0.0, 0.7)], lambda c: [D.nap(c, m, 1.1, rung=4, mu=0.5) for m in (0.0, 0.7)]),
