@@ -1,0 +1,53 @@
+# Tập 10. 120 nhịp mỗi phút, 1 phách = 0,5 giây; giây lấy từ ep10_muoi.py và bai_muoi.py, đối chiếu khung hình HatGao_Tap10.mp4.
+# may= đo theo nhân vật chính của mốc (cột ai), tính cả nón và chân. Từ 2 đến 18 giây Hạt Gạo là cục cơm.
+tap: 10
+ten: Hạt Muối từ ruộng muối
+dai: 32
+muon: kiếm muối vì người lạt nhách
+dang_le: có muối thì cục cơm hết lạt
+nhung: muối hút hết nước, cục cơm teo lại thành hạt gạo
+vat_quen: cục cơm tròn đội nón lá
+la: cục cơm đang xịt nước ra nhiều phía và teo nhỏ dần
+can_tap_truoc: khong
+kieu_moc: chop_truoc_tua_lai
+kieu_dinh: ket
+kieu_chot: hau_qua
+noi_truoc: Hạt Gạo còn là cục cơm lạt, Hạt Nếp cầm chén đi kiếm muối
+noi_sau: Hạt Muối rủ đi biển
+---
+0.0 | MOC | Hạt Gạo, Hạt Muối | cục cơm trên đống muối trợn mắt, nước xịt ra và chảy vào Hạt Muối, cục cơm nhỏ dần; Hạt Nếp há miệng | Cục cơm khổng lồ… đang TEO LẠI?!; HẢ?! | tiếng la a a a, nước, nhạc | | may=trung; khong_chu=1; den=1.3
+1.3 | TUA | | ba cảnh ngắn chạy lùi, vạch ngang | TUA LẠI… | tiếng tua | | den=1.9
+2.0 | CANH | Hạt Gạo, Hạt Nếp | ruộng muối chiều, cục cơm bước nặng nề đi vào, mặt xụ; Hạt Nếp ôm chén nhảy theo | | nhạc, tiếng bịch theo bước | RỒI | may=trung; khong_chu=1
+2.2 | MUON | Hạt Gạo | | Tui lạt nhách à… phải kiếm MUỐI thôi! | | RỒI | den=4.0
+4.5 | NHUNG | Hạt Muối | Hạt Muối bật ra từ đỉnh núi muối, tạo dáng rồi lắc lư trêu | Muối nè! Bắt được tui thì tui cho! | bụp, lạo xạo, hihi | NHƯNG | may=toan; den=6.0
+6.0 | THU1 | Hạt Gạo, Hạt Muối | Hạt Muối trượt xuống đất, cục cơm nhún người rồi phóng tới chụp | LẦN 1 | vút, tưng | VÌ VẬY | may=trung; cach=nhảy tới chụp; khong_chu=1; den=6.6
+6.7 | NHUNG | Hạt Muối | chạy lách qua phía dưới, cục cơm còn trên không | | vút | NHƯNG | may=trung; khong_chu=1
+7.0 | HAU | Hạt Gạo | cục cơm úp xuống đất bẹp dẹt, nhăn mặt, sao quay, bùn bắn; Hạt Nếp bị hất lên | BẸP! | bùm, nước bắn | VÌ VẬY | may=trung; muc=3; tu_gay=1; khong_chu=1; phan=1; co_che=nga_va,bien_dang; den=7.8
+7.4 | PHAN | Hạt Muối | đứng bên trái cười lắc lư | | cười khúc khích | VÌ VẬY | may=toan; khong_chu=1
+8.0 | THU2 | Hạt Gạo | cầm nón lá, vung tay phóng nón về phía Hạt Muối | LẦN 2 | vù vù | VÌ VẬY | may=trung; cach=phóng nón chụp; khong_chu=1; den=8.5
+8.7 | NHUNG | Hạt Muối | ép người bẹt xuống né, nón bay qua rồi vòng ngược lại trên đầu cục cơm | VÙÙÙ… | vù vù | NHƯNG | may=toan; khong_chu=1; co_che=bien_dang; den=9.2
+9.5 | HAU | Hạt Nếp, Hạt Gạo | nón rơi chụp kín đầu Hạt Nếp đứng phía sau, cục cơm trợn mắt | CHỤP… NHẦM! | cốc, bụp, vỗ tay | VÌ VẬY | may=trung; muc=1; tu_gay=1; khong_chu=1; phan=1; co_che=vat_phan_chu; den=10.0
+10.2 | MUON | Hạt Gạo | cười tự tin, vẫy tay, Hạt Nếp vẫn kẹt trong nón | Lần này… chắc ăn nè! | giọng nói câu này, búng tay | RỒI | may=trung; den=11.4
+11.5 | THU3 | Hạt Gạo | cục cơm lăn tròn về phía Hạt Muối, Hạt Muối trợn mắt | LẦN 3: LĂN! | trống dồn | VÌ VẬY | may=trung; cach=lăn như banh; khong_chu=1; den=12.3
+12.0 | NHUNG | Hạt Muối | nhảy lên đứng trên lưng cục cơm, chạy chân theo, rồi cười lái cục cơm lăn ngược về phía núi muối | | tưng, trống dồn | NHƯNG | may=trung; khong_chu=1; co_che=lat_vai
+13.5 | HAU | Hạt Gạo, Hạt Muối | Hạt Muối nhảy lộn xuống, cục cơm bay vọt lên núi muối, đầu chúc xuống, mặt hoảng | | tưng, tiếng rít lên cao | VÌ VẬY | may=trung; khong_chu=1; phan=1
+14.0 | DINH | Hạt Gạo | chớp trắng, núi muối sập còn nửa, cục cơm cắm ngược đầu vào muối, nhăn mặt; Hạt Nếp văng lên | ẦM!!! | bùm lớn nhất, chũm chọe | VÌ VẬY | may=trung; muc=5; tu_gay=1; khong_chu=1; phan=1; co_che=nga_va; den=14.7
+14.5 | LANG | Hạt Gạo | cục cơm chổng ngược, hai chân quẫy, nón còn bay trên trời | | nhạc ngưng, hạt muối rơi lách tách | VÌ VẬY | may=trung; khong_chu=1
+15.0 | PHAN | Hạt Gạo | bật thẳng dậy, dính đầy muối, trợn mắt run người, nón rơi lại lên đầu | MẶN QUÁ!!! | tiếng la a a a | VÌ VẬY | may=trung; den=15.9
+16.0 | HAU | Hạt Gạo, Hạt Muối | nước xịt khỏi cục cơm chảy vào Hạt Muối, cục cơm co nhỏ một nấc; Hạt Nếp há miệng | Muối hút hết nước… cơm đang TEO LẠI! | tiếng tuột giọng, nước | VÌ VẬY | may=trung; muc=3; khong_chu=1; phan=1; co_che=bien_dang; den=17.8
+17.0 | HAU | Hạt Gạo, Hạt Muối | cục cơm co tiếp còn nhỏ xíu, Hạt Muối phình to, người xanh nước | | tuột giọng, nước | VÌ VẬY | may=toan; muc=3; khong_chu=1; co_che=kich_co
+18.0 | LAT | Hạt Gạo | cục cơm nổ bụp, còn lại hạt gạo đội nón đứng trên đống muối, trợn mắt | BỤP! | bụp, giọng "ủa" | VÌ VẬY | may=trung; muc=3; khong_chu=1; phan=1; co_che=bien_dang; den=18.4
+18.6 | CHOT | Hạt Gạo | nhìn xuống người mình, miệng tròn | Ủa… tui là GẠO lại rồi! | | VÌ VẬY | may=trung; den=19.9
+19.1 | PHAN | Hạt Gạo | cười, nhảy tung tay hai lần trên đống muối | | tiếng vui của Hạt Gạo | VÌ VẬY | may=trung; khong_chu=1
+20.0 | DUOI | Hạt Nếp | Hạt Gạo nhảy xuống cạnh, Hạt Nếp cầm chén không ngước nhìn | Còn CƠM của tớ đâu rồi?! | dế, đàn bầu | NHƯNG | may=trung; den=21.6
+20.8 | PHAN | Hạt Gạo, Hạt Nếp | Hạt Gạo xụ mặt đổ mồ hôi, Hạt Nếp buồn nhìn cái chén | | đàn bầu | VÌ VẬY | may=trung; khong_chu=1
+22.0 | CANH | cả nhóm | cả ba cùng nhảy: giơ tay rắc muối hai bên rồi lắc; nhiều hạt muối nhỏ nhảy trên núi muối | RẮC – RẮC – LẮC | nhạc nhảy, lạo xạo, reo hò | RỒI | may=toan
+23.5 | PHAN | cả nhóm | cả ba nhăn mặt rồi nhảy bật lên | MẶN! | bùm, tiếng hây | VÌ VẬY | may=toan
+24.0 | CANH | cả nhóm | nhảy lại lượt thứ hai | RẮC – RẮC – LẮC | nhạc nhảy, lạo xạo | RỒI | may=toan; co_che=goi_lai
+25.5 | PHAN | cả nhóm | nhăn mặt nhảy bật lên lần nữa | MẶN! | bùm, tiếng hây | VÌ VẬY | may=toan; co_che=goi_lai; den=26.0
+26.0 | CAI | Hạt Muối | máy vào gần, Hạt Muối tròn căng, người đầy nước, rung bụng rồi cười | Ợ… no nước quá! Đi BIỂN tắm hông? | tiếng ợ | RỒI | may=trung; cai=bung_day_nuoc; den=28.0
+27.6 | PHAN | Hạt Gạo, Hạt Nếp | Hạt Gạo lo lắng đổ mồ hôi, Hạt Nếp vỗ tay cười | | | VÌ VẬY | may=trung; khong_chu=1
+28.1 | HOI | cả nhóm | cả nhóm nhún nhảy | Chấm MUỐI hay NƯỚC MẮM? Theo dõi để cùng Gạo đi BIỂN! | nhạc | | may=trung; den=30.4
+29.6 | PHAN | Hạt Muối | nhăn mặt, người rung bần bật; hai bạn quay nhìn | | tiếng óc ách cao dần | RỒI | may=toan; khong_chu=1
+30.5 | DUOI | Hạt Muối, Hạt Gạo | Hạt Muối phun nước thẳng vào Hạt Gạo, Hạt Gạo trợn mắt | PHỤT! | nước phun, tưng | VÌ VẬY | may=trung; muc=1; khong_chu=1; phan=1; tra=bung_day_nuoc; den=30.9
+31.0 | VONG | Hạt Gạo | chớp sáng, Hạt Gạo phồng ngược thành cục cơm to, trợn mắt; Hạt Nếp ôm chén nhảy mừng | NỞ RA!!! | bùm, giọng "trời đất ơi" | VÌ VẬY | may=trung; muc=3; khong_chu=1; phan=1; co_che=bien_dang,kich_co; den=31.9

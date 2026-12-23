@@ -410,7 +410,45 @@ Lý do: người xem nghe bằng loa điện thoại, loa này gần như không
 - **Tập dùng `am_thanh_lop.py`:** thêm dòng `PHOI_AM = 'day'` trong file tập là dùng bộ phối cuối này; bỏ trống thì như cũ. Thử trên trọn Tập 9 (30 giây, ghép 16 giây): -14,0 LUFS, kiểm duyệt tự động 5,0; năm cú gây cười nổi hơn nền 9–17 LU, cú lúc nhạc đang chạy (8,7 s) từ +6,5 lên +9,1 LU, nhưng cú đã có `LANG` tắt nhạc trước thì không hơn bản cũ. Vậy dùng khi nhạc chạy liền; tiếng to thì đổi `bom` thành `l_am` hoặc `l_tom`.
 - **Chọn khi nào:** cú ẦM nhiều lớp thắng rõ bản cũ (chấm mù 8,0–8,5 so với 4,5–5,5), nên dùng cho mọi tập. Nhạc cụ dày thì hoà bản cũ (7,5 so với 7,0–8,0): đầy và sáng hơn nhưng giai điệu chìm hơn, không cần làm lại bài cũ. Chưa ai nghe bằng tai.
 - **Nhạc Tập 12:** `python3 nhac_tap12.py 1|2|3 ra.wav`; thêm tiếng động và giọng vào cùng bản phối: `m, moc = T12.bai1(); m.them('sfx', A2.l_am(), 14.0); o = NN.phoi_cuoi(m, nin=(14.0,), **T12.PHOI[1])`. Bài 1 đàn xếp 14 khung/phách, bài 2 funk 18 khung/phách, bài 3 xe đẩy 15 khung/phách; đoạn B của cả ba chừa chỗ cho lời. Anh Minh chọn bài thì theo Bảng giao việc hoặc Hướng dẫn Duet.
-- **Mẫu 5 giây:** `thu_nghiem/xuong_24_12/mau_am_day.py` ghép vào hình của `mau_muoi_bien`: cú DẬM nổi hơn nhạc +9,4 LU, cách ghép cũ +2,1 LU.
+- **Bài 3 xếp sẵn cho Tập 12** (anh Minh chọn bài 3 tối 23/12): `nhac_nen_tap12.py`, 32 giây theo kịch bản bản 8, tắt hẳn ở 1,25–2,0, 13,5–14,5 và 16,25–17,0. `import nhac_nen_tap12 as E12; m = E12.ban(); m.them('sfx', A2.l_am(), 17.0); NN.ghi(E12.phoi(m), 'nhac.wav')`. Đổi mốc truyện thì truyền `E12.ban(im=((từ, đến, còn lại), …))` và `E12.phoi(m, nin=(giây,))`.
+- **Mẫu 5 giây** (lệnh chạy và `PYTHONPATH` ở đầu file, đứng trong `engine/`): `thu_nghiem/xuong_24_12/mau_am_day.py` ghép vào hình của `mau_muoi_bien`: cú DẬM nổi hơn nhạc +9,4 LU, cách ghép cũ +2,1 LU.
+
+## 3l. Chấm kịch bản trước khi dựng, đồ vẽ Tập 12 (Lớp kịch bản 23/12) – `engine/kich_ban/`, `engine/do_ve_tap12.py`
+
+Quản lý kênh dùng TRƯỚC khi dựng hình: viết truyện vào file `.kb` (cách viết: `kich_ban/DINH_DANG.md`), công cụ chấm 9 mục và chỉ chỗ sửa theo thứ tự lợi nhất. Chỉ cần Python 3, chạy dưới 1 giây. Trong `engine/kich_ban/`:
+```
+python3 cham_kich_ban.py mau > /tmp/tap14.kb                      # 1. file mẫu
+python3 cham_kich_ban.py cham /tmp/tap14.kb [b.kb c.kb]           # 2. chấm, so nhiều phương án cạnh nhau; mã thoát 1 khi có cờ đỏ
+python3 cham_kich_ban.py bang /tmp/tap14.kb                       # 3. in bảng dễ đọc
+python3 cham_kich_ban.py ma /tmp/tap14.kb --bpm 120               # 4. khung mã T, CHU, SU_KIEN bắn vào nửa phách, dán vào file tập
+python3 cham_kich_ban.py so_ban_dung /tmp/tap14.kb <video>_chu.json   # 5. dựng xong: chữ có đúng giờ, kịp đọc không
+python3 cham_kich_ban.py giu_chan 8 --du_lieu <file.json>         # 6. có số liệu: so giữ chân với tập khác ở CÙNG GIÂY
+```
+- Sửa hết cờ đỏ; từ 75 điểm thì đưa một Kiểm duyệt MỚI chấm mù cùng 2 tập cũ (8 mục, mỗi mục 1–10): giữ tay ở 0–2 giây, còn xem ở giây 5–10, buồn cười thật, bất ngờ mà hợp lý, lần đầu xem tắt tiếng có hiểu không, tính cách, kết và muốn xem lại, dựng kịp. Đưa kèm khung tranh các cảnh chính, lỗi bố cục chỉ lộ ra ở tranh.
+- **Điểm công cụ không phải điểm hay.** Nó đo cấu trúc, không đo buồn cười, và chưa chứng minh được là đoán đúng lượt xem. Cả 11 tập cũ, kể cả tập chuẩn mẫu, đều có ít nhất một cờ đỏ. Người chấm nói khác công cụ thì theo người chấm.
+- `so_ban_dung` đã thử trên bản dựng thật của Tập 9: khớp đủ 27 câu, chỉ ra 10 câu phải đọc quá 17 ký tự/giây. Nhật ký chữ chỉ tính lúc hộp chữ đã bật xong, nên giờ đo ngắn hơn khoảng 0,1–0,4 giây.
+- Kho là kho công khai: KHÔNG để kịch bản tập CHƯA ĐĂNG và số liệu kênh ở đây, chúng nằm trong `/mnt/project-files/hatgao/lop_hoc_23-12/kich_ban/`. Tập đăng xong mới thêm `.kb` của tập đó vào `kich_ban/tap_cu/`, để mục "Mới so với 3 tập trước" còn đúng.
+- **Đồ vẽ Tập 12** (`import do_ve_tap12 as V`, 2–35 mili giây mỗi lần gọi, tham số ở đầu file): `san` (sân không có nhà phía xa; `san(hinh_moi=True)` là bản hình mới 3m), `bot` (cục bột biến hình cục, nón, lu, nhà, có độ chín), `nha` (nhà lá có lò gạch: `phong` căng phồng, `dun` bột đùn, `do` vách đổ, `mai` mái bay), `nha_xa` (nhà làm hậu cảnh), `ket_cua` (bột kẹt khung cửa, gọi sau `nha`), `vach_nam`, `banh` (ổ bánh hình nhà, `con` ăn dần), `hu_men`, `lu`, `thau`, `vun`, `khoi`. Khi vách đổ, vẽ `banh` TRƯỚC `nha`.
+- **Mẫu 7 giây:** `thu_nghiem/xuong_24_12/mau_banh_mi.py` dùng chung cả ba lớp 3k, 3l, 3m: nhà phồng, bột hình nón, bột kẹt cửa, vách đổ, ổ bánh, cận mặt.
+
+## 3m. Hình mới (Lớp hình ảnh 23/12, bật tay từng tập) – `anh_sang.py`, `boi_canh.py`, `nang_cap.py`, `dieu_nhay.py`, `dao_cu.py`
+
+Mặc định TẮT, tập cũ vẽ ra không đổi. Người chấm mù cho 52–53,5 so với 40–42 của cách cũ (thang 80, cùng một cảnh, ba lần), một phần nhờ đổi cỡ cảnh và diễn mặt chứ không riêng công cụ. Đầu file tập:
+```python
+import boi_canh as BC, nang_cap as NC, dieu_nhay as D
+HN = BC.THONG_TIN['vuon_xoai']['huong_nang']; BC.chuan_moi(); NC.bat_hinh_moi(HN)   # mặt quay 3/4, miệng có viền, thân có khối
+CANH = lambda: BC.lay('vuon_xoai', hinh_moi=True)                                    # nền cọ, bóng đổ, nắng lọt lá, tia nắng, xoá phông khi cận
+```
+- **Diễn mặt:** `m = NC.dien_mat(T, [(0, 'vui', (.7, 0)), (1.2, 'to_mo', (0, -1)), (3.7, 'hoang', (0, 0))])` rồi `D.ve(c, 'gao', x, y, s, p, m['bieu_cam'], m['look'], m['chop'], ('non',), T)` hoặc `gao2(..., **m)`. Mắt liếc trước, đầu quay theo sau, tự chớp. Biểu cảm thêm: `nghi`, `ranh`, `gian`, `buon`, `lo`. `gao2` với `hoang` tái tím từ trán xuống, bỏ nón thì thấy rõ.
+- **Nón, khăn đung đưa trễ:** `p = D.theo_da(ham, T)` với `ham(t)` trả `(x, y, tư thế)`.
+- **Máy quay theo cỡ cảnh:** `BC.co_canh(giây, 'dac_ta', x, y_chân, cao)` (`toan`, `vua`, `trung`, `can`, `dac_ta`); cắt cứng `*BC.cat(giây, trước, sau)`; không để ai bị cắt mép `BC.giu_khung(cam, [(x0, y0, x1, y1)])`.
+- **Bóng và hậu kỳ:** vẽ nhân vật trong `ve_nhan_vat` và truyền `bong=[(x, y_chân + 2, rx, ry, đậm)]`, bóng đổ dựa vào đó (vẽ trong `ve_truoc` thì không có bóng đổ). `hau_ky(img, mt, T, tia=0, hat=1.6, am=.12)`, vì nền mới đã có tia nắng.
+- **Cây xoài mới:** `cay_xoai(..., ve_co=True, huong=HN)`. Đồ lớn tự vẽ một lần: `AS.VatCo`.
+- **Nền tự dựng** (ruộng muối, bãi biển): `with AS.hinh_moi(huong=(.5, -.85), san=1300, net_co=.6): CANH = RM.lay()`, bọc ở lần gọi `lay()` ĐẦU TIÊN; cảnh nước đặt `bong_do=0`.
+- **Tốc độ:** nền dựng lần đầu 15–29 giây rồi nhớ trên đĩa tạm (khoảng 330 MB mỗi bối cảnh, tắt bằng `HATGAO_KHONG_NHO=1`); máy 4 lõi vẽ 1 giây phim mất khoảng 5–7 giây, máy 2 lõi ước gấp đôi. Chưa dựng thử trọn tập 30 giây.
+- **Cách dựng:** mỗi tập ít nhất 1 cận mặt ở đầu và 1 ở cú gây cười; cắt vào cú va TRƯỚC 4–6 khung; vật rơi phải chạm thật ít nhất 2–3 khung; khung kết còn đủ người và vật làm nên trò cười. Cỏ, lá nhoè ở tiền cảnh che nhân vật đứng sát mép: đứng vào trong hoặc `CANH().truoc = []`.
+- **Kiểm duyệt tự động** thêm 3 mục CHỈ cảnh báo: vệt lạ sát mép, đổi cỡ cảnh, đoạn kết đứng yên; vẫn phải nhìn khung.
+- **Mẫu:** `thu_nghiem/hinh_moi/` (`mau_truoc.py`, `mau_sau.py` cùng cảnh xoài rụng, `tieng_mau.py`).
 
 ## 4. Đăng video
 

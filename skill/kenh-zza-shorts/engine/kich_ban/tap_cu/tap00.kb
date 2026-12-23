@@ -1,0 +1,41 @@
+# Ghi từ mã ep01_hatgao_phieuluu.py và khung hình dựng lại từ mã (không có file video). Phim không có SFX, chỉ có nhạc nền.
+# Khung 0 là nền giấy trắng (mờ vào 0,3 giây), hình chỉ hiện rõ từ khoảng 0,3 giây.
+# Phim là hành trình tuần tự, không có lần thử, không có cú đỉnh, không có đảo ngược.
+tap: 0
+ten: Hạt Gạo Phiêu Lưu
+dai: 34.5
+muon:
+dang_le:
+nhung:
+vat_quen:
+la:
+can_tap_truoc: khong
+kieu_moc: gioi_thieu
+kieu_dinh:
+kieu_chot: bai_hoc
+noi_truoc:
+noi_sau:
+---
+0.0 | MOC | Hạt Gạo | nền giấy trắng mờ dần ra đồng lúa bình minh, Hạt Gạo ngồi ngủ trên bông lúa, chữ z bay lên |  | nhạc nền êm |  | may=toan; khong_chu=1
+0.2 | MOC |  |  | HÀNH TRÌNH CỦA HẠT GẠO | nhạc nền |  | den=3.9
+0.6 | MOC | Hạt Gạo |  | Tôi là một hạt gạo nhỏ… sinh ra giữa cánh đồng miền Tây. | nhạc nền |  | den=6.9
+1.8 | PHAN | Hạt Gạo | mở mắt thức dậy, mặt trời ló lên sau hàng cây |  | nhạc nền | RỒI | may=toan; khong_chu=1
+2.4 | PHAN | Hạt Gạo | giơ hai tay vươn vai |  | nhạc nền | VÌ VẬY | may=toan; khong_chu=1
+3.8 | PHAN | Hạt Gạo | nghiêng người nhìn mặt trời, cười há miệng |  | nhạc nền | RỒI | may=toan; khong_chu=1
+7.0 | CANH | người nông dân | ruộng lúa ban ngày, phía xa một bóng người đội nón lá cúi gặt, phía trước là thúng tre đầy gạo trắng |  | nhạc nền | RỒI | may=toan; khong_chu=1
+7.4 | CANH | Hạt Gạo |  | Người nông dân gặt lúa, mang tôi về nhà. | nhạc nền | RỒI | den=12.4
+7.7 | HAU | Hạt Gạo | rời bông lúa, bay vòng cung lộn một vòng, mặt cười, để lại vệt sao |  | nhạc nền | VÌ VẬY | may=toan; khong_chu=1
+9.4 | HAU | Hạt Gạo | rơi vào thúng gạo, nhún nảy nhẹ, giơ hai tay, sao lấp lánh quanh người |  | nhạc nền | VÌ VẬY | may=toan; muc=1; khong_chu=1; phan=1
+12.5 | CANH | Hạt Gạo | hoàng hôn trên sông, Hạt Gạo ngồi trên bao gạo giữa chiếc ghe đang trôi |  | nhạc nền | RỒI | may=toan; khong_chu=1
+12.9 | CANH | Hạt Gạo |  | Tôi theo ghe xuôi dòng sông Cửu Long… | nhạc nền | RỒI | den=17.9
+15.0 | PHAN | Hạt Gạo | giơ một tay vẫy chào |  | nhạc nền | RỒI | may=toan; khong_chu=1
+18.0 | CANH | Hạt Gạo | trong nhà xay lúa, các hạt chạy dọc máng gỗ đổi từ vàng sang trắng |  | nhạc nền | RỒI | may=toan; khong_chu=1
+18.3 | CANH | Hạt Gạo | giơ hai tay trượt máng từ trên xuống, mặt cười, sao lấp lánh | …qua bao nhiêu công đoạn, để trở nên trắng ngần. | nhạc nền | RỒI | may=toan; den=22.9
+23.0 | CANH | bé gái, Hạt Gạo | trong bếp, bé gái nhắm mắt cười ôm chén cơm bốc khói, Hạt Gạo ngồi trên mặt cơm |  | nhạc nền | RỒI | may=trung; khong_chu=1
+23.4 | CANH | Hạt Gạo |  | Và cuối cùng… tôi nằm trong chén cơm của em. | nhạc nền | RỒI | den=29.4
+25.4 | PHAN | Hạt Gạo | cười há miệng rồi giơ tay vẫy |  | nhạc nền | RỒI | may=trung; khong_chu=1
+25.8 | PHAN |  | trái tim hồng bay lên hai bên chén cơm |  | nhạc nền | RỒI | may=trung; khong_chu=1
+29.5 | CANH | Hạt Gạo | thẻ kết nền kem: Hạt Gạo ngồi trên chén cơm bốc khói, sao quanh chén |  | nhạc nền | RỒI | may=toan
+29.8 | CHOT |  |  | Trân trọng từng hạt gạo | nhạc nền | RỒI | den=34.5
+30.5 | PHAN | Hạt Gạo | giơ tay vẫy chào |  | nhạc nền | RỒI | may=toan; khong_chu=1
+30.8 | CHOT |  |  | Mỗi hạt gạo là một giọt mồ hôi của người nông dân. | nhạc nền | RỒI | den=34.5

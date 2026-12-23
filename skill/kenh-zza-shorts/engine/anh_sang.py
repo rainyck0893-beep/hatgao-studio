@@ -24,8 +24,19 @@ MÁY VẼ NỀN MÀU NƯỚC (nâng cấp 19/12, mặc định TẮT nên tập 
     Canh(..., giay=1.0)              vân giấy vẽ màu nước (thớ + hạt) phủ cả khung, nâng đáy tối như màu loãng
     Canh.xuat_lop(thu_muc)           xuất từng lớp ra PNG để xem/kiểm tra chiều sâu
 Bối cảnh dựng sẵn dùng máy vẽ này: boi_canh 'cho_noi_vang'.
+
+HÌNH MỚI (Lớp hình ảnh 23/12, mặc định TẮT nên tập cũ không đổi): nền có nét cọ, bóng đổ theo hướng nắng, nắng lọt qua tán lá,
+tia nắng, bụi nắng, xoá phông khi cận, sáng dồn vào nhân vật. Bật cho bất kỳ bối cảnh nào:
+    CANH = BC.lay('vuon_xoai', hinh_moi=True)                        # bối cảnh trong kho
+    with AS.hinh_moi(san=1240, huong=(.5, -.85)): CANH = AS.Canh(...)  # bối cảnh tự dựng trong file tập
 """
+import contextlib
+import hashlib
 import math
+import os
+import pickle
+import tempfile
+import time
 import numpy as np
 import cv2
 import cairocffi as cairo
@@ -119,6 +130,157 @@ def van_giay(h, w, seed=7):
     return v[..., None].astype(np.float32)
 
 
+# ------------------------------------------------------------------ hình mới (23/12): nền nét cọ + ánh sáng theo hướng nắng
+_HM = None                     # cấu hình đang bật trong khối 'with hinh_moi()'
+HM_GOC = dict(huong=(0.5, -0.85),        # hướng tới mặt trời
+              san=None,                   # y mặt đất (toạ độ cảnh); None = không có đất để hứng bóng
+              net_co=1.0,                 # 0..1 nét cọ trên nền
+              bong_do=0.50, do=(0.9, 0.30),   # đậm; (lệch ngang, độ dài) của bóng đổ so với chiều cao nhân vật
+              bong_la=0.0, co_la=1.0,     # nắng lọt qua tán lá trên đất và trên nhân vật: đậm; cỡ đốm nắng
+              tia=0.30, bui=26,           # tia nắng xiên; số hạt bụi nắng
+              xoa_phong=1.0, don_sang=1.0,  # xoá phông khi máy vào cận; dồn sáng vào nhân vật
+              tuoi=1.45,                  # trời tươi hơn (1 = như cũ)
+              mau_bong=(0.80, 0.63, 0.60), mau_nang=(196, 232, 255))   # BGR: bóng ngả xanh tím; nắng ấm
+
+
+@contextlib.contextmanager
+def hinh_moi(**k):
+    """Mọi troi/Lop/Canh dựng trong khối này dùng nét cọ và bộ ánh sáng mới. Tham số: xem HM_GOC."""
+    global _HM
+    cu = _HM; _HM = {**HM_GOC, **k}
+    try:
+        yield _HM
+    finally:
+        _HM = cu
+
+
+def _huong_net(L, h, w, seed, luon=.45, theo_hinh=1.0):
+    """Trường hướng nét cọ: chạy dọc theo mép hình (vuông góc gradient), chỗ phẳng thì đi gần ngang, lượn nhẹ (luon, radian)."""
+    g = cv2.GaussianBlur(L, (0, 0), 3.0); gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=5), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=5)
+    a2 = np.arctan2(gy, gx) * 2; m = np.hypot(gx, gy); cx, cy = cv2.GaussianBlur(m * np.cos(a2), (0, 0), 7), cv2.GaussianBlur(m * np.sin(a2), (0, 0), 7)
+    dong = _nhieu_mem(h, w, 260, seed + 5, keo=(1.8, 1.0)) * luon + math.pi / 2; nn = (float(np.percentile(m, 80)) * .9 + 2.0) / theo_hinh
+    return 0.5 * np.arctan2(cy + nn * np.sin(2 * dong), cx + nn * np.cos(2 * dong)) + math.pi / 2
+
+
+def _keo(n, C, S, dai, xx, yy, buoc=5):
+    """Kéo ảnh/nhiễu dọc trường hướng (tích phân đường, LIC): mỗi bước dài gấp đôi nên vệt dài mà ít lượt."""
+    k = max(1.0, dai / 2 ** buoc)
+    for _ in range(buoc):
+        dx, dy = (C * k).astype(np.float32), (S * k).astype(np.float32); A = cv2.remap(n, xx + dx, yy + dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); B = cv2.remap(n, xx - dx, yy - dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        n = (n + A + B) / 3; k *= 1.9
+    return n
+
+
+def net_co(anh, manh=1.0, seed=0, co=16.0, rung=0.085, go=0.035, xe=3.2, theo_hinh=1.0, long_co=1.0):
+    """Biến ảnh BGR float32 thành mảng màu bột có vệt cọ: gộp chi tiết vụn, kéo màu dọc theo hình, thêm nhát cọ đậm nhạt bám hướng hình,
+    mép xơ như lông cọ và gờ màu rất nhẹ. Dựng một lần cho mỗi lớp nên không tốn thời gian mỗi khung.
+    co: cỡ cọ (px); rung: đậm nhạt giữa các nhát; go: gờ màu; xe: độ xơ của mép (px)."""
+    h, w = anh.shape[:2]; r = np.random.default_rng(seed); src = np.clip(anh, 0, 255).astype(np.uint8); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    nho = cv2.resize(src, (w // 2, h // 2), interpolation=cv2.INTER_AREA); nho = cv2.bilateralFilter(nho, 7, 34, max(2.0, co * .35)); src2 = cv2.resize(nho, (w, h), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    th = _huong_net(cv2.cvtColor(src2, cv2.COLOR_BGR2GRAY), h, w, seed, theo_hinh=theo_hinh); C, S = np.cos(th), np.sin(th); chuan = lambda n: n / (n.std() + 1e-6)
+    def nhat(o, s_):                                             # nhát cọ cỡ o: ô nhiễu kéo dài theo hình, mép rõ ở một bên
+        n = cv2.resize(r.normal(0, 1, (int(h / o) + 2, int(w / o) + 2)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); return np.tanh(chuan(_keo(n, C, S, o * 2.6, xx, yy, 4)) * s_)
+    long_ = chuan(_keo(cv2.GaussianBlur(r.normal(0, 1, (h, w)).astype(np.float32), (0, 0), max(.8, co * .055)), C, S, co * 2.4, xx, yy, 5))      # lông cọ
+    to, vua = nhat(co * 1.5, 1.5), nhat(co * .62, 1.3)
+    lech = xe * (.62 * long_co * long_ + .9 * vua); f = cv2.remap(src2, xx - S * lech, yy + C * lech, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)       # mép xơ theo chiều ngang nét
+    f = f * .45 + .55 * _keo(f, C, S, co * .55, xx, yy, 3)
+    dam = 1 + rung * (.62 * to + .42 * vua + .12 * long_co * long_); am = (rung * 70 * (.6 * nhat(co * 2.2, 1.2) + .4 * vua))[..., None] * np.float32([-.55, .05, .6])          # nhát ấm, nhát lạnh cạnh nhau
+    cao = to * 1.6 + vua * 1.2 + long_ * .5 * long_co; noi = np.clip(cv2.Sobel(cao, cv2.CV_32F, 1, 0, ksize=3) * .35 - cv2.Sobel(cao, cv2.CV_32F, 0, 1, ksize=3) * .55, -1.6, 1.6)
+    out = (f * dam[..., None] + am) * (1 + go * noi)[..., None]
+    return np.clip(anh * (1 - manh) + out * manh, 0, 255)
+
+
+def _net_co_lop(a, manh, seed, k, z=1.0):
+    """Nét cọ cho lớp BGRA premultiplied: loang màu ra ngoài mép trước khi vẽ để mép không viền đen, giữ alpha gốc (run tay rất nhẹ)."""
+    ys, xs = np.where(a[::8, ::8, 3] > 0)
+    if not len(ys):
+        return a
+    hh, ww = a.shape[:2]; y0, y1, x0, x1 = max(0, ys.min() * 8 - 16), min(hh, ys.max() * 8 + 24), max(0, xs.min() * 8 - 16), min(ww, xs.max() * 8 + 24)
+    f = a[y0:y1, x0:x1]; tl = 2 if k > 1 else 1                  # lớp vẽ gấp đôi: vẽ cọ ở nửa cỡ rồi phóng, trả lại chi tiết sắc từ bản gốc
+    al = f[:, :, 3:4] / 255.0; n = cv2.resize(f, None, fx=1 / tl, fy=1 / tl, interpolation=cv2.INTER_AREA) if tl > 1 else f; an = n[:, :, 3:4] / 255.0
+    rong, ar = n[:, :, :3].copy(), an[:, :, 0].copy()
+    for sg in (3, 9, 27):                                        # lấp màu quanh mép
+        bl, ba = cv2.GaussianBlur(rong, (0, 0), sg), cv2.GaussianBlur(ar, (0, 0), sg); m = np.clip(1 - ar, 0, 1); rong = rong + bl * m[..., None]; ar = ar + ba * m
+    mau = rong / np.maximum(ar, 1e-3)[..., None]; mau = np.where(ar[..., None] > .02, mau, 0)
+    ve = net_co(mau, 1.0, seed, co=26, rung=.11, theo_hinh=.35, long_co=.45) if z < 1.4 else net_co(mau, 1.0, seed, co=10, rung=.07, xe=1.6)      # lớp xa: cọ nhỏ để nhà cửa không bị nhoè nét
+    if tl > 1:
+        chi_tiet = f[:, :, :3] / np.maximum(al, 1e-2) - cv2.resize(cv2.resize(mau, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA), (f.shape[1], f.shape[0]), interpolation=cv2.INTER_LINEAR)
+        ve = cv2.resize(ve, (f.shape[1], f.shape[0]), interpolation=cv2.INTER_CUBIC) + np.clip(chi_tiet, -70, 70) * .38 * (al > .5)
+    manh = manh * (.62 if z < 1.4 else 1.0)                      # đất gần: giữ một phần hoạ tiết sắc, khỏi giống ảnh rung
+    a[y0:y1, x0:x1, :3] = f[:, :, :3] * (1 - manh) + np.clip(ve, 0, 255) * al * manh
+    return a
+
+
+def nho_dia(ten, khoa, dung):
+    """Nhớ thứ dựng nặng (Canh, VatCo) trên đĩa tạm, để 4 tiến trình render và các lần xem khung sau khỏi dựng lại. Đổi mã engine là tự dựng mới.
+        CANH = AS.nho_dia('bien_tap12', 'v1', dung_canh)      # bối cảnh tự dựng trong file tập: sửa hàm dựng thì đổi 'v1' thành 'v2'
+    Đặt HATGAO_KHONG_NHO=1 để tắt. Thư mục tạm của máy, không đưa vào kho."""
+    if os.environ.get('HATGAO_KHONG_NHO'):
+        return dung()
+    g = os.path.dirname(os.path.abspath(__file__)); h = hashlib.sha256(khoa.encode())
+    for f in ('anh_sang.py', 'boi_canh.py', 'nen_chi_tiet.py', 'dao_cu.py', 'core.py'):
+        h.update(open(os.path.join(g, f), 'rb').read())
+    tm = os.path.join(tempfile.gettempdir(), f'hatgao_nho_{os.getuid()}'); os.makedirs(tm, mode=0o700, exist_ok=True); p = os.path.join(tm, f'{ten}_{h.hexdigest()[:16]}.pkl')
+    if os.stat(tm).st_uid != os.getuid():
+        return dung()
+    khoa_ = p + '.dang'                                         # tiến trình đầu dựng, các tiến trình khác chờ
+    for _ in range(600):
+        if os.path.exists(p):
+            with open(p, 'rb') as fp: return pickle.load(fp)
+        try:
+            os.close(os.open(khoa_, os.O_CREAT | os.O_EXCL)); break
+        except FileExistsError:
+            if time.time() - os.path.getmtime(khoa_) > 180 if os.path.exists(khoa_) else False: os.remove(khoa_)
+            time.sleep(.2)
+    try:
+        k = dung()
+        with open(p + f'.{os.getpid()}', 'wb') as fp: pickle.dump(k, fp, protocol=5)
+        os.replace(p + f'.{os.getpid()}', p)
+    finally:
+        if os.path.exists(khoa_): os.remove(khoa_)
+    return k
+
+
+class VatCo:
+    """Đạo cụ lớn vẽ bằng cọ MỘT lần rồi đặt lại mỗi khung (cây, nhà, thùng…): nhanh hơn vẽ lại và cùng chất với nền.
+        CAY = AS.VatCo(lambda c: tan_la(c, 0, 0, ...), hop=(-420, -600, 420, 60))     # toạ độ riêng quanh gốc (0, 0)
+        CAY.ve(c, x, y, rot=.02 * math.sin(t))                                         # trong ve_nhan_vat / ve_truoc"""
+    def __init__(self, ve, hop, k=1.5, net=1.0, seed=3, co=12, rung=.08, xe=2.0):
+        x0, y0, x1, y1 = hop; w, h = int((x1 - x0) * k), int((y1 - y0) * k); a = _ve_cairo(lambda c: (c.scale(k, k), c.translate(-x0, -y0), ve(c)), w, h, 0).astype(np.float32)
+        if net > 0:
+            al = a[:, :, 3:4] / 255; rong, ar = a[:, :, :3].copy(), al[:, :, 0].copy()
+            for sg in (3, 9, 27):
+                m = np.clip(1 - ar, 0, 1); b, ba = cv2.GaussianBlur(rong, (0, 0), sg), cv2.GaussianBlur(ar, (0, 0), sg); rong += b * m[..., None]; ar += ba * m
+            a[:, :, :3] = a[:, :, :3] * (1 - net) + net_co(rong / np.maximum(ar, 1e-3)[..., None], 1.0, seed, co=co, rung=rung, xe=xe) * al * net
+        self.a = np.ascontiguousarray(np.clip(a, 0, 255).astype(np.uint8)); self.a[:, :, :3] = np.minimum(self.a[:, :, :3], self.a[:, :, 3:4])
+        self.k, self.x0, self.y0 = k, x0, y0; self._mat()
+
+    def _mat(self):
+        h, w = self.a.shape[:2]; self.a = np.array(self.a); self.mat = cairo.ImageSurface.create_for_data(memoryview(self.a.reshape(-1)), cairo.FORMAT_ARGB32, w, h, w * 4)
+
+    def __getstate__(self):
+        return {q: v for q, v in self.__dict__.items() if q != 'mat'}
+
+    def __setstate__(self, d):
+        self.__dict__.update(d); self._mat()
+
+    def ve(self, c, x=0.0, y=0.0, rot=0.0, sx=1.0, sy=1.0, xien=0.0):
+        c.save(); c.translate(x, y); c.rotate(rot); c.transform(cairo.Matrix(1, 0, xien, 1, 0, 0)); c.scale(sx / self.k, sy / self.k); c.set_source_surface(self.mat, self.x0 * self.k, self.y0 * self.k); c.paint(); c.restore()
+
+
+def _ban_do_la(co=1.0, seed=3):
+    """Bản đồ nắng lọt qua tán lá (0 = bóng lá, 1 = nắng), 1024×1024, soi gương nối liền."""
+    n = 1024; r = np.random.default_rng(seed); m = np.full((n, n), 255, np.uint8)
+    for _ in range(int(150 / co)):                               # chùm lá
+        cx, cy = r.uniform(0, n, 2); a0 = r.uniform(0, 6.28)
+        for _ in range(r.integers(7, 15)):
+            a = a0 + r.normal(0, 1.0); d = abs(r.normal(0, 40)) * co; L = r.uniform(26, 58) * co
+            cv2.ellipse(m, (int(cx + d * math.cos(a)), int(cy + d * math.sin(a))), (int(L), int(L * r.uniform(.24, .4))), math.degrees(a), 0, 360, 0, -1, cv2.LINE_AA)
+    for _ in range(int(90 / co)):                                # đốm nắng tròn (ảnh mặt trời lọt kẽ lá)
+        cv2.circle(m, tuple(int(v) for v in r.uniform(0, n, 2)), int(r.uniform(7, 20) * co), 255, -1, cv2.LINE_AA)
+    f = m.astype(np.float32) / 255; return .60 * cv2.GaussianBlur(f, (0, 0), 5 * co) + .40 * cv2.GaussianBlur(f, (0, 0), 16 * co)
+
+
 # ------------------------------------------------------------------ trời
 BANG_MAU = {
     'binh_minh': dict(dinh='#86b2dc', giua='#f2cdb8', chan='#fde3bd', nang='#fff3d2', may_sang='#ffd7c2', may_toi='#d49fb0'),
@@ -180,6 +342,8 @@ def troi(mat_troi=(760, 640), chan_troi=820, bang_mau='binh_minh', may=True, see
         k = cv2.resize(k, (WW, H), interpolation=cv2.INTER_CUBIC)[..., None]
         img = img * k
         img = cv2.GaussianBlur(img, (0, 0), 2.2 * mau_nuoc)              # mây và nền nhoè như vẽ ướt
+    if _HM and _HM['net_co'] > 0:
+        img = net_co(img.mean(axis=2, keepdims=True) * (1 - _HM['tuoi']) + img * _HM['tuoi'], 0.85 * _HM['net_co'], seed + 40, co=44, rung=0.035, go=.012, xe=5)      # trời: nét to, êm
     # đĩa mặt trời
     img += (np.clip(1 - d / 46.0, 0, 1) ** 0.6)[..., None] * (255 - img) * 0.95
     return np.clip(img, 0, 255).astype(np.uint8)
@@ -208,6 +372,8 @@ class Lop:
             bl = cv2.resize(r.normal(0, 1, (max(2, hh // 60), max(2, ww // 60))).astype(np.float32), (ww, hh), interpolation=cv2.INTER_CUBIC)
             m = 1 + chat_lieu * (0.07 * min_ + 0.10 * vet + 0.08 * bl)
             a[:, :, :3] *= m[..., None]
+        if _HM and _HM['net_co'] > 0:
+            a = _net_co_lop(a, _HM['net_co'], int(z * 53), self.k, z)
         if mau_nuoc > 0:
             a = mau_nuoc_lop(a, mau_nuoc, seed=int(z * 37), k=self.k)
         if nguoc:              # nắng ngược: mép phía mặt trời sáng ấm (viền sáng mảnh + toả nhẹ)
@@ -308,6 +474,10 @@ class Canh:
         self.mep_lien = mep_lien
         self.sky = troi_img; self.lop = sorted(lop, key=lambda l: -l.z); self.truoc = list(truoc)
         self.giay = giay; self._vg = van_giay(H, W) if giay > 0 else None
+        self.hm = dict(_HM) if _HM else None
+        if self.hm:
+            x = np.arange(256, dtype=np.float32); self._nen_lut = np.where(x > 196, 196 + (x - 196) * .62, x).astype(np.uint8)      # nén vùng sáng của nền: chỗ trắng nhất khung phải là nhân vật
+            self._la = _ban_do_la(self.hm['co_la']) if self.hm['bong_la'] > 0 else None
         self.ct = int(chan_troi); self.sun = mat_troi; self.nuoc = nuoc
         self.hq = hao_quang; self.bh = bao_hoa
         # nước nền: trời lật + pha xanh dần về gần
@@ -359,7 +529,81 @@ class Canh:
         w[:3] = cv2.addWeighted(w[:3], 0.4, np.full_like(w[:3], 245), 0.6, 0)
         khung[ct:] = w
 
-    def _nv(self, khung, ve, huong_nang, co_nv, zoom=1.0, tam=(540, 960), rung=(0.0, 0.0), may_x=0.0, z=1.0):
+    # ---------------------------------------------------------- hình mới: các lớp ánh sáng (tính ở 1/4 khung cho nhanh)
+    def _la_khung(self, t, may_x, Z, tam, rung, dep):
+        """Nắng lọt lá ở 1/4 khung theo máy quay; dep: dẹt theo phối cảnh mặt đất (0,34) hoặc trên thân (0,8)."""
+        cx, cy = tam; k = 4.0; x0, y0 = (-cx - rung[0]) / Z + cx + may_x, (-cy - rung[1]) / Z + cy
+        lx, ly = 9 * math.sin(t * .9) + 4 * math.sin(t * 2.3), 5 * math.sin(t * .7 + 1); q = .62
+        M = np.float32([[k / Z * q, .16 * k / Z, x0 * q + lx + 700], [0, k / Z * q / dep, y0 * q / dep + ly + 200]])
+        return cv2.warpAffine(self._la, M, (W // 4, H // 4), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REFLECT)
+
+    def _mo_nen(self, khung, Z):
+        s = min(9.0, (Z - 1.0) * 7.5) * self.hm['xoa_phong']; q = cv2.resize(khung, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+        return cv2.resize(cv2.GaussianBlur(q, (0, 0), max(.3, s / 2)), (W, H), interpolation=cv2.INTER_LINEAR)
+
+    def _dat_sang(self, khung, t, alpha, bong, may_x, Z, tam, rung):
+        """Nhân bóng đổ của nhân vật + bóng lá lên mặt đất, trước khi đặt nhân vật."""
+        h = self.hm; h4, w4 = H // 4, W // 4; cx, cy = tam; tr = lambda x, y: (((x - may_x - cx) * Z + cx + rung[0]) / 4, ((y - cy) * Z + cy + rung[1]) / 4)
+        toi = np.zeros((h4, w4), np.float32); sy = tr(0, h['san'])[1] if h['san'] is not None else h4 + 9
+        if h['bong_la'] > 0 and sy < h4:
+            la = 1 - self._la_khung(t, may_x, Z, tam, rung, .34); ram = np.clip((np.arange(h4, dtype=np.float32) - sy) / (10 * Z), 0, 1)[:, None]; toi = la * ram * h['bong_la']
+        if h['bong_do'] > 0 and alpha is not None and bong:
+            a4 = cv2.resize(alpha, (w4, h4), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; dx, dai = h['do']; sg = -1 if h['huong'][0] > 0 else 1; tong = np.zeros_like(toi)
+            for (bx, by, rx, ry, dam) in bong:                   # soi bóng hình nhân vật quanh bàn chân, đổ về phía máy quay, lệch ngược nắng
+                X, Y = tr(bx, by); r_ = rx * Z / 4 * 1.75; x0, x1 = int(max(0, X - r_)), int(min(w4, X + r_)); y0, y1 = int(max(0, Y - r_ * 4.2)), int(min(h4, Y + 3))
+                if x1 - x0 < 3 or y1 - y0 < 3: continue
+                m = np.zeros_like(a4); m[y0:y1, x0:x1] = cv2.dilate(a4[y0:y1, x0:x1], np.ones((1, 2 * int(1 + Z) + 1), np.uint8))      # nở ngang để bóng cẳng chân mảnh không mất: bóng thân nối liền với bàn chân
+                M = np.float32([[1, -sg * dx, X - X + sg * dx * Y], [0, -1 / dai, Y + Y / dai]])                          # (khung ra) → (nguồn): lật xuống, xiên ngang
+                b = cv2.warpAffine(m, M, (w4, h4), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP); b[:max(0, int(Y) - 1)] = 0
+                xa = np.clip((np.arange(h4, dtype=np.float32) - Y) / (r_ * 1.6), 0, 1)[:, None]; b = cv2.GaussianBlur(b, (0, 0), 1.0) * (1 - xa) + cv2.GaussianBlur(b, (0, 0), 3.4) * xa
+                tong = np.maximum(tong, b * (1 - .55 * xa) * min(1.0, dam * 1.7))
+            toi = np.maximum(toi * .9, toi * .45 + tong * h['bong_do'] * 1.35)
+        if toi.max() <= 0: return khung
+        g = 1 - np.clip(toi, 0, 1)[..., None] * (1 - np.float32(h['mau_bong']))
+        g += (np.clip(.5 - toi, 0, .5) * .16 * h['bong_la'] * (toi > 0))[..., None] * np.float32([.6, .9, 1.1])            # chỗ nắng hửng ấm
+        return cv2.multiply(khung, cv2.resize(np.clip(g * 200, 0, 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_LINEAR), scale=1 / 200.0)
+
+    def _nv_sang(self, crop, y0, x0, t, may_x, Z, tam, rung, co, mt):
+        """Sáng cho lớp nhân vật đã vẽ: bóng lá nhẹ trên thân, ngả theo màu môi trường, viền nắng mảnh có chỗ đậm chỗ nhạt."""
+        h = self.hm; al = np.ascontiguousarray(crop[:, :, 3]); hh, ww = al.shape; dx, dy = h['huong']; m3 = lambda q: cv2.merge([q, q, q])
+        q4 = (max(1, ww // 4), max(1, hh // 4)); g = np.ones((q4[1], q4[0], 3), np.float32) * (np.float32(mt) * .16 + .84)
+        if h['bong_la'] > 0:                                     # bóng lá nhẹ trên thân (tính ở 1/4 khung)
+            la = self._la_khung(t + 1.3, may_x, Z, tam, rung, .8)[y0 // 4:y0 // 4 + q4[1], x0 // 4:x0 // 4 + q4[0]]; la = la if la.shape == g.shape[:2] else cv2.resize(la, q4)
+            g *= 1 - (np.clip(1 - la, 0, 1) * h['bong_la'] * .26)[..., None] * (1 - np.float32(h['mau_bong']))
+        mau = cv2.multiply(np.ascontiguousarray(crop[:, :, :3]), cv2.resize(np.clip(g * 200, 0, 255).astype(np.uint8), (ww, hh), interpolation=cv2.INTER_LINEAR), scale=1 / 200.0)
+        if not hasattr(self, '_day'): self._day = np.clip(140 + 115 * np.clip(_nhieu_mem(H, W, 90, 5) * 1.6, -1, 1), 0, 255).astype(np.uint8)
+        dich = cv2.warpAffine(al, np.float32([[1, 0, -dx * 4.2 * co], [0, 1, -dy * 4.2 * co]]), (ww, hh), borderMode=cv2.BORDER_REPLICATE)
+        v = cv2.multiply(cv2.GaussianBlur(cv2.multiply(al, cv2.bitwise_not(dich), scale=1 / 255.0), (0, 0), 1.15 * co), cv2.resize(self._day[y0:y0 + hh, x0:x0 + ww], (ww, hh)), scale=1.35 / 255)      # viền nắng: mép quay về phía nắng, chỗ đậm chỗ nhạt
+        va = cv2.multiply(v, al, scale=1 / 255.0); mau = cv2.add(cv2.multiply(mau, m3(cv2.bitwise_not(va)), scale=1 / 255.0), cv2.merge([cv2.multiply(va, k) for k in (178 / 255, 226 / 255, 1.0)]))
+        return np.dstack([mau, al])
+
+    def _khong_khi(self, khung, t, may_x, Z, tam, rung):
+        """Tia nắng xiên + bụi nắng bay, cộng sáng ở 1/4 khung."""
+        h = self.hm; h4, w4 = H // 4, W // 4; k = .30; cx, cy = tam; ze = 1 + (Z - 1) * k; sx = ((self.sun[0] - may_x * .05 - cx) * ze + cx + rung[0] * k) / 4; sy = ((self.sun[1] - cy) * ze + cy + rung[1] * k) / 4
+        cong = np.zeros((h4, w4), np.float32)
+        if h['tia'] > 0:
+            if not hasattr(self, '_goc'): self._goc = np.mgrid[0:h4, 0:w4].astype(np.float32); self._n1 = _nhieu_mem(4, 512, 9, 8)[0]
+            yy, xx = self._goc; a = np.arctan2(yy - sy, xx - sx); d = np.hypot(yy - sy, xx - sx); u = (a * 46 + 256 + 3.0 * math.sin(t * .35)); v = (a * 97 + 256 - t * 1.6)
+            n = np.interp(u.ravel() % 511, np.arange(512), self._n1).reshape(h4, w4) + .5 * np.interp(v.ravel() % 511, np.arange(512), self._n1).reshape(h4, w4)
+            cong += np.clip(n * 1.5 + .12, 0, 1) * np.exp(-d / 260) * np.clip((d - 14) / 90, 0, 1) * 44 * h['tia'] / .3
+        if h['bui'] > 0:
+            r = np.random.default_rng(12); diem = np.zeros_like(cong)
+            for i in range(int(h['bui'])):
+                z = r.uniform(.8, 1.7); px, py, fa = r.uniform(0, 1.3 * W), r.uniform(0, H), r.uniform(0, 6.28); X = ((px + 60 * math.sin(t * .5 + fa) + 16 * t - may_x / z) % (1.3 * W) - .15 * W) / 4; Y = ((py - 22 * t + 30 * math.sin(t * .8 + fa * 2)) % H) / 4
+                s = (.5 + .5 * math.sin(t * 2.1 + fa * 3)) * r.uniform(.4, 1); R = r.uniform(.7, 2.4) * (1.5 if z < 1 else 1); cv2.circle(diem, (int(X * 8), int(Y * 8)), int(R * 8), float(150 * s / max(1, R * .75)), -1, cv2.LINE_AA, 3)
+            cong += cv2.GaussianBlur(diem, (0, 0), .8)
+        m = np.clip(cong[..., None] * (np.float32(h['mau_nang']) / 255), 0, 255).astype(np.uint8)
+        return cv2.add(khung, cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR))
+
+    def _don_sang(self, khung, X, Y):
+        """Dồn sáng: quanh nhân vật ấm và sáng hơn, ra rìa tối và lạnh dần (mắt tìm chỗ sáng nhất, tương phản nhất)."""
+        if not hasattr(self, '_ds'):
+            yy, xx = np.mgrid[0:H // 2, 0:W // 2].astype(np.float32); d = ((xx - W / 4) / (W * .40)) ** 2 + ((yy - H / 4) / (H * .27)) ** 2; self._ds = np.clip(1.06 - .12 * np.clip(d, 0, 2.4) ** 1.15, .72, 1.06)
+        g = cv2.warpAffine(self._ds, np.float32([[2, 0, (X - W / 2) / 2 - W / 4 + 0], [0, 2, (Y - H / 2) / 2 - H / 4]]) if False else np.float32([[1, 0, (X - W / 2) / 2], [0, 1, (Y - H / 2) / 2]]), (W // 2, H // 2), borderMode=cv2.BORDER_REPLICATE)
+        g = 1 + (g - 1) * self.hm['don_sang']; lanh = np.clip(1 - g, 0, 1)[..., None] * np.float32([.34, .06, -.04])
+        return cv2.multiply(khung, cv2.resize(np.clip((g[..., None] + lanh) * 200, 0, 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_LINEAR), scale=1 / 200.0)
+
+    def _nv(self, khung, ve, huong_nang, co_nv, zoom=1.0, tam=(540, 960), rung=(0.0, 0.0), may_x=0.0, z=1.0, t=0.0, bong=()):
         s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(s)
         p = 1.0 / z; ze = 1 + (zoom - 1) * p
         c.translate(tam[0] + rung[0] * p, tam[1] + rung[1] * p); c.scale(ze, ze); c.translate(-tam[0] - may_x * p, -tam[1])
@@ -370,7 +614,13 @@ class Canh:
         if len(ys):
             p = int(24 * co_nv)
             y0, y1 = max(0, ys.min() - p), min(H, ys.max() + p); x0, x1 = max(0, xs.min() - p), min(W, xs.max() + p)
-            crop = to_bong_nhan_vat(a[y0:y1, x0:x1].copy(), huong_nang, co=co_nv, mep_lien=self.mep_lien or MEP_LIEN)
+            if self.hm and z == 1.0:
+                if bong:
+                    khung[:] = self._dat_sang(khung, t, a[:, :, 3], bong, may_x, zoom, tam, rung)
+                mt = cv2.resize(khung[max(0, y0):y1, x0:x1], (8, 8), interpolation=cv2.INTER_AREA).reshape(-1, 3).mean(axis=0); mt = mt / (mt.mean() + 1e-3)
+                crop = self._nv_sang(a[y0:y1, x0:x1], y0, x0, t, may_x, zoom, tam, rung, co_nv, mt)
+            else:
+                crop = to_bong_nhan_vat(a[y0:y1, x0:x1].copy(), huong_nang, co=co_nv, mep_lien=self.mep_lien or MEP_LIEN)
             tam = np.ascontiguousarray(khung[y0:y1, x0:x1]); _ghep(tam, crop); khung[y0:y1, x0:x1] = tam
 
     def ve(self, t, ve_nhan_vat=None, ve_chu=None, may_x=0.0, zoom=1.0, tam_zoom=(540, 960), bong=(),
@@ -396,29 +646,42 @@ class Canh:
             ze = 1 + (Z - 1) * 0.3; cx, cy = tam
             M = np.float32([[ze, 0, (1 - ze) * cx + rung[0] * 0.3], [0, ze, (1 - ze) * cy + rung[1] * 0.3]])
             khung = cv2.warpAffine(khung, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        gan = Z > 1.12 and self.hm and self.hm['xoa_phong'] > 0
         for l in self.lop:
+            if gan and l.z < 1.4:                                # đã xong nền xa: xoá phông theo độ cận trước khi đặt lớp gần
+                khung = self._mo_nen(khung, Z); gan = False
             if l.z < 3:
                 img, y0, y1 = l.bien(may_x, Z, tam, rung)
                 _ghep(khung, img, y0, y1)
+        if gan:
+            khung = self._mo_nen(khung, Z)
+        if self.hm:
+            khung = cv2.LUT(khung, self._nen_lut)
         for zz, ham in sorted(ve_xa, key=lambda q: -q[0]):
             self._nv(khung, ham, huong_nang, co_nv * 0.6, Z, tam, rung, may_x, z=zz)
         # bóng tiếp xúc (mềm), theo máy quay
         if bong:
             m = np.zeros((H, W), np.uint8); cx, cy = tam
             for (bx, by, rx, ry, dam) in bong:
+                if self.hm: rx, ry, dam = rx * .74, ry * .62, min(1, dam * 1.15)      # bóng tiếp xúc nhỏ và đậm hơn, vì đã có bóng đổ riêng
                 bx = (bx - may_x - cx) * Z + cx + rung[0]; by = (by - cy) * Z + cy + rung[1]
                 cv2.ellipse(m, (int(bx), int(by)), (int(rx * Z), int(ry * Z)), 0, 0, 360, int(255 * dam), -1, cv2.LINE_AA)
-            m = cv2.GaussianBlur(m, (0, 0), 9 * Z)
+            m = cv2.GaussianBlur(m, (0, 0), (5 if self.hm else 9) * Z)
             k = cv2.merge([255 - (m.astype(np.uint16) * 200 // 255).astype(np.uint8)] * 3)
             khung = cv2.multiply(khung, k, scale=1 / 255.0)
         # nhân vật
         if ve_nhan_vat is not None:
-            self._nv(khung, ve_nhan_vat, huong_nang, co_nv, Z, tam, rung, may_x)
+            khung = np.ascontiguousarray(khung); self._nv(khung, ve_nhan_vat, huong_nang, co_nv, Z, tam, rung, may_x, t=t, bong=bong or ((0, -9999, 1, 1, 0),))
         for l in self.truoc:
             img, y0, y1 = l.bien(may_x, Z, tam, rung)
             _ghep(khung, img, y0, y1)
         if ve_truoc is not None:
-            self._nv(khung, ve_truoc, huong_nang, co_nv, Z, tam, rung, may_x)
+            khung = np.ascontiguousarray(khung); self._nv(khung, ve_truoc, huong_nang, co_nv, Z, tam, rung, may_x, t=t)
+        if self.hm:
+            khung = self._khong_khi(khung, t, may_x, Z, tam, rung)
+            if self.hm['don_sang'] > 0:
+                P = [((b[0] - may_x - tam[0]) * Z + tam[0], (b[1] - b[2] * 1.3 - tam[1]) * Z + tam[1] + rung[1]) for b in bong] or [tam]
+                khung = self._don_sang(khung, float(np.clip(np.mean([q[0] for q in P]), 250, 830)), float(np.clip(np.mean([q[1] for q in P]), 700, 1300)))
         # màu + tối viền + hào quang
         khung = cv2.LUT(khung, self.lut)
         if self.bh != 1.0:

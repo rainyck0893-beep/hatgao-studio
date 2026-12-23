@@ -1,0 +1,53 @@
+# Tập 9 (bản v2). Giây lấy từ ep09_noicom.py, đối chiếu khung hình HatGao_Tap09_v2.mp4.
+# may= đo theo nhân vật chính của mốc (cột ai), tính cả nón và chân. Cục cơm: thân cũng là mặt.
+tap: 9
+ten: Hạt Gạo lạc vào nồi cơm điện
+dai: 30
+muon: tắm cho sạch kẹo dừa dính đầy người
+dang_le: vào bồn nước ấm tắm cho sạch
+nhung: bồn là nồi cơm điện, Hạt Gạo bị nấu thành cơm
+vat_quen: nồi cơm điện
+la: bên trong nồi có hạt gạo biết sợ, trợn mắt đập tay dưới nắp kính trong lúc nồi bốc hơi
+can_tap_truoc: khong
+kieu_moc: chop_truoc_tua_lai
+kieu_dinh: ket
+kieu_chot: ai_ngo
+noi_truoc: người còn dính kẹo dừa
+noi_sau: Hạt Nếp đi kiếm muối, tập sau gặp Hạt Muối
+---
+0.0 | MOC | Hạt Gạo | kẹt dưới nắp kính nồi cơm điện đang bốc hơi, đèn đỏ sáng, trợn mắt quơ tay, mồ hôi | HẢ?! | tiếng la a a a | | may=trung; khong_chu=1; den=0.3
+0.5 | TUA | | vạch ngang chạy qua màn hình | TUA LẠI… | vút | | den=1.0
+1.0 | CANH | Hạt Gạo | gian bếp, Hạt Gạo dính đầy vệt nâu đi vào, sợi kẹo kéo dưới chân | | nhạc chủ đề | RỒI | may=trung; khong_chu=1; cai=keo_dinh
+1.4 | MUON | Hạt Gạo | mặt xụ nhìn xuống người mình | Dính kẹo dừa đầy mình… phải đi tắm thôi! | | VÌ VẬY | may=trung; den=3.4
+1.9 | NHUNG | Hạt Gạo | nhắm mắt giũ mạnh người, vụn kẹo rơi nhưng người vẫn dính | | hây da, rung | NHƯNG | may=trung; khong_chu=1
+3.5 | PHAN | Hạt Gạo | giật mình nhảy lên, máy lùi ra thấy nồi cơm điện có nước, hơi nước, bảng nút NẤU và HÂM; Hạt Gạo vẫy tay mừng | Ủa? Có bồn tắm nước ấm kìa! | tiếng ồ, ting, hihi | RỒI | may=trung; cai=nut_nau; co_che=hieu_lam,biet_truoc; den=5.0
+5.1 | NHUNG | Hạt Gạo | ngước nhìn miệng nồi cao hơn đầu | Nhưng thành bồn… cao quá trời! | | NHƯNG | may=trung; den=6.3
+6.0 | THU1 | Hạt Gạo | nhún rồi phóng lên phía nồi | LẦN 1 | vút | VÌ VẬY | may=trung; cach=nhảy thẳng vào nồi; khong_chu=1; den=6.3
+6.6 | HAU | Hạt Gạo | đập vào thành nồi, dính cứng vào đó, mặt hoảng | DÍNH! | bịch, pop | NHƯNG | may=trung; muc=2; khong_chu=1; phan=1; tra=keo_dinh; co_che=nga_va; den=7.1
+7.0 | HAU | Hạt Gạo | tuột dần xuống theo thành nồi, để lại vệt kẹo, rồi ngồi bệt | TUỘT… | vút, tiếng oa, bịch | VÌ VẬY | may=trung; muc=2; khong_chu=1; phan=1; den=7.9
+8.0 | THU2 | Hạt Gạo | lấy đà nhảy lên mép nồi, ngồi xuống cái nút vàng | LẦN 2 | vút | VÌ VẬY | may=trung; cach=nhảy lên mép nồi; khong_chu=1; den=8.3
+8.7 | HAU | Hạt Gạo | nắp nồi bật mở, hất Hạt Gạo văng lộn vòng trên không, nón rời đầu | BẬT! | cạch, pop, tiếng hoảng | VÌ VẬY | may=trung; muc=3; tu_gay=1; khong_chu=1; phan=1; co_che=vat_phan_chu; den=9.3
+9.4 | HAU | Hạt Gạo | rơi xuống bàn, người bẹp ngang, nhăn mặt | BẸP! | bịch | VÌ VẬY | may=trung; muc=3; khong_chu=1; phan=1; co_che=nga_va,bien_dang; den=10.0
+10.1 | MUON | Hạt Gạo | đứng dậy cười, nhìn thẳng máy quay, giơ một tay | Lần này… chắc ăn nè! | giọng nói câu này | RỒI | may=trung; den=11.4
+11.5 | THU3 | Hạt Gạo | hạ người lấy đà rồi nhảy lộn vòng về phía miệng nồi đang mở | LẦN 3! | vút | VÌ VẬY | may=trung; cach=lộn nhào vào nồi mở; khong_chu=1; den=11.8
+12.4 | HAU | Hạt Gạo | rơi vào nồi, nước bắn tung | TÕM! | bịch, nước | VÌ VẬY | may=trung; muc=2; khong_chu=1; den=13.0
+13.0 | PHAN | Hạt Gạo | vết kẹo tan hết, người trắng lại, lắc lư cười trong nước | Đã quá trời đã! | hihi, nước | VÌ VẬY | may=trung; den=14.2
+13.9 | NHUNG | Hạt Gạo | vươn vai, tay đụng nắp nồi, nắp lung lay rồi đổ xuống trong lúc Hạt Gạo vẫn nhắm mắt cười | | cạch, cạch | VÌ VẬY | may=trung; muc=1; tu_gay=1; khong_chu=1; co_che=biet_truoc
+14.8 | DINH | Hạt Gạo | nắp kính sập xuống nhốt Hạt Gạo trong nồi, cả cảnh rung, mặt nhăn | SẬP! | bịch lớn, cạch | VÌ VẬY | may=trung; muc=4; tu_gay=1; khong_chu=1; phan=1; den=15.3
+15.0 | HAU | nồi cơm | cần gạt rơi xuống, đèn NẤU sáng đỏ, Hạt Gạo chưa để ý | | cạch | VÌ VẬY | may=trung; khong_chu=1; tra=nut_nau; co_che=biet_truoc
+15.6 | PHAN | Hạt Gạo | nhìn xuống, miệng tròn | Ủa… sao nóng dữ vậy trời?! | | VÌ VẬY | may=trung; den=17.0
+16.1 | PHAN | Hạt Gạo | trợn mắt, quơ hai tay, mồ hôi, nồi rung nhẹ | | tiếng la a a a | VÌ VẬY | may=trung; khong_chu=1; co_che=goi_lai
+17.1 | HAU | Hạt Gạo | hơi nước phủ trắng nắp kính, không còn thấy Hạt Gạo | | rung nhẹ | VÌ VẬY | khong_chu=1
+18.0 | CANH | nồi cơm | cảnh rộng, dưới nắp kính đầy cơm trắng | Hai mươi phút sau… | nhạc nền trở lại | RỒI | den=18.8
+19.0 | HAU | nồi cơm, Hạt Nếp | đèn chuyển sang HÂM; Hạt Nếp cầm chén đi vào từ bên trái | TING! | ting, bước chân | VÌ VẬY | may=toan; khong_chu=1; den=19.7
+19.9 | PHAN | Hạt Nếp | nhún nhảy cười trước nồi | Thơm quá! Cơm chín rồi! | tiếng ồ | VÌ VẬY | may=toan; den=21.1
+21.2 | LAT | Hạt Gạo, Hạt Nếp | Hạt Nếp bấm nút, nắp bật mở, hơi phụt ra; trong nồi là cục cơm khổng lồ có mặt Hạt Gạo, nón nhỏ xíu trên đỉnh | PHỤT! | pop, bịch, vút | VÌ VẬY | may=trung; muc=3; khong_chu=1; phan=1; co_che=bien_dang,kich_co; den=21.8
+21.4 | PHAN | Hạt Nếp | bật lùi lại, trợn mắt rồi tò mò nhìn lên | Ủa… cơm biết đội nón?! | tiếng hoảng, tiếng ê | VÌ VẬY | may=toan; den=23.2
+23.1 | PHAN | Hạt Gạo | cục cơm nhìn xuống người mình, miệng tròn | | | VÌ VẬY | may=trung; khong_chu=1
+23.8 | PHAN | Hạt Gạo | máy vào gần, cục cơm trợn mắt há miệng, giơ tay | TRỜI ĐẤT ƠI! | giọng nói câu này | VÌ VẬY | may=can; khong_chu=1; den=24.8
+25.0 | CHOT | Hạt Gạo | cục cơm mặt xụ nhìn sang trái | Gạo đi tắm nước nóng… ra thành CƠM luôn! | | VÌ VẬY | may=trung; den=26.6
+25.1 | DUOI | Hạt Nếp | nhảy lên ôm cục cơm, cục cơm lún xuống rồi phồng lại, cả hai cười | | vút, pop, haha | RỒI | may=trung; muc=2; khong_chu=1; co_che=bien_dang
+26.4 | DUOI | Hạt Nếp | nếm một miếng, nhăn mặt rồi chê; cục cơm xụ mặt | Ấm ghê… mà lạt quá! Để tớ kiếm MUỐI! | pop, hây da | NHƯNG | may=trung; den=28.0
+27.8 | DUOI | Hạt Nếp | tuột xuống bàn, chạy ra khỏi khung bên trái | | pop, bước chân | VÌ VẬY | may=trung; khong_chu=1
+28.2 | HOI | Hạt Gạo | cục cơm trợn mắt, nắp nồi phía sau lung lay | Cơm nóng ăn với gì ngon nhất? Theo dõi để gặp Hạt Muối! | | | may=trung; den=30.0
+28.7 | VONG | Hạt Gạo | nắp sập xuống ép cục cơm trong nồi, đèn NẤU sáng lại, cảnh rung | SẬP! | bịch, cạch, tiếng oa | RỒI | may=trung; muc=4; khong_chu=1; phan=1; co_che=goi_lai; den=29.2

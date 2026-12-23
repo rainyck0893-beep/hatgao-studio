@@ -1,0 +1,58 @@
+# Ghi từ mã ep07_dua.py và khung hình dựng lại từ mã (không có file video).
+# Tiếng của nhân vật là tiếng kêu không thành lời. Cây chày nằm sẵn dưới đất, thấy mờ ở mép trái từ đầu, máy không nhấn vào.
+tap: 7
+ten: Trái Dừa thành kẹo
+dai: 30
+muon: Hạt Gạo muốn tự làm kẹo dừa Bến Tre
+dang_le: đáng lẽ Hạt Gạo làm ra kẹo dừa
+nhung: nhưng chính Hạt Gạo rơi vào khay thành kẹo
+vat_quen: khay gỗ
+la: một nhân vật lấm nâu kẹt nửa người trong khay
+can_tap_truoc: khong
+kieu_moc: chop_truoc_tua_lai
+kieu_dinh: bay
+kieu_chot: ai_ngo
+noi_truoc:
+noi_sau:
+---
+0.0 | MOC | Hạt Gạo, Hạt Nếp | Hạt Gạo nâu cả người kẹt nửa thân trong khay kẹo, trợn mắt, Hạt Nếp đứng cạnh giơ cây cán | HẢ?! | Hạt Gạo la hoảng |  | may=trung; den=0.7; khong_chu=1; phan=1
+0.5 | TUA |  | vạch trắng chạy ngang màn hình | TUA LẠI… | tiếng vút |  | may=trung; den=1.0
+1.0 | CANH | Hạt Gạo | cỡ gần: trái dừa xanh trên đất, Hạt Gạo trắng sạch cúi nhìn trái dừa, miệng chữ O |  |  | RỒI | may=can; khong_chu=1
+2.1 | CAI | Hạt Nếp | máy lùi ra, thấy khay kẹo và Hạt Nếp đứng bên phải |  | tiếng bụp nhẹ | RỒI | may=trung; khong_chu=1; cai=khay kẹo
+2.5 | MUON | Hạt Gạo | nhún nhảy, vung hai tay, mặt hớn hở | Tớ sẽ tự làm kẹo dừa Bến Tre! | tiếng cười khúc khích | VÌ VẬY | may=trung; den=4.4
+4.4 | NHUNG | Hạt Gạo | chống tay nhìn trái dừa, mặt tự tin | Nhưng trái dừa… cứng như đá! |  | NHƯNG | may=trung; den=6.7
+5.0 | THU1 | Hạt Gạo | cúi đầu lao vào trái dừa | LẦN 1 | tiếng vút | VÌ VẬY | may=trung; den=6.0; cach=húc đầu
+5.5 | HAU | Hạt Gạo | đầu đập vào dừa, bật ngược ra, mặt hoảng; trái dừa chỉ lắc nhẹ | CỐC! | tiếng gõ, tiếng bịch, la hoảng | VÌ VẬY | may=trung; muc=2; den=6.4; tu_gay=1; phan=1; khong_chu=1; co_che=nga_va,vat_phan_chu
+6.0 | PHAN | Hạt Gạo | ngồi bệt dưới đất, nón lệch, nhắm mắt nhăn mặt, sao xoay quanh đầu |  | tiếng bịch, tiếng ting | VÌ VẬY | may=trung; khong_chu=1; phan=1
+6.9 | HAU | Hạt Gạo | đứng dậy, mặt tươi, chạy tới ôm trái dừa nhấc lên đầu |  | tiếng hô | RỒI | may=trung; khong_chu=1
+7.6 | THU2 | Hạt Gạo | giơ trái dừa trên đầu, người run, đổ mồ hôi | LẦN 2 | tiếng rên | VÌ VẬY | may=trung; den=8.6; cach=ném dừa xuống đất
+8.3 | HAU | Hạt Gạo | ném dừa xuống đất, bụi bay |  | tiếng vút, tiếng gõ | VÌ VẬY | may=toan; muc=1; khong_chu=1; tu_gay=1
+8.6 | HAU |  | trái dừa nảy vọt lên trời, xoay tròn |  | tiếng vút | VÌ VẬY | may=toan; khong_chu=1; tu_gay=1; co_che=vat_phan_chu
+9.0 | PHAN | Hạt Gạo | ngước nhìn, mặt chuyển sang hoảng khi dừa rơi xuống |  | la hoảng | VÌ VẬY | may=trung; khong_chu=1; phan=1
+9.4 | HAU | Hạt Gạo | dừa rơi trúng đầu, Hạt Gạo dẹp lép dưới trái dừa, bụi bay, cảnh rung | BẸP! | tiếng bịch lớn, tiếng gõ | VÌ VẬY | may=toan; muc=3; den=10.5; tu_gay=1; phan=1; khong_chu=1; co_che=bien_dang,nga_va,vat_phan_chu
+10.2 | HAU | Hạt Gạo | dừa lăn xuống, Hạt Gạo bung lại hình cũ |  | tiếng bụp, tiếng hô | RỒI | may=trung; khong_chu=1; co_che=bien_dang
+11.0 | HAU | Hạt Gạo | mặt hớn hở chạy sang trái lấy cây chày gỗ, vác về |  | tiếng bước chân | VÌ VẬY | may=trung; khong_chu=1
+12.2 | HAU | Hạt Gạo | vác chày nhảy lên đứng trên trái dừa |  | tiếng vút, tiếng gõ | RỒI | may=trung; khong_chu=1
+12.6 | THU3 | Hạt Gạo | đứng trên trái dừa giơ chày thẳng lên trời | LẦN 3! |  | RỒI | may=trung; den=13.5; cach=nện chày
+13.1 | LANG | Hạt Gạo | giữ nguyên tư thế, nhìn thẳng máy quay cười, máy tiến gần |  | tiếng cười khúc khích | RỒI | may=trung; khong_chu=1
+13.8 | HAU | Hạt Gạo | nện chày trúng trái dừa, nắp dừa bật, nước văng, cảnh rung mạnh | BỐP! | tiếng gõ, tiếng bịch lớn, tiếng vỡ | VÌ VẬY | may=trung; muc=4; den=14.3; tu_gay=1; phan=1; khong_chu=1
+14.0 | DINH | Hạt Gạo | nước dừa phun thành vòi, đẩy Hạt Gạo bay vút lên trời, nón rời đầu, mắt trợn, chày văng | PHỤT! | tiếng vút lớn | VÌ VẬY | may=trung; muc=5; den=14.9; tu_gay=1; phan=1; khong_chu=1; co_che=vat_phan_chu
+14.4 | PHAN | Hạt Gạo | máy tiến sát, Hạt Gạo trên đỉnh vòi nước trợn tròn mắt, nghiến răng, giơ hai tay |  |  | VÌ VẬY | may=can; khong_chu=1; phan=1
+14.7 | HAU | Hạt Gạo | lộn vòng trên không, rơi về phía khay kẹo, Hạt Nếp ngước nhìn hoảng |  | la hoảng | VÌ VẬY | may=trung; khong_chu=1; phan=1; tu_gay=1
+15.8 | LAT | Hạt Gạo | rơi cắm vào khay kẹo, kẹo trào quanh người, dính nâu nửa thân, cảnh rung | BẸP! | tiếng bịch, tiếng bụp | VÌ VẬY | may=trung; muc=3; den=16.7; tu_gay=1; phan=1; khong_chu=1; tra=khay kẹo; co_che=nga_va,lat_vai
+16.1 | PHAN | Hạt Nếp | giật mình, rồi tò mò nhìn khay |  | tiếng kêu hoảng | VÌ VẬY | may=trung; khong_chu=1
+16.6 | PHAN | Hạt Nếp | Hạt Gạo nhăn mặt trong khay | Ủa… kẹo dừa nhân gạo hả?! | tiếng kêu "ơ" | VÌ VẬY | may=trung; den=18.3; co_che=hieu_lam,choi_chu
+18.3 | HAU | Hạt Nếp | hớn hở giơ cây cán lại gần khay, Hạt Gạo liếc nhìn |  | tiếng cười | VÌ VẬY | may=trung; khong_chu=1; co_che=hieu_lam
+19.2 | PHAN | Hạt Gạo | trợn mắt hoảng, đổ mồ hôi |  |  | VÌ VẬY | may=trung; khong_chu=1; phan=1; co_che=goi_lai
+19.4 | PHAN | Hạt Gạo |  | HẢ?! | la hoảng | VÌ VẬY | den=20.2
+20.0 | HAU | Hạt Nếp, Hạt Gạo | Hạt Nếp giơ tay, Hạt Gạo bật ra khỏi khay, cả người nâu, rơi xuống đất |  | tiếng bụp, tiếng bịch | RỒI | may=trung; muc=2; khong_chu=1; phan=1
+20.5 | HAU |  |  | PỐC! | tiếng bụp | RỒI | den=21.2
+20.7 | CHOT | Hạt Gạo, Hạt Nếp | Hạt Gạo nâu cả người đứng cười, Hạt Nếp cười to | Muốn làm kẹo dừa… ai ngờ mình thành kẹo! | tiếng cười hai bạn | VÌ VẬY | may=trung; den=23.0; co_che=lat_vai
+22.8 | HAU | Hạt Nếp | cắt kẹo trong khay thành miếng, Hạt Gạo nhìn | Nước cốt dừa + đường nấu sệt là ra kẹo dừa! | tiếng bụp bốn lần | RỒI | may=trung; den=25.2
+24.0 | HAU | Hạt Nếp | đưa viên kẹo gói giấy cho Hạt Gạo, Hạt Gạo hớn hở cầm |  | tiếng vút, tiếng ting | RỒI | may=trung; khong_chu=1; cai=viên kẹo
+25.0 | HAU | Hạt Gạo | cắn viên kẹo, răng dính, kẹo kéo ra thành sợi dài |  | tiếng bụp | VÌ VẬY | may=trung; khong_chu=1; phan=1; tu_gay=1; co_che=vat_phan_chu
+25.7 | PHAN | Hạt Gạo | nhắm chặt mắt, người run, đổ mồ hôi | ƯM ƯM! | tiếng rên | VÌ VẬY | may=trung; den=26.8; phan=1
+26.6 | HAU | Hạt Gạo | sợi kẹo co lại giật Hạt Gạo bay về phía khay, mặt hoảng |  | tiếng vút | VÌ VẬY | may=trung; muc=2; khong_chu=1; phan=1; tu_gay=1; tra=viên kẹo; co_che=vat_phan_chu
+27.2 | DUOI | Hạt Gạo | rơi trở lại khay kẹo, kẹt nửa người, Hạt Nếp cười | BẸP! | tiếng bịch, tiếng bụp | VÌ VẬY | may=trung; muc=2; den=27.9; khong_chu=1; phan=1; tu_gay=1; co_che=goi_lai,nga_va
+27.5 | HOI |  |  | Kẹo dừa dẻo hay giòn? Theo dõi để xem tập sau! | tiếng cười ha ha |  | den=30.0
+29.2 | VONG | Hạt Nếp, Hạt Gạo | Hạt Nếp lại giơ cây cán, Hạt Gạo trong khay trợn mắt, giống khung đầu |  | la hoảng | RỒI | may=trung; khong_chu=1; phan=1; co_che=goi_lai

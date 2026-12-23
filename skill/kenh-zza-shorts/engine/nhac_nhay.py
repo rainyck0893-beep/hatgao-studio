@@ -399,6 +399,7 @@ def phoi_cuoi(m, muc=None, phong='san', vang=.5, kick_moc=(), bom=.25, noi=7.0, 
     import do_loa_dien_thoai as DL
     K = {q: v.copy() for q, v in (m.k if isinstance(m, Ban) else m).items()}; n = next(iter(K.values())).shape[1]; gui = m.gui.copy() if isinstance(m, Ban) else np.zeros((2, n)); muc = muc or {}; ghi_ = {}
     [K.setdefault(q, np.zeros((2, n))) for q in ('trong', 'bass', 'nhac', 'giong', 'sfx')]; co = {q: np.abs(v).max() > 1e-6 for q, v in K.items()}
+    if not any(co.values()): raise ValueError('phoi_cuoi: bản phối chưa có tiếng nào')
     if co['bass']:
         b = K['bass'] / (np.percentile(np.abs(K['bass']), 99.5) + 1e-9); z = np.stack([loc(np.tanh(2.6 * c + .4) - np.tanh(.4), 250, 1000) for c in b]); K['bass'] += .4 * z * np.sqrt((K['bass'] ** 2).sum() / ((z ** 2).sum() + 1e-9))
     if co['sfx']:                                                                       # nén mềm đỉnh nhọn của tiếng động: cùng đỉnh nhưng đặc hơn

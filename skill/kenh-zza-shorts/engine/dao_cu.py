@@ -439,7 +439,7 @@ def trau(c, x, y, s, t=0.0, nam=0.0, lan=0.0, bieu_cam='ngai', chop=0.0, quay=0.
     for sd in (-1, 1):
         _el(c, sd * 12, 32, 4.5, 6); c.set_source_rgba(0.3, 0.2, 0.2, 1); c.fill()
     c.arc(0, 40, 9, 0.2, math.pi - 0.2); c.set_source_rgba(*rgb('#9c3b2a')); c.set_line_width(3.5); c.stroke()   # dây mũi
-    c.save(); c.translate(0, -4); c.scale(1.45, 1.45); mat2(c, bieu_cam, (-0.4, 0.3 * quay), chop, ex=15, ey=-4, my=60, t=t); c.restore()
+    c.save(); c.translate(0, -4); c.scale(1.45, 1.45); mat2(c, bieu_cam, (-0.4, 0.3 * quay), chop, ex=15, ey=-4, my=60, t=t, quay=.4); c.restore()
     if bun > 0:
         _el(c, 18, -30, 14, 8); c.set_source_rgba(0.42, 0.29, 0.17, 0.85 * bun); c.fill()
     c.restore()
@@ -504,9 +504,40 @@ def trai_xoai(c, x, y, s=1.0, rot=0.0, can=0.0):
     c.restore()
 
 
-def cay_xoai(c, x, y, t=0.0, lac=0.0, con=(1, 1), cao=700, seed=31):
+_XOAI = {}
+
+
+def _cay_xoai_co(c, x, y, t, lac, con, cao, seed, huong):
+    """Cây xoài vẽ cọ: thân và tán dựng một lần (AS.VatCo), mỗi khung chỉ đặt lại; tán chia 3 mảng đung đưa lệch nhau."""
+    import anh_sang as AS
+    if (cao, seed) not in _XOAI:
+        def dung():
+            r = random.Random(seed); ch = cao * .62; hop = (-520, -640, 520, 40)
+            chum = [(r.uniform(-330, 330), r.uniform(-430, -130), r.uniform(82, 128)) for _ in range(26)] + [(0, -300, 170), (-190, -260, 140), (200, -270, 140)]
+            nhom = [[q for i, q in enumerate(sorted(chum, key=lambda q: q[1])) if i % 3 == g] for g in range(3)]
+            def goc(c):                                              # thân + cỏ mọc quanh gốc: chân cây không còn cắt phẳng
+                than_cay(c, 0, 0, ch, 42, huong=huong)
+                for i, gx in enumerate((-104, -84, -58, -34, -8, 20, 44, 70, 96, 112)): bui_co(c, gx, 4 + 5 * (i % 3), r.uniform(26, 56), 700 + i, 9)
+            return (AS.VatCo(goc, (-300, -int(ch) - 300, 300, 40), seed=4),
+                    [AS.VatCo(lambda c, n=n, g=g: tan_la(c, n, huong, seed + g), hop, seed=6 + g, rung=.05, xe=1.2, co=8) for g, n in enumerate(nhom)])
+        _XOAI[(cao, seed)] = AS.nho_dia('cay_xoai', repr((cao, seed, huong)), dung)
+    than, tan = _XOAI[(cao, seed)]; px, py = x, y - cao * .62; than.ve(c, x, y)
+    c.save(); c.translate(px, py); c.rotate(lac)
+    for g, q in enumerate(tan):
+        q.ve(c, 3 * math.sin(t * .9 + g * 2.1), 2 * math.sin(t * 1.2 + g), .006 * math.sin(t * 1.05 + g * 1.7) + lac * .12 * g)
+        if g == 1:
+            for i, (dx, dy) in enumerate(CAY_XOAI_TRAI):
+                if i < len(con) and con[i]:
+                    dy = dy - cao * .38; c.move_to(dx, dy - 70); c.curve_to(dx - 4, dy - 40, dx + 5, dy - 20, dx + 3, dy + 4); c.set_source_rgba(.24, .30, .10, 1); c.set_line_width(5); c.stroke()
+                    trai_xoai(c, dx + 2, dy + 46, 1.0, .25 * math.sin(t * 2.2 + i) + .6 * lac)
+    c.restore()
+
+
+def cay_xoai(c, x, y, t=0.0, lac=0.0, con=(1, 1), cao=700, seed=31, ve_co=False, huong=(0.5, -0.85)):
     """Cây xoài sân vườn, gốc (x, y). lac: góc rung của tán (radian, xoay quanh chạc cây); con: trái xoài nào còn treo
-    (theo CAY_XOAI_TRAI). Tán xanh đậm nhiều chùm lá, có trái xoài vàng treo lủng lẳng."""
+    (theo CAY_XOAI_TRAI). Tán xanh đậm nhiều chùm lá, có trái xoài vàng treo lủng lẳng. ve_co=True: bản lá vẽ cọ (23/12), cùng toạ độ."""
+    if ve_co:
+        return _cay_xoai_co(c, x, y, t, lac, con, cao, seed, huong)
     rng = random.Random(seed)
     # thân + rễ
     c.move_to(x - 46, y + 6); c.curve_to(x - 30, y - 120, x - 40, y - cao * 0.45, x - 22, y - cao * 0.62)
@@ -996,3 +1027,52 @@ def chen(c, x, y, s=1.0):
     c.move_to(-43, -2); c.curve_to(-20, 8, 20, 8, 43, -2); c.set_source_rgba(0.23, 0.44, 0.72, 1); c.set_line_width(6); c.stroke()
     ellipse(c, 0, -20, 46, 9); c.set_source_rgba(0.82, 0.85, 0.88, 1); c.fill_preserve(); c.set_source_rgba(*INK_NAU, 1); c.set_line_width(3); c.stroke()
     c.restore()
+
+
+# ================================================================ cây lá vẽ cọ (Lớp hình ảnh 23/12)
+def tan_la(c, chum, huong=(0.5, -0.85), seed=5, day=1.0, la=26, mau=('#16401f', '#22602a', '#3c8a34', '#6fb63f', '#c0dc62')):
+    """Tán lá bằng hàng nghìn nhát lá, 5 sắc từ lõi tối đến lá hứng nắng. chum: [(x, y, bán kính), ...]. Nặng: chỉ vẽ một lần (AS.VatCo hoặc AS.Lop)."""
+    from core import rgb
+    r = random.Random(seed); hx, hy = huong; M = [rgb(m)[:3] for m in mau]
+    for x, y, R in chum:                                    # nền tối, để kẽ lá có chiều sâu
+        c.save(); c.translate(x, y); c.scale(R * .93, R * .76); c.arc(0, 0, 1, 0, 6.29); c.restore(); c.set_source_rgba(*M[0], 1); c.fill()
+    nhat = []
+    for x, y, R in chum:
+        for _ in range(int(R * R * .020 * day)):
+            a, d = r.uniform(0, 6.29), math.sqrt(r.random()) * 1.10; u, v = d * math.cos(a), d * math.sin(a); sang = .46 + .42 * (u * hx + v * hy) / math.hypot(hx, hy) + r.gauss(0, .17)
+            nhat.append((sang + (y + v * R) * -.0002, x + u * R, y + v * R * .82, a, sang))
+    nhat.sort(key=lambda q: q[0])
+    for _, x, y, a, sang in nhat:
+        i = min(4, max(0, int(sang * 4.5 - .10))); L = la * r.uniform(.7, 1.25); w = L * r.uniform(.24, .36); m = M[i]; j = r.uniform(-.035, .035)
+        c.save(); c.translate(x, y); c.rotate(a * .35 + r.gauss(1.1, .55)); c.move_to(-L / 2, 0); c.curve_to(-L * .2, -w, L * .25, -w, L / 2, 0); c.curve_to(L * .25, w, -L * .2, w, -L / 2, 0)
+        c.set_source_rgba(m[0] + j, m[1] + j, m[2] + j * .5, 1); c.fill(); c.restore()
+
+
+def than_cay(c, x, y, cao, w=46, canh=((-230, -190), (230, -190), (0, -260)), mau=('#8a6443', '#5d3f29', '#2f1e15'), huong=(0.5, -0.85), seed=2):
+    """Thân cây có vỏ, rễ bè và cành chính; gốc (x, y), chạc ở y - cao."""
+    from core import rgb
+    r = random.Random(seed); s = 1 if huong[0] >= 0 else -1; top = y - cao
+    def duong():
+        c.move_to(x - w * 2.1, y + 8); c.curve_to(x - w * 1.1, y - 14, x - w * .95, y - cao * .30, x - w * .62, top); c.line_to(x + w * .62, top); c.curve_to(x + w * .85, y - cao * .30, x + w * 1.2, y - 14, x + w * 2.0, y + 6)
+        c.curve_to(x + w * 1.0, y + 16, x + w * .4, y + 2, x, y + 14); c.curve_to(x - w * .5, y + 2, x - w * 1.2, y + 18, x - w * 2.1, y + 8); c.close_path()
+    g = cairo.LinearGradient(x + s * w, 0, x - s * w * 1.1, 0)
+    for k, m in ((0, 0), (.45, 1), (1, 2)): g.add_color_stop_rgba(k, *rgb(mau[m]))
+    c.set_line_cap(1)
+    for cx, cy in canh:
+        for lw, m in ((w * .78, 2), (w * .52, 1)): c.move_to(x, top + 24); c.curve_to(x + cx * .25, top + cy * .3, x + cx * .6, top + cy * .6, x + cx, top + cy); c.set_source_rgba(*rgb(mau[m])); c.set_line_width(lw); c.stroke()
+    duong(); c.set_source(g); c.fill_preserve(); c.save(); c.clip()
+    for _ in range(int(cao * .16)):
+        px, py, L = x + r.uniform(-1.2, 1.2) * w, y - r.uniform(-.02, 1) * cao, r.uniform(26, 80); c.move_to(px, py); c.curve_to(px + r.uniform(-7, 7), py - L * .4, px + r.uniform(-7, 7), py - L * .7, px + r.uniform(-5, 5), py - L)
+        sang = (px - x) * s > r.uniform(-.2, .6) * w; c.set_source_rgba(*rgb('#c09a6c' if sang else '#23150e')[:3], .38 if sang else .5); c.set_line_width(r.uniform(2, 6)); c.stroke()
+    c.restore(); c.new_path()
+
+
+def bui_co(c, x, y, cao, seed=1, n=16, mau=('#2c5a2c', '#4a8236', '#86ad4c')):
+    """Bụi cỏ lá dài gốc (x, y): lá sau tối, lá trước sáng, gốc sẫm lẫn vào đất, có bóng dưới gốc."""
+    from core import rgb
+    r = random.Random(seed); c.save(); c.translate(x, y); c.scale(cao * .62, cao * .13); g = cairo.RadialGradient(0, 0, 0, 0, 0, 1); g.add_color_stop_rgba(0, .16, .12, .08, .55); g.add_color_stop_rgba(1, .16, .12, .08, 0); c.arc(0, 0, 1, 0, 6.29); c.set_source(g); c.fill(); c.restore()
+    for i in range(n):
+        a = r.gauss(0, .55); L = cao * r.uniform(.45, 1.1); w = cao * r.uniform(.022, .042); bx = x + r.gauss(0, cao * .15); by = y + r.uniform(-.05, .07) * cao; m = rgb(mau[min(2, i * 3 // n)])
+        tx, ty = bx + math.sin(a) * L, by - math.cos(a) * L * .9; mx, my = bx + math.sin(a) * L * .25, by - L * .62
+        c.move_to(bx, by + w); c.curve_to(bx - w, by, mx - w * 1.2, my, tx, ty); c.curve_to(mx + w * 1.6, my, bx + w * 1.3, by, bx, by + w); c.close_path()
+        g = cairo.LinearGradient(bx, by, tx, ty); g.add_color_stop_rgba(0, m[0] * .45, m[1] * .45, m[2] * .5, 1); g.add_color_stop_rgba(.55, *m); g.add_color_stop_rgba(1, min(1, m[0] * 1.2 + .05), min(1, m[1] * 1.12 + .03), m[2], 1); c.set_source(g); c.fill()

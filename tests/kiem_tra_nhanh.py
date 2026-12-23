@@ -124,6 +124,43 @@ except Exception as e:
     print(f'  LỖI bộ âm dày: {e}')
     traceback.print_exc()
 
+# Lớp kịch bản 23/12: chấm kịch bản trước khi dựng, đồ vẽ bột – nhà – ổ bánh
+try:
+    import numpy as np, cairocffi as cairo, do_ve_tap12 as V
+    KB = os.path.join(ENGINE, 'kich_ban'); goi_ = lambda *a: subprocess.run([sys.executable, '-I', os.path.join(KB, 'cham_kich_ban.py'), *a], capture_output=True, text=True)
+    r_ = goi_('cham', '--gon', *(os.path.join(KB, 'tap_cu', f'tap{x}.kb') for x in ('00', '08', '09'))); diem_ = [int(l.split('/100')[0].split()[-1]) for l in r_.stdout.splitlines() if l.startswith('##')]
+    assert diem_ == [18, 61, 77] and r_.returncode == 1, (diem_, r_.stderr[-200:])
+    with tempfile.TemporaryDirectory() as td:
+        hong = os.path.join(td, 'hong.kb'); open(hong, 'w', encoding='utf-8').write('tap: 1\ndai: 5\n---\n0 | MOC | Gạo | nhà | A | | | den=abc\n'); r_ = goi_('cham', hong)
+        assert r_.stderr.startswith('Lỗi:'), r_.stderr[-200:]
+        mau_ = os.path.join(td, 'mau.kb'); open(mau_, 'w', encoding='utf-8').write(goi_('mau').stdout); assert '/100' in goi_('cham', mau_).stdout
+    for f_ in (lambda c: V.bot(c, 540, 1500, 500, 500, 'non', 'lu', .5), lambda c: V.nha(c, 540, 1500, 700, 800, 1, 1, 1, 1), lambda c: V.nha(c, 540, 1500, 700, 800, do=.6, mai=.4), lambda c: V.banh(c, 540, 1500, 700, 800, .6),
+               lambda c: V.hu_men(c, 540, 900, 300), lambda c: V.lu(c, 540, 1500, 400), lambda c: V.thau(c, 540, 1500, 400), lambda c: V.vach_nam(c, 540, 1500, 700, 800), lambda c: V.vun(c, 540, 1500, 400), lambda c: V.khoi(c, 540, 1500, .3), lambda c: V.nha_xa(c, 540, 1500, 600, 780), lambda c: V.ket_cua(c, 540, 1500, 1000, 1180, lot=.4)):
+        sf_ = cairo.ImageSurface(cairo.FORMAT_ARGB32, 1080, 1920); f_(cairo.Context(sf_)); assert np.frombuffer(sf_.get_data(), np.uint8).any(), 'hàm vẽ ra khung trống'
+    print(f'  OK  chấm kịch bản {diem_}, file hỏng báo lỗi gọn, 12 hàm vẽ Tập 12')
+except Exception as e:
+    loi.append(f'kịch bản: {e}')
+    print(f'  LỖI kịch bản: {e}')
+    traceback.print_exc()
+
+# Lớp hình ảnh 23/12 và nhạc Tập 12 xếp sẵn: bật hình mới, vẽ một khung, rồi trả về như cũ
+try:
+    import numpy as np, cairocffi as cairo, nang_cap as NC, boi_canh as BC, dieu_nhay as D, do_ve_tap12 as V, nhac_nen_tap12 as E12, do_loa_dien_thoai as DL
+    def mat_(bc, **k):
+        sf_ = cairo.ImageSurface(cairo.FORMAT_ARGB32, 500, 600); D.ve(cairo.Context(sf_), 'gao', 250, 520, 260, D.P(), bc, (.6, 0), 0, ('non',), .3); return np.frombuffer(sf_.get_data(), np.uint8).copy()
+    cu_ = mat_('vui'); NC.bat_hinh_moi((.5, -.85)); moi_ = mat_('vui'); them_ = [mat_(b) for b in ('nghi', 'ranh', 'gian', 'buon', 'lo')]
+    md_ = NC.dien_mat(1.3, [(0, 'vui', (.7, 0)), (1.25, 'hoang', (0, 0))]); p_ = D.theo_da(lambda t: (400 + 300 * t, 1560, D.nhun(t)), 1.0)
+    cam_ = BC.giu_khung(BC.may(.5, [BC.co_canh(0, 'vua', 400, 1560, 500), *BC.cat(.4, BC.co_canh(.4, 'vua', 400, 1560, 500), BC.co_canh(.4, 'can', 400, 1560, 500))]), [(300, 1060, 500, 1565)])
+    a_ = V.san(hinh_moi=True).ve(.5, ve_nhan_vat=lambda c: D.ve(c, 'gao', 400, 1560, 260, p_, md_['bieu_cam'], md_['look'], md_['chop'], ('non',), .5), bong=[(400, 1562, 90, 14, .6)], **cam_)
+    NC.bat_hinh_moi(bat=False); assert (mat_('vui') == cu_).all() and (moi_ != cu_).any() and all((x != moi_).any() for x in them_), 'tắt hình mới phải ra đúng nét cũ'
+    assert a_.shape == (1920, 1080, 3) and a_.std() > 15
+    m_ = E12.ban(); x_ = E12.phoi(m_); lang_ = np.abs(x_[:, int(14.2 * 44100):int(14.45 * 44100)]).max(); assert abs(x_.shape[1] / 44100 - 32) < .1 and lang_ < .01 and abs(DL.do(x_, ())['lufs'] + 14) < .3, (x_.shape, lang_)
+    print('  OK  hình mới 23/12: mặt quay, 5 biểu cảm thêm, theo_da, co_canh, giu_khung, nền cọ; tắt đi ra đúng nét cũ; nhạc Tập 12 32 giây có quãng im')
+except Exception as e:
+    loi.append(f'hình mới: {e}')
+    print(f'  LỖI hình mới: {e}')
+    traceback.print_exc()
+
 # ĐX12: áo nhạc theo dịp + chữ ký hụt (lõi 7 nốt không đổi)
 try:
     import numpy as np, nhac_hatgao as NH

@@ -1,0 +1,49 @@
+# Tập đặc biệt Tiệc âm nhạc. 120 nhịp mỗi phút, 1 phách = 0,5 giây; giây lấy từ ep_tiec_nhac.py và bai_tiec.py, đối chiếu khung hình.
+# may= đo theo nhân vật chính của mốc (cột ai), tính cả nón và chân; ai = cả nhóm thì đo theo Hạt Gạo.
+tap: 9.5
+ten: Tiệc âm nhạc ngoài trời, điệu nhảy Trâu Dậm
+dai: 34
+muon: Hạt Gạo muốn chỉ cho Chú Trâu nhảy
+dang_le: Chú Trâu không biết nhảy
+nhung: cú dậm chân của Chú Trâu thành điệu nhảy hay nhất đêm
+vat_quen: sân khấu ca nhạc
+la: cả nhóm đang bay lơ lửng trên sân khấu, nón và khăn văng khỏi đầu, một mình con trâu đứng dưới đất
+can_tap_truoc: khong
+kieu_moc: chop_truoc_tua_lai
+kieu_dinh: bay
+kieu_chot: ai_ngo
+noi_truoc:
+noi_sau:
+---
+0.0 | MOC | cả nhóm | sân khấu đêm, Hạt Gạo, Hạt Nếp, Giọt Mưa và Hạt Cà Phê bay trên không, Chú Trâu đứng dưới trợn mắt | Một cú dậm… cả nhóm BAY?! | tiếng la a a a, nhạc nhảy | | may=toan; khong_chu=1; den=1.4
+1.4 | TUA | | ba cảnh ngắn chạy lùi, vạch ngang, màu lệch | TUA LẠI… | tiếng tua | | den=1.9
+2.0 | CANH | cả nhóm | cả nhóm nhún nhảy đi vào sân khấu, Chú Trâu đứng giữa mặt lo, Hạt Cà Phê ở bàn DJ có chữ Z bay lên | Tối nay cả nhóm đi tiệc âm nhạc! | nhạc nhảy, hò | RỒI | may=toan; den=3.9
+4.0 | CANH | Hạt Gạo | máy vào Hạt Gạo lắc người, tung nón xoay một vòng rồi đội lại; Chú Trâu đổ mồ hôi phía sau | LẮC NÓN! | nhạc nhảy, tiếng hây | RỒI | may=trung; khong_chu=1; den=4.9
+6.0 | CANH | Hạt Nếp | Hạt Nếp kéo người dài ra rồi ép bẹt xuống theo nhịp; Chú Trâu né người | DẺO QUẸO! | tiếng co giãn | RỒI | may=trung; muc=3; khong_chu=1; co_che=bien_dang; den=7.4
+8.0 | CANH | Giọt Mưa | Giọt Mưa xoay tròn, nước bắn quanh người, Hạt Nếp cười bên cạnh | XOAY TÍT! | tiếng nước lách tách | RỒI | may=trung; khong_chu=1; den=9.4
+10.0 | CANH | Hạt Cà Phê | máy lên bàn DJ, Hạt Cà Phê đeo kính đen gảy đĩa | DJ… | tiếng chà đĩa | RỒI | may=toan; den=10.7
+10.9 | CAI | Hạt Cà Phê | gục đầu, bong bóng mũi phồng xẹp, chữ Z | NGỦ GẬT?! | tiếng khò khè | NHƯNG | may=toan; khong_chu=1; cai=dj_ngu; den=11.8
+12.0 | LANG | Chú Trâu | đèn sân khấu tối đi, một luồng sáng rọi Chú Trâu, cả nhóm quay nhìn | | nhạc tắt, chỉ còn tiếng dế và đàn bầu | RỒI | may=trung; khong_chu=1
+12.4 | NHUNG | Chú Trâu | cúi mặt lo lắng, đổ mồ hôi | Tui… đâu có biết nhảy… | tiếng dế, đàn bầu | VÌ VẬY | may=trung; den=14.0
+13.0 | PHAN | Hạt Gạo, Hạt Nếp, Giọt Mưa | ba bạn xụ mặt nhìn Chú Trâu | | | VÌ VẬY | may=trung; khong_chu=1
+14.0 | MUON | Hạt Gạo | luồng sáng thứ hai rọi Hạt Gạo nhảy cẫng hai cái, giơ tay cười | Để tui! Để tui! Tui chỉ cho! | giọng nói câu này, búng tay | NHƯNG | may=trung; den=15.0
+15.0 | CAI | Hạt Gạo | làm mẫu lắc trái, lắc phải, dậm chân; bốn thẻ bước nhảy hiện trên cao | LẮC – LẮC – DẬM – BAY! | trống, búng tay | VÌ VẬY | may=trung; cai=buoc_dam
+16.0 | THU1 | Chú Trâu | bắt chước lắc sang một bên, mặt ngơ ngác; các bạn vỗ tay | LẮC | chuông trâu, trống | VÌ VẬY | may=trung; cach=lắc theo mẫu; khong_chu=1
+17.0 | PHAN | Chú Trâu | lắc sang bên kia, mặt chuyển sang cười | LẮC | chuông trâu | RỒI | may=trung; khong_chu=1
+18.0 | HAU | Chú Trâu | nhấc một chân lên cao dần, các bạn cười vỗ tay | | trống dồn | RỒI | may=trung; khong_chu=1; den=19.2
+19.2 | LANG | Hạt Gạo, Chú Trâu | cắt gần, đèn tối, chân Chú Trâu giơ cao trên đầu Hạt Gạo, Hạt Gạo ngước nhìn | Ủa…? | nhạc ngưng, giọng "ủa" | NHƯNG | may=trung; khong_chu=1; den=19.8
+19.6 | PHAN | Hạt Gạo, Hạt Nếp | trợn mắt cứng người, Chú Trâu vẫn nhắm mắt cười | | | VÌ VẬY | may=trung; khong_chu=1
+20.0 | DINH | Chú Trâu, cả nhóm | Chú Trâu dậm chân, chớp sáng, vòng chấn động lan trên sàn, cả cảnh rung, bốn bạn văng lên trời mặt hoảng | DẬM!!! | bùm lớn, chũm chọe | VÌ VẬY | may=toan; muc=4; khong_chu=1; phan=1; tra=buoc_dam; den=20.6
+20.7 | PHAN | cả nhóm | nón, khăn, kính, chuông xoay bay giữa không trung, mặt các bạn đổi từ hoảng sang cười | TRỜI ĐẤT ƠI! | giọng nói câu này, đàn tranh | VÌ VẬY | may=toan; khong_chu=1; den=21.6
+22.0 | LAT | Chú Trâu, cả nhóm | rơi xuống lại, đồ đội đổi chủ: Chú Trâu đội nón, Hạt Gạo đeo kính; cả nhóm cùng nhảy theo Chú Trâu | ĐIỆU NHẢY TRÂU DẬM; LẮC – LẮC | nhạc nhảy, reo hò, vỗ tay | VÌ VẬY | may=toan
+23.0 | HAU | cả nhóm | Chú Trâu dậm, cả nhóm bay lên, nón khăn kính văng đổi chỗ; Hạt Cà Phê văng lên vẫn ngủ | DẬM – BAY! | bùm, tiếng hây | VÌ VẬY | may=toan; muc=3; khong_chu=1; co_che=goi_lai,mat_tinh_bo
+24.0 | HAU | cả nhóm | Chú Trâu đeo kính đen, Hạt Gạo quấn khăn, Hạt Nếp đội nón, lắc tiếp | LẮC – LẮC | nhạc nhảy | VÌ VẬY | may=toan
+25.0 | HAU | cả nhóm | Chú Trâu dậm lần nữa, cả nhóm bay lên | DẬM – BAY! | bùm, tiếng hây | RỒI | may=toan; muc=3; khong_chu=1; co_che=goi_lai
+26.0 | HAU | cả nhóm | Chú Trâu quấn khăn, Hạt Nếp đeo kính, Giọt Mưa đội nón, lắc tiếp | LẮC – LẮC | nhạc nhảy | VÌ VẬY | may=toan
+27.0 | HAU | cả nhóm | Chú Trâu dậm lần nữa, cả nhóm bay lên | DẬM – BAY! | bùm, tiếng hây | RỒI | may=toan; muc=3; khong_chu=1; co_che=goi_lai; den=28.0
+28.0 | CHOT | cả nhóm | đồ đội về chủ cũ, cả nhóm đứng tạo dáng, giấy màu bay | Không biết nhảy… mà nhảy hay nhất! | reo hò, hợp âm kết | VÌ VẬY | may=toan; den=29.1
+29.2 | DUOI | Hạt Cà Phê | máy lên bàn DJ, bong bóng mũi vỡ, Hạt Cà Phê đẩy kính lên, ngơ ngác | Ủa… tiệc bắt đầu chưa vậy? | bụp, giọng "ủa" ngái ngủ | NHƯNG | may=toan; tra=dj_ngu; co_che=biet_truoc; den=31.0
+29.8 | LANG | cả nhóm | Chú Trâu và các bạn đứng yên, ngước nhìn lên bàn DJ | | im, không nhạc | VÌ VẬY | may=toan; khong_chu=1
+31.0 | HOI | cả nhóm | cả nhóm cười, nhảy tiếp cùng Hạt Cà Phê | Nón lá hợp với ai nhất? Theo dõi để xem tập sau! | reo hò, trống | | may=toan; den=33.3
+32.2 | CAI | Chú Trâu | lại nhấc chân lên cao dần, các bạn quay nhìn | | trống dồn | RỒI | may=trung; khong_chu=1; co_che=goi_lai
+33.5 | VONG | Chú Trâu, cả nhóm | Chú Trâu dậm chân, chớp sáng, cảnh rung, mặt các bạn hoảng | DẬM!!! | bùm lớn | VÌ VẬY | may=toan; muc=4; khong_chu=1; phan=1; co_che=goi_lai; den=34.0

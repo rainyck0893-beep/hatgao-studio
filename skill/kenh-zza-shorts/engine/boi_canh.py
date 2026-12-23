@@ -231,17 +231,68 @@ _DUNG = {'cho_noi': _cho_noi,
                                           treo=('khom', 'bi', 'dua', 'khom', 'dua', 'bi'), hao_quang=0.22, bao_hoa=1.1), 'bau_troi': _bau_troi, 'ruong_lua': _ruong_lua, 'song': _song, 'bien': _bien}
 
 
-def lay(ten):
-    """Bối cảnh dựng sẵn (dựng lần đầu khoảng 3–5 giây, ~420 MB; các cảnh cùng bối cảnh dùng chung)."""
-    if ten not in _CACHE:
-        _CACHE[ten] = _DUNG[ten]()
-    return _CACHE[ten]
+# hình mới (23/12): mặt đất hứng bóng (san), nắng lọt lá… của từng bối cảnh; thiếu tên thì dùng mặc định AS.HM_GOC
+HINH_MOI = {'san_vuon': dict(san=1240, bong_la=.54, co_la=1.25), 'san_vuon_chieu': dict(san=1240, bong_la=.45, do=(1.5, .36), tia=.38), 'vuon_xoai': dict(san=1240, bong_la=.56, co_la=1.25, tia=.30),
+            'bep': dict(san=1355, bong_la=0, net_co=.4, tia=.36, do=(1.1, .26)), 'ruong_lua': dict(san=1470, bong_la=0, bong_do=.24, net_co=.7), 'cho_noi': dict(bong_do=0, net_co=.6, tuoi=1.7), 'cho_noi_vang': dict(bong_do=0, net_co=.6),
+            'song': dict(bong_do=0), 'bien': dict(bong_do=0), 'bau_troi': dict(bong_do=0, net_co=.7, tia=.22)}
+
+
+def _them_vuon(k):
+    """Sân vườn hình mới: bụi cỏ che đường ranh đất – hàng rào, cỏ ven sân, cành lá tiền cảnh nhoè làm khung."""
+    from dao_cu import bui_co, tan_la
+    hg = k.hm['huong']
+
+    def co_ranh(c):
+        r = random.Random(81); x = -180
+        while x < 1260:
+            bui_co(c, x, 1250 + r.uniform(-6, 20), r.uniform(24, 70), r.randint(0, 999), 12); x += r.uniform(24, 74)
+
+    def dat_chi_tiet(c):
+        r = random.Random(85); x = -180
+        while x < 1260:                                              # cỏ thấp dày dọc chân trời: đường ranh đất không còn là một nét cắt thẳng
+            bui_co(c, x, 1246 + r.uniform(-4, 8), r.uniform(16, 34), r.randint(0, 999), 7); x += r.uniform(9, 20)
+        for _ in range(150):                                         # sỏi và cục đất nét rõ, càng gần càng to
+            y = 1290 + 700 * r.random() ** 1.3; q = .5 + (y - 1290) / 520; x = r.uniform(-60, 1140); w, hh = r.uniform(3, 9) * q, r.uniform(2, 4.6) * q; s_ = r.uniform(.72, 1.05)
+            for dx, dy, m in ((-.55 * w * hg[0] * 2, .5 * hh, (.27, .17, .12, .42)), (0, 0, (.66 * s_, .47 * s_, .29 * s_, 1)), (.25 * w * hg[0] * 2, -.28 * hh, (.93 * s_, .76 * s_, .50 * s_, .85))):
+                c.save(); c.translate(x + dx, y + dy); c.scale(w * (.55 if m[3] == .85 else 1), hh * (.5 if m[3] == .85 else 1)); c.arc(0, 0, 1, 0, 6.29); c.restore(); c.set_source_rgba(*m); c.fill()
+
+    def co_san(c):
+        r = random.Random(83)
+        for x, y, h in ((-60, 1420, 120), (60, 1330, 80), (1010, 1390, 90), (1130, 1500, 140), (930, 1330, 70), (330, 1318, 56), (-20, 1640, 130), (1080, 1690, 130)):
+            bui_co(c, x, y, h, r.randint(0, 999), 18)
+
+    def la_gan(c):
+        bui_co(c, -40, 1960, 420, 5, 16, ('#143a1e', '#1f5528', '#357a34')); bui_co(c, 1130, 1970, 380, 9, 16, ('#143a1e', '#1f5528', '#357a34'))
+        tan_la(c, [(-120, 40, 230), (30, -60, 170), (1190, 10, 210)], hg, 12, .5, 78, ('#0f2f19', '#17482a', '#25682f', '#3f8f3a', '#7cbc4c'))
+    k.lop += [AS.Lop(dat_chi_tiet, z=1.0, mo=0), AS.Lop(co_ranh, z=1.0, mo=0), AS.Lop(co_san, z=1.0, mo=0)]; k.lop.sort(key=lambda l: -l.z); k.truoc = [AS.Lop(la_gan, z=0.55, mo=9.0)]
+
+
+_THEM = {'san_vuon': _them_vuon, 'san_vuon_chieu': _them_vuon, 'vuon_xoai': _them_vuon}
+
+
+def lay(ten, hinh_moi=False, **k):
+    """Bối cảnh dựng sẵn (dựng lần đầu khoảng 3–5 giây, ~420 MB; các cảnh cùng bối cảnh dùng chung).
+    hinh_moi=True: nền nét cọ + bóng đổ, nắng lọt lá, tia nắng, bụi nắng (dựng lần đầu khoảng 15–25 giây rồi nhớ trên đĩa, các lần sau khoảng 1 giây); k: chỉnh thêm theo AS.HM_GOC."""
+    khoa = (ten, tuple(sorted(k.items()))) if hinh_moi else ten
+    if khoa not in _CACHE:
+        if hinh_moi:
+            def dung():
+                with AS.hinh_moi(**{'huong': THONG_TIN[ten]['huong_nang'], **HINH_MOI.get(ten, {}), **k}):
+                    k_ = _DUNG[ten]()
+                    if ten in _THEM:
+                        _THEM[ten](k_)
+                return k_
+            _CACHE[khoa] = AS.nho_dia(f'canh_{ten}', repr(khoa), dung)
+        else:
+            _CACHE[khoa] = _DUNG[ten]()
+    return _CACHE[khoa]
 
 
 # ------------------------------------------------------------------ máy quay theo mốc
-def may(t, moc, rung=(0.0, 0.0)):
+def may(t, moc, rung=(0.0, 0.0), troi=0.0):
     """moc: [(giây, (fx, fy) điểm cảnh, (sx, sy) vị trí trên khung, zoom ≥ 1), ...] theo thứ tự thời gian.
-    Giữa 2 mốc nội suy mượt (ease). Trả về dict truyền vào canh.ve(**...)."""
+    Giữa 2 mốc nội suy mượt (ease). Trả về dict truyền vào canh.ve(**...).
+    troi (23/12, mặc định 0): máy trôi chậm liên tục, 0.012 = phóng thêm khoảng 1,2 % mỗi giây trong từng đoạn đứng giữa hai mốc, kèm lắc tay rất nhẹ."""
     if t <= moc[0][0]:
         _, F, S, Z = moc[0]
     elif t >= moc[-1][0]:
@@ -252,6 +303,9 @@ def may(t, moc, rung=(0.0, 0.0)):
                 k = ease((t - t0) / max(1e-6, t1 - t0))
                 F = (lerp(F0[0], F1[0], k), lerp(F0[1], F1[1], k)); S = (lerp(S0[0], S1[0], k), lerp(S0[1], S1[1], k)); Z = lerp(Z0, Z1, k)
                 break
+    if troi:
+        truoc = [m[0] for m in moc if m[0] <= t] or [moc[0][0]]; Z *= 1 + troi * min(4.0, t - truoc[-1]) * (0 if t <= moc[0][0] else 1)
+        S = (S[0] + 420 * troi * math.sin(t * .83), S[1] + 300 * troi * math.sin(t * .61 + 1))
     return AS.khung_may(F, S, max(1.0, Z), rung)
 
 
@@ -276,6 +330,42 @@ def chuan_moi():
     Gồm: hết vệt viền nắng thẳng khi nhân vật bị mép khung cắt (anh_sang.MEP_LIEN); miệng nhe răng có viền (nang_cap.VIEN_MIENG)."""
     import nang_cap
     AS.MEP_LIEN = True; nang_cap.VIEN_MIENG = True
+
+
+CO_CANH = {'toan': .17, 'vua': .27, 'trung': .38, 'can': .56, 'dac_ta': .80}      # chiều cao nhân vật (cả nón) so với chiều cao khung
+
+
+def co_canh(giay, ten, x, y_chan, cao, vi_tri=None):
+    """Một mốc máy quay theo CỠ CẢNH thay vì con số zoom: 'toan' | 'vua' | 'trung' | 'can' | 'dac_ta'.
+    (x, y_chan): bàn chân nhân vật; cao: chiều cao cả nón (Hạt Gạo khoảng 1,9 × s). Trả về mốc cho may():
+        MOC = [co_canh(0, 'vua', gx, 1560, 1.9 * S), co_canh(1.4, 'dac_ta', gx, 1560, 1.9 * S)]
+    Hai mốc liền nhau nên cách nhau ít nhất một cỡ; cận và đặc tả ngắm vào MẶT, toàn và vừa ngắm vào cả thân."""
+    from core import H
+    Z = max(1.0, CO_CANH[ten] * H / cao); f = {'toan': .5, 'vua': .5, 'trung': .50, 'can': .52, 'dac_ta': .46}[ten]
+    return (giay, (x, y_chan - cao * f), vi_tri or (520, {'toan': 1180, 'vua': 1160, 'trung': 1130, 'can': 1080, 'dac_ta': 1040}[ten]), Z)
+
+
+def cat(giay, truoc, sau):
+    """Cắt cứng giữa hai mốc máy (không lia): dùng trong MOC bằng *cat(2.5, moc_a, moc_b)."""
+    return ((giay - 1e-4, *truoc[1:]), (giay, *sau[1:]))
+
+
+def giu_khung(cam, hop, le=(50, 60, 150, 210), nen=(-156, 1236, 0, 1920)):
+    """Sửa máy quay để không nhân vật nào bị mép khung cắt: dời trước, còn thiếu thì lùi máy; rồi chặn không lộ mép nền.
+    hop: [(x0, y0, x1, y1), ...] toạ độ cảnh của các vật phải thấy trọn. le: lề trái, phải, trên, dưới trên khung."""
+    from core import W, H
+    c = dict(cam); cx, cy = c['tam_zoom']
+    if hop:
+        X0, Y0, X1, Y1 = min(h[0] for h in hop), min(h[1] for h in hop), max(h[2] for h in hop), max(h[3] for h in hop)
+        c['zoom'] = max(1.0, min(c['zoom'], (W - le[0] - le[1]) / max(1, X1 - X0), (H - le[2] - le[3]) / max(1, Y1 - Y0)))
+        dy_cu = c['rung'][1]; Z0 = cam['zoom']; c['rung'] = (c['rung'][0], dy_cu * c['zoom'] / Z0 if abs(dy_cu) > 40 else dy_cu); Z = c['zoom']
+        px = lambda x: (x - c['may_x'] - cx) * Z + cx + c['rung'][0]; py = lambda y: (y - cy) * Z + cy + c['rung'][1]
+        dx = max(0, le[0] - px(X0)) - max(0, px(X1) - (W - le[1])); dy = max(0, le[2] - py(Y0)) - max(0, py(Y1) - (H - le[3]))
+        c['may_x'] -= dx / Z; c['rung'] = (c['rung'][0], c['rung'][1] + dy)
+    Z = c['zoom']; hut = H - ((nen[3] - cy) * Z + cy + c['rung'][1]); c['rung'] = (c['rung'][0], c['rung'][1] + max(0, hut))
+    thua = (nen[2] - cy) * Z + cy + c['rung'][1]; c['rung'] = (c['rung'][0], c['rung'][1] - max(0, thua))
+    tr = nen[0] - ((-cx - c['rung'][0]) / Z + c['may_x'] + cx); ph = (W - cx - c['rung'][0]) / Z + c['may_x'] + cx - nen[1]; c['may_x'] += max(0, tr) - max(0, ph)
+    return c
 
 
 def rung(t, t0, manh=12, dai=0.45):
