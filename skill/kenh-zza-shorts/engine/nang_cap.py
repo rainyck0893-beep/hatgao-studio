@@ -37,6 +37,9 @@ BIEU_CAM = {   # (mở mắt, cỡ mống, lông mày, miệng, mắt to)
 }
 
 
+VIEN_MIENG = False      # True: miệng nhe răng ('hoang', 'nham') có viền, không chìm vào thân trắng (bật bằng boi_canh.chuan_moi())
+
+
 def mat2(c, bieu_cam='vui', look=(0.0, 0.0), chop=0.0, ex=14, ey=0, my=19, t=0.0):
     """Khuôn mặt v2 (toạ độ cục bộ thân cao 100). chop: 0..1 nhắm mắt (chớp)."""
     mo, mong, may, mieng, to = BIEU_CAM[bieu_cam]
@@ -121,6 +124,7 @@ def mat2(c, bieu_cam='vui', look=(0.0, 0.0), chop=0.0, ex=14, ey=0, my=19, t=0.0
         c.curve_to(rong + 2, my + sau * 0.6, rong * 0.6, my + sau, 0, my + sau - w)
         c.curve_to(-rong * 0.6, my + sau + 1, -rong - 2, my + sau * 0.6, -rong, my - 1 + w); c.close_path()
         c.set_source_rgba(0.3, 0.08, 0.1, 1); c.fill_preserve()
+        vien_ = c.copy_path() if VIEN_MIENG else None      # clip() xoá đường nét nên nét viền cuối trước đây không hiện
         c.save(); c.clip()
         c.rectangle(-rong - 3, my - 6, rong * 2 + 6, 4 + sau * 0.28); c.set_source_rgba(1, 1, 1, 1); c.fill()
         c.rectangle(-rong - 3, my + sau * 0.72, rong * 2 + 6, sau); c.set_source_rgba(1, 1, 1, 1); c.fill()
@@ -128,6 +132,8 @@ def mat2(c, bieu_cam='vui', look=(0.0, 0.0), chop=0.0, ex=14, ey=0, my=19, t=0.0
         for i in range(-3, 4):
             c.move_to(i * rong / 3.5, my - 6); c.line_to(i * rong / 3.5, my + sau + 2); c.stroke()
         c.restore()
+        if vien_ is not None:
+            c.new_path(); c.append_path(vien_)
         c.set_source_rgba(*INK); c.set_line_width(1.9); c.stroke()
     else:
         rong, sau = {'ha': (6.5, 8), 'ha_to': (9, 13)}[mieng]
@@ -440,3 +446,68 @@ def thoai(c, text, x, y, dx, dy, size=52):
     ghi_hop_chu(c, x - w / 2, y - h / 2, x + w / 2, y + h / 2, text, '#4a2f17', '#fffcf2', 'bong_thoai')
     for i, l in enumerate(ls):
         c.move_to(x - c.text_extents(l)[4] / 2, y - h / 2 + 21 + size * 0.98 + i * lh); c.set_source_rgba(0.29, 0.18, 0.09, 1); c.show_text(l); c.new_path()
+
+
+# ------------------------------------------------------------------ chữ song ngữ Việt – Anh (Tập 10–11, vào kho 24/12)
+def _hop_sn(c, vi, en, size):
+    c.select_font_face('Montserrat', 0, 1); c.set_font_size(size); ls = vi.split('\n'); w1 = [c.text_extents(l)[4] for l in ls]
+    e = size * .56; c.select_font_face('Montserrat', 0, 0); c.set_font_size(e); w2 = c.text_extents(en)[4] if en else 0; lh = size * 1.25
+    return ls, w1, e, w2, lh, max(w1 + [w2]) + 76, lh * len(ls) + (e * 1.5 if en else 0) + 40
+
+
+def _viet_sn(c, ls, w1, en, e, w2, lh, size, h, a=1.0):
+    y = -h / 2 + 20
+    for l, w in zip(ls, w1):
+        y += lh; c.select_font_face('Montserrat', 0, 1); c.set_font_size(size); c.move_to(-w / 2, y - size * .28); c.set_source_rgba(.27, .13, .09, a); c.show_text(l)
+    if en:
+        c.select_font_face('Montserrat', 0, 0); c.set_font_size(e); c.move_to(-w2 / 2, y + e * 1.05); c.set_source_rgba(.45, .27, .45, a); c.show_text(en)
+    c.new_path()
+
+
+def phu_de(c, vi, en, T, t0, t1, y=400, size=58):
+    """Hộp lời kể tiếng Việt, phụ đề tiếng Anh nhỏ bên dưới; hiện từ giây t0 đến t1, tự ghi hộp chữ cho kiểm duyệt. Gọi trong hàm vẽ chữ."""
+    from core import rrect, rgb, ease, ghi_hop_chu
+    from fx import back
+    if not t0 <= T <= t1 + .2:
+        return
+    s = max(.02, back((T - t0) / .28, 1.7)); a = 1 - ease((T - t1) / .2); ls, w1, e, w2, lh, w, h = _hop_sn(c, vi, en, size)
+    c.save(); c.translate(510, y); c.scale(s, s); c.rotate(-.012)
+    rrect(c, -w / 2 + 6, -h / 2 + 10, w, h, 34); c.set_source_rgba(.08, .02, .15, .35 * a); c.fill()
+    rrect(c, -w / 2, -h / 2, w, h, 34); c.set_source_rgba(1, .985, .94, .97 * a); c.fill_preserve(); c.set_source_rgba(*rgb('#ff8a3c', a)); c.set_line_width(6); c.stroke()
+    if T - t0 > .28 and a > .5:
+        ghi_hop_chu(c, -w / 2, -h / 2, w / 2, h / 2, vi, '#45211a', '#fffbf0', 'caption_pop')
+    _viet_sn(c, ls, w1, en, e, w2, lh, size, h, a); c.restore()
+
+
+def thoai_sn(c, vi, en, x, y, dx, dy, T, t0, t1, size=54):
+    """Bong bóng thoại song ngữ tâm (x, y), đuôi chỉ vào người nói (dx, dy) – toạ độ KHUNG (đổi từ toạ độ cảnh bằng boi_canh.proj)."""
+    from core import rrect, ghi_hop_chu
+    from fx import back
+    if not t0 <= T <= t1:
+        return
+    s = max(.02, back((T - t0) / .22, 1.6)); ls, w1, e, w2, lh, w, h = _hop_sn(c, vi, en, size); c.save(); c.translate(x, y); c.scale(s, s)
+    dx, dy = dx - x, dy - y; ax = max(-w / 2 + 70, min(w / 2 - 70, dx)); hy = h / 2 - 4; L = min(1.0, 120 / max(1.0, math.hypot(dx - ax, dy - hy)))
+    tx, ty = ax + (dx - ax) * L, hy + (dy - hy) * L
+
+    def duoi():
+        c.move_to(ax - 26, hy); c.curve_to(ax - 14, hy + 26, tx - 6, ty - 16, tx, ty); c.curve_to(tx + 4, ty - 22, ax + 22, hy + 22, ax + 28, hy)
+    duoi(); c.set_source_rgba(.35, .12, .25, 1); c.set_line_width(10); c.set_line_join(1); c.stroke()
+    rrect(c, -w / 2, -h / 2, w, h, 34); c.set_source_rgba(1, .99, .95, 1); c.fill_preserve(); c.set_source_rgba(.35, .12, .25, 1); c.set_line_width(5); c.stroke()
+    duoi(); c.close_path(); c.set_source_rgba(1, .99, .95, 1); c.fill()
+    if T - t0 > .22:
+        ghi_hop_chu(c, -w / 2, -h / 2, w / 2, h / 2, vi, '#45211a', '#fffbf0', 'bong_thoai')
+    _viet_sn(c, ls, w1, en, e, w2, lh, size, h); c.restore()
+
+
+def the_buoc(c, b, buoc, y=330, size=56, nen='#3a2358'):
+    """Bốn thẻ bước nhảy song ngữ, thẻ đúng phách phóng to: buoc = [('CHÈO', 'ROW', '#d6247f'), …4 thẻ]; b: số phách từ lúc vào điệu (âm = chưa sáng thẻ nào)."""
+    from core import rrect, rgb, ghi_hop_chu
+    hien = int(b % 4) if b >= 0 else -1
+    for i in [q for q in range(4) if q != hien] + ([hien] if hien >= 0 else []):
+        vi, en, m = buoc[i]; on = i == hien; s = 1 + (.12 + .12 * math.exp(-(b % 1) * 5)) * on
+        c.save(); c.translate(160 + i * 215, y); c.scale(s, s); rrect(c, -95, -62, 190, 124, 28)
+        c.set_source_rgba(*rgb(m if on else nen)[:3], 1 if on else .85); c.fill_preserve(); c.set_source_rgba(1, 1, 1, 1 if on else .5); c.set_line_width(6 if on else 3.5); c.stroke()
+        c.select_font_face('Montserrat', 0, 1); c.set_source_rgba(1, 1, 1, 1 if on else .85)
+        c.set_font_size(size); w = c.text_extents(vi)[4]; c.move_to(-w / 2, 8); c.show_text(vi)
+        c.set_font_size(26); w = c.text_extents(en)[4]; c.move_to(-w / 2, 46); c.show_text(en); c.new_path()
+        ghi_hop_chu(c, -95, -62, 95, 62, vi, '#ffffff', m if on else nen, 'the_buoc'); c.restore()

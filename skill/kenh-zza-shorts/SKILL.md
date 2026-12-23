@@ -379,6 +379,27 @@ Anh Minh khen nhạc và nhịp của tập này (22/12) và muốn các video s
 - `kiem_duyet_tu_dong.py --tap` trên tập nhảy kiểu `ep_tiec_nhac.py` luôn báo trống nhịp, vì chữ và động tác nằm trong hàm phụ mà công cụ không đọc. Bỏ qua cảnh báo này, xem bảng khung thay thế.
 - Chuyển động chờ cho bạn đứng yên: `thu_nghiem/hoc/cho_dong.py` (đang thử). So giữ chân YouTube với mốc tập: `thu_nghiem/hoc/doi_chieu_giu_chan.py`.
 
+## 3i. Ruộng muối, bãi biển, chữ song ngữ, nhạc trống thép (Tập 10–11, vào kho tối 23/12)
+
+**Đầu mọi file tập mới (từ Tập 12), ngay sau phần import, gọi `BC.chuan_moi()`** (`import boi_canh as BC`). Lệnh này bật các bản sửa lỗi hình mà tập cũ không dùng: hết vệt viền nắng thẳng khi nhân vật bị mép khung cắt; miệng nhe răng ('hoang', 'nham') có viền, không chìm vào thân trắng. Không gọi thì vẽ như cũ.
+
+- **Chữ song ngữ** (`nang_cap`, bắt buộc có phụ đề Anh từ Tập 10), gọi trong hàm vẽ chữ, T là giây toàn tập:
+  - `phu_de(c, 'Lời kể…\nhai dòng', 'English line', T, t0, t1, y=400, size=58)`: hộp lời kể.
+  - `thoai_sn(c, 'Lời nói', 'English', x, y, dx, dy, T, t0, t1, size=54)`: bong bóng, đuôi chỉ vào (dx, dy) trên khung.
+  - `the_buoc(c, b, [('CHÈO', 'ROW', '#d6247f'), … 4 thẻ], y=330)`: bốn thẻ điệu nhảy, `b` là số phách từ lúc vào điệu.
+  - Cả ba tự ghi hộp chữ cho kiểm duyệt. Mỗi lúc chỉ một hộp chữ.
+- **Máy quay** (`boi_canh`): `proj(cam, x, y)` đổi toạ độ cảnh sang khung (đặt đuôi bong bóng, mặt trời cho `hau_ky`); `kep_may(cam)` gọi cuối hàm máy quay để không lộ mép nền.
+- **Ruộng muối** (`import ruong_muoi as RM`): `RM.lay()` bối cảnh nắng xế, chân nhân vật y ≈ 1590–1606, mặt trời `RM.SUN`. Hạt Muối: `RM.muoi(c, x, y, s, p, bieu_cam, look, chop, t, no=0)`, p là tư thế `dieu_nhay`, `no` 0..1 căng nước; điểm trên người: `DN.diem('muoi', …)`. Còn có `nui` (núi muối), `voi` (vòi nước cong), `xit` (tia nước), `bung` (muối tung), `com_nv` (cục cơm có chân, biết lăn), `quat`, `hat_kl`.
+- **Bãi biển cắt lớp** (`import bien_bo as BB`): `BB.lay('bo')` bãi cát dốc xuống nước, `BB.lay('khoi')` ngoài khơi; mặt nước `BB.eta(x, T)`, mặt cát `BB.san(x)`. Gọi `BB.nuoc_sau(c, T, canh)` đầu `ve_nhan_vat`, `BB.nuoc_truoc(c, T, canh)` trong `ve_truoc`. Đạo cụ: `phao_vit` và `thung` (vẽ hai lớp trước, sau nhân vật), `mai` mái chèo, `coi`, `ca`, `san_ho`, `dua`, `du_che`, `song_lon` sóng cuộn.
+- **Nhạc**: `nhac_tap11.py` có ba bài nhẹ mà vui (`bai1` huýt sáo 100 BPM, `bai2` điệu van 150, `bai3` trống thép 112,5; bài 1, 2 chưa dùng ở tập nào) và nhạc cụ mềm: `day`, `quat`, `huyt`, `ken`, `moc`, `kalimba`, `chuong`, `thep`, `tram`, `sao_mem`. Trộn bằng `hoan(m, muc)` thì giữ độ mềm. Bài của tập: `bai_muoi.py` (120 BPM, 32 s), `bai_hocboi.py` (112,5 BPM, 32,1 s), chạy `python3 bai_hocboi.py ra.wav` rồi `ghep_am.sh`.
+- **Tiếng động** mượn từ hai bài đó: `bai_muoi`: `nuoc`, `rac` (muối rơi), `boing`, `vu` (vút), `bup_`; `bai_hocboi`: `tom_` (rơi tõm), `coi` (còi), `phu` (thổi), `cang` (cao su căng), `xi` (xì hơi), `song_` (sóng dâng), `ngay` (ngáy), `ting`.
+- **Không commit** wav hay mp4: nhạc hai tập có giọng thật của anh Minh.
+- Mẫu 5 giây: `thu_nghiem/xuong_24_12/mau_muoi_bien.py` (render 4 tiến trình 44 giây). Tập mẫu: `ep10_muoi.py` (32 s, 63/80), `ep11_hocboi.py` (32 s, 61,5/80), render khoảng 3 phút 40 giây mỗi tập.
+- `--tap` chưa đọc được chữ nằm trong hàm phụ `chu(…)` như hai tập này nên luôn báo trống nhịp: bỏ qua, xem bảng khung.
+- Chạy nhiều bản ghép âm cùng lúc thì `export OPENBLAS_NUM_THREADS=1` trước, nếu không bước nhạc có thể chậm hơn trăm lần (`am_thanh_lop.py` tự đặt).
+
+**So tập cũ trước khi gộp mã** (vẽ ra và nghe ra không đổi, khoảng 95 giây): `git worktree add /tmp/w_main origin/main && python3 tests/so_tap_cu.py /tmp/w_main/skill/kenh-zza-shorts/engine skill/kenh-zza-shorts/engine`. Bản sửa làm tập cũ đổi hình thì đặt sau công tắc trong `BC.chuan_moi()`.
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.
