@@ -400,6 +400,18 @@ Anh Minh khen nhạc và nhịp của tập này (22/12) và muốn các video s
 
 **So tập cũ trước khi gộp mã** (vẽ ra và nghe ra không đổi, khoảng 95 giây): `git worktree add /tmp/w_main origin/main && python3 tests/so_tap_cu.py /tmp/w_main/skill/kenh-zza-shorts/engine skill/kenh-zza-shorts/engine`. Bản sửa làm tập cũ đổi hình thì đặt sau công tắc trong `BC.chuan_moi()`.
 
+## 3k. Bộ âm dày và phối cuối cân theo loa điện thoại (Lớp âm thanh 23/12) – `nhac_nhay.py`, `am_thanh2.py`, `do_loa_dien_thoai.py`, `nhac_tap12.py`
+
+Lý do: người xem nghe bằng loa điện thoại, loa này gần như không phát dưới 400 Hz. Đo thấy tiếng ẦM/DẬM cũ (`N.bum`) mất 13 LU, bass cũ mất 18 LU, `rung_cay` mất 26 LU khi qua loa điện thoại: cú gây cười lớn nhất Tập 10 (14 s) nghe NHỎ hơn nhạc 3,9 LU. Cần `scipy`. Không gọi tới thì tập cũ ra âm giống hệt từng bit.
+- **Đo:** `python3 do_loa_dien_thoai.py ra.mp4 --moc 14.0,31.0` (mốc = giây có cú gây cười). Mục tiêu: `hut_loa` ≥ -1; `chat` -8 đến -4; `lra` ≥ 3,5; cú gây cười nổi hơn nhạc ≥ +6 LU. Cách đọc từng cột ở đầu file.
+- **Tiếng động nhiều lớp** (gọi như tên âm thường trong `SU_KIEN`, hoặc `A2.l_am()`): `l_am` ẦM, `l_bich` bịch, `l_bep` bẹp, `l_boing`, `l_tom` rơi nước, `l_vut` bay ngang, `l_poc` nút bật, `l_rop` vỏ bánh giòn, `l_bot` bụi bột, `l_sap` cửa lò sập, `l_keng` chuông xe, `l_toe` kèn bóp, `l_phut` phụt, `l_leng` lấp lánh. Mỗi lần gọi khác nhau một chút.
+- **Nhạc cụ dày** (`import nhac_nhay as NN; NN.lam_moi(12)` ở đầu bài): `day2(m, d, nang, than='guitar'|'tranh'|'kim')`, `quat2` quạt chả, `moc2` mộc cầm, `thep2` trống thép, `tram2` bass nghe được trên loa nhỏ, `xep` đàn xếp, `dong` kèn (`'tuba'`|`'ken'`, `wah`), `dan_do` đàn đồ chơi, `kick2`, `cajon`, `chat2`, `choi2`, `vo2`. `nang` 0..1 là lực đánh: mạnh hơn thì sáng hơn.
+- **Phối cuối:** `o = NN.phoi_cuoi(m, phong='bep'|'san'|'hoi_truong', nin=(giây cú gây cười,), bao=True); NN.ghi(o, 'nhac.wav')` với `m` là `NN.Ban`. Tự cân các kênh theo loa điện thoại, nhạc nhường chỗ cho tiếng động (kênh `sfx`) và giọng (kênh `giong`), chỉnh sáng (`chat=-6.5`, cảnh nhạc không lời đặt -5), ra đúng -14 LUFS, đỉnh -2,2 dBTP. Ghép thẳng, KHÔNG qua `ghep_am.sh`: `ffmpeg -i hinh.mp4 -i nhac.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -movflags +faststart ra.mp4`.
+- **Tập dùng `am_thanh_lop.py`:** thêm dòng `PHOI_AM = 'day'` trong file tập là dùng bộ phối cuối này; bỏ trống thì như cũ. Thử trên trọn Tập 9 (30 giây, ghép 16 giây): -14,0 LUFS, kiểm duyệt tự động 5,0; năm cú gây cười nổi hơn nền 9–17 LU, cú lúc nhạc đang chạy (8,7 s) từ +6,5 lên +9,1 LU, nhưng cú đã có `LANG` tắt nhạc trước thì không hơn bản cũ. Vậy dùng khi nhạc chạy liền; tiếng to thì đổi `bom` thành `l_am` hoặc `l_tom`.
+- **Chọn khi nào:** cú ẦM nhiều lớp thắng rõ bản cũ (chấm mù 8,0–8,5 so với 4,5–5,5), nên dùng cho mọi tập. Nhạc cụ dày thì hoà bản cũ (7,5 so với 7,0–8,0): đầy và sáng hơn nhưng giai điệu chìm hơn, không cần làm lại bài cũ. Chưa ai nghe bằng tai.
+- **Nhạc Tập 12:** `python3 nhac_tap12.py 1|2|3 ra.wav`; thêm tiếng động và giọng vào cùng bản phối: `m, moc = T12.bai1(); m.them('sfx', A2.l_am(), 14.0); o = NN.phoi_cuoi(m, nin=(14.0,), **T12.PHOI[1])`. Bài 1 đàn xếp 14 khung/phách, bài 2 funk 18 khung/phách, bài 3 xe đẩy 15 khung/phách; đoạn B của cả ba chừa chỗ cho lời. Anh Minh chọn bài thì theo Bảng giao việc hoặc Hướng dẫn Duet.
+- **Mẫu 5 giây:** `thu_nghiem/xuong_24_12/mau_am_day.py` ghép vào hình của `mau_muoi_bien`: cú DẬM nổi hơn nhạc +9,4 LU, cách ghép cũ +2,1 LU.
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.

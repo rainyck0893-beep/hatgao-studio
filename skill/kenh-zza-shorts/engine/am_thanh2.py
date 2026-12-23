@@ -6,6 +6,7 @@ Không dùng giọng người thật hay nhạc của ai: mọi âm tự tổng 
     A2.tron(out_wav, dur, su_kien=[(giây, 'cheo'), (giây, 'hoang@nep'), ...], nhac_wav='music.wav',
             lang=[(6.95, 8.5)], nen_kieu='cho_noi')     # lang: các đoạn tắt nhạc (khoảng lặng hài)
 Âm có: cheo, bom (nước bắn lớn), go (gõ gỗ), rung_cay, vut (nhảy), roi (huýt rơi), oa, hayza, hoang, hihi, haha, ting, pop, e (khách gọi).
+Tiếng động nhiều lớp (23/12, nghe rõ trên loa điện thoại): l_am, l_bich, l_bep, l_boing, l_tom, l_vut, l_poc, l_rop, l_bot, l_sap, l_keng, l_toe, l_phut, l_leng.
 Giọng riêng: thêm '@<nhân vật>' sau tên âm giọng (oa, hayza, hoang, hihi, haha, e): gao, nep, caphe, giot – xem GIONG_NV.
 Nền: nen_kieu = 'cho_noi' (nước vỗ, chợ xa, chim) | 'dong_que' (gió lúa, chim) | 'mua' | 'bep' (lửa tí tách) | None (không nền).
 """
@@ -131,8 +132,143 @@ def e():
     return _giong(lambda t: 240 + 220 * np.clip(t / 0.15, 0, 1), 0.3, 'e') * 0.6
 
 
+# ---------------------------------------------------------------- TIẾNG ĐỘNG NHIỀU LỚP (Lớp âm thanh 23/12), tên bắt đầu bằng 'l_'
+# Mỗi tiếng ghép 4 lớp, mỗi lớp một dải để không đè nhau: CHẠM (2–8 kHz, vài mili giây) + THÂN (150–700 Hz, đẩy cao hơn bình thường để loa
+# điện thoại phát được) + NÉT (500–4000 Hz, cái làm người nghe nhận ra vật gì) + ĐUÔI (mảnh rơi, tiếng vọng); tiếng to có thêm lớp NẶNG dưới 120 Hz cho tai nghe.
+# Đỉnh các lớp đặt trùng nhau. Mỗi lần gọi khác nhau một chút (nguồn ngẫu nhiên riêng RL, không đụng R của tiếng cũ).
+RL = np.random.default_rng(2312)
+
+
+def _d(x):
+    return x / (np.max(np.abs(x)) + 1e-9)
+
+
+def _nh(t, lo, hi, tat, vao=0.0):
+    s = _d(_loc(RL.normal(0, 1, len(t)), lo, hi)) * np.exp(-t * tat)
+    return s * (1 - np.exp(-t / vao)) if vao else s
+
+
+def _tr(t, f0, f1, k, tat):
+    """Âm trượt f0 → f1 (nhanh theo k), tắt theo tat."""
+    return np.sin(2 * np.pi * np.cumsum(f1 + (f0 - f1) * np.exp(-t * k)) / SR) * np.exp(-t * tat)
+
+
+def _hat(x, so, t0, t1, ham):
+    """Rắc `so` hạt âm nhỏ vào x, dày lúc đầu, thưa dần."""
+    for _ in range(so):
+        g = ham(); i = int((t0 + (t1 - t0) * RL.beta(1.0, 2.2)) * SR); j = min(len(x), i + len(g))
+        if i < len(x):
+            x[i:j] += g[:j - i]
+    return x
+
+
+def _xong(x, d=0.03):
+    k = min(len(x), int(d * SR)); x[-k:] *= np.linspace(1, 0, k)
+    return _d(x) * 0.95
+
+
+def l_am():
+    """ẦM! cú va lớn (sóng đập, núi đổ, dậm đất): nghe rõ cả trên loa điện thoại."""
+    t = _t(1.25); v = RL.uniform(0.94, 1.06)
+    nang = np.tanh(2.2 * _tr(t, 190, 38, 12, 3.2)); than = np.tanh(2.0 * (_tr(t, 760 * v, 190 * v, 13, 15) + 0.6 * _tr(t, 1100 * v, 330 * v, 18, 18))) + 0.9 * _nh(t, 210, 720, 6.5)      # thân là tiếng ồn, không ngân thành nốt
+    x = np.tanh(1.5 * (0.32 * nang + 0.95 * than + 1.0 * _nh(t, 420, 2600, 7.0) + 0.75 * _nh(t, 2200, 8000, 50))) + 0.30 * _nh(t, 600, 4500, 3.0, 0.03)
+    x = _hat(x, 16, 0.10, 0.95, lambda: 0.22 * RL.uniform(0.3, 1) * _nh(_t(0.05), RL.uniform(500, 1500), 4500, 90))
+    return _xong(x, 0.2)
+
+
+def l_bich():
+    """BỊCH: vật mềm rơi xuống (cục bột, bao gạo): trầm vừa, có hơi phụt."""
+    t = _t(0.42); v = RL.uniform(0.93, 1.07)
+    return _xong(0.34 * _tr(t, 150, 52, 30, 14) + 1.0 * _tr(t, 720 * v, 285 * v, 42, 19) + 0.7 * _nh(t, 380, 1900, 30) + 0.35 * _nh(t, 1800, 6000, 110) + 0.16 * _nh(t, 900, 4200, 11, 0.03), 0.06)
+
+
+def l_bep():
+    """BẸP: bị ép dẹp: chạm + tiếng ướt chụt + hơi xì."""
+    t = _t(0.5); v = RL.uniform(0.92, 1.08); uot = _loc(np.sign(np.sin(2 * np.pi * np.cumsum(v * (240 + 520 * np.exp(-t * 16) + 60 * np.sin(2 * np.pi * 31 * t))) / SR)), 350, 2600) * np.exp(-t * 13)
+    return _xong(0.7 * _tr(t, 520, 190, 40, 20) + 0.6 * _d(uot) + 0.4 * _nh(t, 1500, 7000, 85) + 0.22 * _nh(t, 700, 3000, 9, 0.05), 0.08)
+
+
+def l_boing(cao=1.0):
+    """BOING: lò xo nhiều hoạ âm rung chậm dần + tiếng bật gỗ."""
+    t = _t(0.85); v = cao * RL.uniform(0.95, 1.05); rung = 1 + 0.30 * np.sin(2 * np.pi * np.cumsum(17 - 9 * t / 0.85) / SR) * np.exp(-t * 3.2); ph = 2 * np.pi * np.cumsum(v * (235 + 210 * (1 - np.exp(-t * 7))) * rung) / SR
+    s = (np.sin(ph) + 0.6 * np.sin(2.01 * ph) * np.exp(-t * 2) + 0.42 * np.sin(3.03 * ph) * np.exp(-t * 3.5) + 0.25 * np.sin(4.98 * ph) * np.exp(-t * 6)) * np.exp(-t * 4.2)
+    return _xong(s + 0.8 * _tr(t, 900, 420, 60, 55) + 0.35 * _nh(t, 2000, 7000, 200), 0.12)
+
+
+def l_tom():
+    """TÕM: rơi xuống nước: cú vỗ mặt nước + bọt khí trượt lên + mưa giọt rơi lại."""
+    t = _t(1.05); x = 0.45 * _tr(t, 200, 60, 16, 9) + 0.75 * _tr(t, 700, 240, 26, 16) + 0.85 * _nh(t, 500, 5200, 9, 0.004) + 0.4 * _nh(t, 2500, 9000, 42)
+    d = _t(0.07); x = _hat(x, 30, 0.10, 0.95, lambda: 0.42 * RL.uniform(0.3, 1) * np.sin(2 * np.pi * np.cumsum(RL.uniform(480, 1500) * (1 + RL.uniform(1.0, 2.4) * d / 0.07)) / SR) * np.exp(-d * 55))
+    return _xong(x, 0.1)
+
+
+def l_vut(d=0.42):
+    """VÚT: bay ngang: gió có cao độ trượt lên rồi xuống (tới gần, đi xa)."""
+    t = _t(d); q = t / d; f = 420 + 1500 * np.sin(np.pi * q ** 0.8) ** 1.6; ph = 2 * np.pi * np.cumsum(f) / SR; n = _loc(RL.normal(0, 1, len(t)), None, 260); m = _loc(RL.normal(0, 1, len(t)), None, 260)
+    s = _d(n * np.cos(ph) - m * np.sin(ph)) + 0.35 * _d(_loc(RL.normal(0, 1, len(t)), 2500, 9000)) * np.sin(np.pi * q) ** 3
+    return _xong(s * np.sin(np.pi * q ** 0.75) ** 2, 0.02)
+
+
+def l_poc():
+    """PỐC: nút bật, trái bung: "póc" có khoang rỗng."""
+    t = _t(0.24); v = RL.uniform(0.92, 1.1); s = np.sin(2 * np.pi * np.cumsum(v * (430 + 780 * (t / 0.24) ** 0.7)) / SR) * np.exp(-t * 30)
+    return _xong(s + 0.45 * np.sin(2 * np.pi * np.cumsum(v * (980 + 1200 * t / 0.24)) / SR) * np.exp(-t * 48) + 0.5 * _nh(t, 1800, 7000, 260), 0.03)
+
+
+def l_rop(so=16):
+    """RỐP: vỏ bánh mì nứt giòn: chùm tiếng gãy rất ngắn 1,2–7 kHz, mỗi tiếng có khoang vỏ rỗng."""
+    t = _t(0.36); x = 0.5 * _nh(t, 700, 3200, 38) + 0.35 * _tr(t, 640, 330, 70, 40)
+    def gay():
+        d = _t(0.022); f = RL.uniform(1200, 4200); return RL.uniform(0.35, 1.0) * (_nh(d, 1500, 8000, 330) + 0.6 * np.sin(2 * np.pi * f * d) * np.exp(-d * 300))
+    x = _hat(x, 5, 0.0, 0.02, gay); return _xong(_hat(x, so, 0.012, 0.30, gay), 0.04)
+
+
+def l_bot():
+    """PHỤP: bụi bột tung lên: cú vỗ mềm rồi hơi mịn toả ra."""
+    t = _t(0.6); return _xong(0.75 * _tr(t, 420, 210, 40, 26) + 0.6 * _nh(t, 400, 2200, 24) + 0.42 * _nh(t, 1800, 8000, 6.5, 0.035), 0.15)
+
+
+def l_sap():
+    """SẬP: cửa lò, nắp nồi đóng: kim loại mỏng rung + tiếng khoá."""
+    t = _t(0.75); s = sum(a * np.sin(2 * np.pi * f * RL.uniform(0.985, 1.015) * t + RL.uniform(0, 6)) * np.exp(-t * k) for f, a, k in ((318, 1, 11), (497, .8, 13), (742, .8, 12), (1123, .6, 15), (1690, .45, 19), (2540, .32, 24), (3870, .2, 32)))
+    x = 0.8 * _d(s) + 0.45 * _tr(t, 170, 62, 25, 14) + 0.6 * _nh(t, 900, 6000, 65); i = int(0.075 * SR); x[i:] += 0.4 * _nh(t[:-i], 1500, 6000, 170); return _xong(x, 0.1)
+
+
+def l_keng(cao=1.0):
+    """LENG KENG: chuông tay xe bánh mì, hai tiếng lệch nhau."""
+    t = _t(1.1); x = np.zeros(len(t))
+    for t0, f, a in ((0, 2093, 1), (0.085, 2349, 0.85)):
+        i = int(t0 * SR); u = t[:len(t) - i]; f = f * cao * RL.uniform(0.997, 1.003)
+        x[i:] += a * (sum(b * np.sin(2 * np.pi * r * f * u) * np.exp(-u * k) for r, b, k in ((0.5, .45, 3.2), (1, 1, 4), (1.006, .5, 3.6), (1.51, .3, 6), (2.02, .42, 8), (2.74, .25, 13))) + 0.35 * _nh(u, 3000, 9000, 260))
+    return 0.6 * _xong(x, 0.2)
+
+
+def l_toe():
+    """TOE TOE: kèn bóp cao su của xe đẩy."""
+    def mot(d, f):
+        t = _t(d); p = np.minimum(1, t / 0.012) * np.minimum(1, (d - t) / 0.03); ph = np.cumsum(f * (1 + 0.05 * np.exp(-t * 40) - 0.10 * np.clip((t - d + 0.06) / 0.06, 0, 1))) / SR
+        s = (ph % 1 < 0.28).astype(float) - 0.28; return _d(_formant(s, [(620, 1), (1250, .9), (2400, .55), (3600, .25)], 1.6)) * p + 0.05 * _nh(t, 1000, 5000, 6)
+    return 0.5 * _xong(np.concatenate([mot(0.13, 311), np.zeros(int(0.05 * SR)), mot(0.24, 311)]))
+
+
+def l_phut():
+    """PHỤT: phụt mạnh (hơi, nước, bột) rồi rít tắt dần."""
+    t = _t(0.7); return _xong(0.9 * _nh(t, 450, 3200, 9) + 0.5 * _nh(t, 2600, 9000, 13) + 0.7 * _tr(t, 260, 720, 9, 13), 0.12)
+
+
+def l_leng():
+    """LẤP LÁNH: chùm chuông nhỏ chạy lên, dùng lúc bánh vàng ươm, phép màu."""
+    x = np.zeros(int(1.3 * SR))
+    for q, m in enumerate((84, 86, 91, 93, 96, 98, 103)):
+        t = _t(0.7); f = 440 * 2 ** ((m - 69) / 12) * RL.uniform(0.998, 1.002); i = int((0.055 * q + RL.uniform(0, 0.008)) * SR); s = (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * 2.76 * f * t) * np.exp(-t * 9)) * np.exp(-t * 6.5) * (0.5 + 0.08 * q); x[i:i + len(s)] += s[:len(x) - i]
+    return 0.5 * _xong(x, 0.2)
+
+
+# mức bù (dB) để các tiếng nghe to ngang nhau SAU loa điện thoại khi gọi bằng tên trong SU_KIEN; riêng ẦM to hơn hẳn
+_BU = dict(l_am=0, l_bich=4, l_bep=3.5, l_boing=2.7, l_tom=2.6, l_vut=-4.5, l_poc=4.3, l_rop=-0.8, l_bot=4, l_sap=5, l_keng=-1.4, l_toe=-2.3, l_phut=0.8, l_leng=-1.5)
+BANK_LOP = {k: (lambda f=globals()[k], b=10 ** (b / 20): f() * b) for k, b in _BU.items()}
 BANK = dict(cheo=cheo, bom=bom, go=go, rung_cay=rung_cay, vut=vut, roi=roi, oa=oa, hayza=hayza, hoang=hoang,
-            hihi=hihi, haha=haha, ting=ting, pop=pop, e=e)
+            hihi=hihi, haha=haha, ting=ting, pop=pop, e=e, **BANK_LOP)
 AM_GIONG = ('oa', 'hayza', 'hoang', 'hihi', 'haha', 'e')
 
 # Giọng riêng từng nhân vật (Xưởng 19/12): hệ số cao độ. Đọc lại mẫu nhanh/chậm hơn nên giọng cao thì
@@ -214,9 +350,12 @@ def _doc(p):
     return d.mean(axis=1)
 
 
-def tron(out_wav, dur, su_kien, nhac_wav=None, lang=(), nhac=0.32, nen=1.0, dong=0.8, nhac_mang=None, ne=0.6, nen_kieu='cho_noi'):
+def tron(out_wav, dur, su_kien, nhac_wav=None, lang=(), nhac=0.32, nen=1.0, dong=0.8, nhac_mang=None, ne=0.6, nen_kieu='cho_noi', phoi=None):
     """nhac_mang: mảng nhạc mono (vd. nhac_hatgao.tao) thay cho nhac_wav. ne: nhạc tự hạ khi nhân vật 'nói' (0,4 = còn 60 %).
-    nen_kieu: 'cho_noi' | 'dong_que' | 'mua' | 'bep' | None."""
+    nen_kieu: 'cho_noi' | 'dong_que' | 'mua' | 'bep' | None.
+    phoi: None = cách trộn cũ; 'day' (23/12) = bộ phối cuối nhac_nhay.phoi_cuoi, cân theo loa điện thoại, ra thẳng -14 LUFS (cần scipy)."""
+    if phoi == 'day':
+        return _tron_day(out_wav, dur, su_kien, nhac_wav, lang, nhac, nen, dong, nhac_mang, nen_kieu)
     n = int(dur * SR); L = np.zeros(n); Rr = np.zeros(n)
     if nen_kieu:
         b = NEN[nen_kieu](dur)[:n] * nen
@@ -248,3 +387,23 @@ def tron(out_wav, dur, su_kien, nhac_wav=None, lang=(), nhac=0.32, nen=1.0, dong
     st = np.stack([L, Rr], 1); st *= 0.9 / (np.max(np.abs(st)) + 1e-9)
     with wave.open(out_wav, 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype(np.int16).tobytes())
+
+
+def _tron_day(out_wav, dur, su_kien, nhac_wav, lang, nhac, nen, dong, nhac_mang, nen_kieu):
+    """Trộn kiểu mới: tách kênh rồi đưa vào phoi_cuoi. nhac, nen giữ nghĩa cũ (tương đối: 0,55 và 0,7 là mức chuẩn)."""
+    import nhac_nhay as NN
+    global RL
+    RL = np.random.default_rng(2312); NN.lam_moi(); n = int(dur * SR); B = NN.Ban(dur)
+    m = nhac_mang if nhac_mang is not None else (_doc(nhac_wav) if nhac_wav else np.zeros(n))
+    if m.ndim == 1:
+        m = np.stack([m, m])          # độ rộng lấy từ phòng vang, không trễ một bên (trễ sẽ khoét tiếng khi loa điện thoại cộng một kênh)
+    m = np.pad(m[:, :n], ((0, 0), (0, max(0, n - m.shape[1])))).astype(float); g = np.ones(n)
+    for a, z in lang:
+        i, j = int(a * SR), int(z * SR); g[i:j] = 0; f1 = min(i, int(0.06 * SR)); g[i - f1:i] = np.linspace(1, 0, f1); r = np.linspace(0, 1, int(0.25 * SR)); g[j:j + len(r)] = r[:len(g[j:j + len(r)])]
+    B.k['nhac'][:] = m * g; B.gui += m * g * 0.22
+    for ev in su_kien:
+        at, ten = ev[0], ev[1]; gain = ev[2] if len(ev) > 2 else 1.0; pan = ev[3] if len(ev) > 3 else 0.0; giong = ten.partition('@')[0] in AM_GIONG
+        B.them('giong' if giong else 'sfx', am(ten) * dong * gain * (0.7 if ten in ('go', 'pop', 'cheo', 'ting') else 1.0), at, 1.0, pan, 0.12 if giong else 0.18)
+    if nen_kieu:
+        b = NEN[nen_kieu](dur)[:n] * nen; B.k['trong'] += np.stack([b, np.roll(b, 300)])
+    NN.ghi(NN.phoi_cuoi(B, muc=dict(nhac=nhac / 0.55, trong=1.0), can=False), out_wav)

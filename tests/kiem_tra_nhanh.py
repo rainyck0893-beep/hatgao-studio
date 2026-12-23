@@ -106,6 +106,24 @@ except Exception as e:
     loi.append(f'ĐX05 âm thanh: {e}')
     print(f'  LỖI ĐX05 âm thanh: {e}')
 
+# Lớp âm thanh 23/12: tiếng động nhiều lớp, nhạc cụ dày, bộ phối cuối cân theo loa điện thoại
+try:
+    import numpy as np, am_thanh2 as A2, nhac_nhay as NN, do_loa_dien_thoai as DL
+    for k_, f_ in A2.BANK_LOP.items():
+        x = f_(); assert np.isfinite(x).all() and np.abs(x).max() > 0.3, k_
+        s_ = np.pad(np.stack([x, x]), ((0, 0), (0, max(0, 66150 - len(x)))))
+        mat = DL.muc_to(DL.loa(s_), .2, .02).max() - DL.muc_to(s_, .2, .02).max(); assert mat > -5, f'{k_} mất {mat:.1f} LU trên loa điện thoại'
+    NN.lam_moi(1); m_ = NN.Ban(6.0)
+    for q_ in range(12):
+        m_.them('nhac', NN.day2(60 + 2 * (q_ % 6), .5, .7), q_ * .5, .5, 0, .2); m_.them('bass', NN.tram2(36, .4), q_ * .5, .5); m_.them('trong', NN.kick2(), q_ * .5, .5)
+    m_.them('sfx', A2.l_am(), 3.0); o_ = NN.phoi_cuoi(m_, nin=(3.0,)); kq_ = DL.do(o_, (3.0,)); noi_ = kq_['moc'][0][2] - kq_['moc'][0][1]
+    assert o_.shape == (2, 6 * NN.SR) and abs(kq_['lufs'] + 14) < .3 and kq_['dinh'] < -1.8 and noi_ > 5, (kq_['lufs'], kq_['dinh'], noi_)
+    print(f"  OK  bộ âm dày 23/12: {len(A2.BANK_LOP)} tiếng nhiều lớp, phối cuối {kq_['lufs']:.1f} LUFS, đỉnh {kq_['dinh']:.1f} dBTP, cú ẦM nổi hơn nhạc {noi_:+.1f} LU")
+except Exception as e:
+    loi.append(f'bộ âm dày: {e}')
+    print(f'  LỖI bộ âm dày: {e}')
+    traceback.print_exc()
+
 # ĐX12: áo nhạc theo dịp + chữ ký hụt (lõi 7 nốt không đổi)
 try:
     import numpy as np, nhac_hatgao as NH
