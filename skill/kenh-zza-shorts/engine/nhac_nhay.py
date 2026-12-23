@@ -243,3 +243,192 @@ def hoan_thien(o, tran=.92, day=1.0):
     th = np.percentile(e, 70); gg = np.minimum(1, (th / e) ** .45); o = o * gg; o = o / (np.percentile(np.abs(o), 99.7) + 1e-9) * .95 * day
     o = np.tanh(o * 1.05); return o / np.max(np.abs(o)) * tran
 def ghi(o, p): wf.write(p, SR, (np.clip(o.T, -1, 1) * 32767).astype(np.int16))
+
+
+# ================================================================== BỘ DÀY (Lớp âm thanh 23/12)
+# Nhạc cụ giàu hoạ âm, phòng vang và bộ phối cuối cân theo loa điện thoại. Bài cũ không gọi tới thì âm ra y như trước.
+# Bộ này có nguồn ngẫu nhiên riêng (_RD): thêm nốt mới không làm lệch chuỗi ngẫu nhiên R của các bài cũ.
+# Bài mới: NN.lam_moi(12) ở đầu → m.them('nhac', NN.day2(67, .8, .7), t, …) → o = NN.phoi_cuoi(m) → NN.ghi(o, 'nhac.wav')
+# nang (0..1) là lực đánh: mạnh hơn thì SÁNG hơn chứ không chỉ to hơn. Mỗi lần gọi khác nhau một chút như người chơi.
+_RD = np.random.default_rng(2312); _VANG = {}
+def lam_moi(seed=2312):
+    """Đặt lại nguồn ngẫu nhiên của bộ dày: gọi ở đầu bài để mỗi lần xuất ra giống nhau."""
+    global _RD; _RD = np.random.default_rng(seed)
+def lech(a=.004): return float(_RD.normal(0, a))                       # lệch nhịp tự nhiên, giây
+def _mode(F, A, D, tw, t):
+    """Tổng các mode tắt dần: tần số F, biên A, tốc độ tắt D (1/giây). tw: thời gian đã uốn (nhấn, luyến)."""
+    o = np.zeros(len(t))
+    for f, a, k in zip(F, A, D):
+        if f < 17000 and a > 1e-4: o += a * np.sin(2 * np.pi * f * tw + _RD.uniform(0, .6)) * np.exp(-t * k)
+    return o
+THAN = {      # mode của thùng đàn (Hz, biên, tốc độ tắt): lệch nhau, không theo hoạ âm, nên tiếng "có gỗ"
+    'guitar': ((98, .8, 16), (171, .75, 22), (277, .7, 28), (412, .6, 36), (585, .5, 45), (830, .42, 58), (1160, .36, 75), (1710, .28, 95), (2450, .22, 125), (3300, .16, 160)),
+    'tranh': ((215, .5, 26), (338, .65, 32), (515, .7, 40), (770, .6, 52), (1130, .55, 66), (1640, .45, 85), (2310, .36, 110), (3250, .28, 150), (4400, .18, 190)),
+    'kim': ((190, .5, 34), (305, .7, 44), (450, .75, 55), (690, .6, 70), (980, .55, 90), (1480, .5, 115), (2150, .36, 150), (3050, .24, 190))}
+_IR = {}
+def _than(x, ten, k=.9):
+    if ten not in _IR:
+        t = T_(.12); r = np.random.default_rng(len(ten)); _IR[ten] = sum(a * np.sin(2 * np.pi * f * t + r.uniform(0, 6)) * np.exp(-t * q) for f, a, q in THAN[ten]) * np.minimum(1, t / .0006)
+    y = sg.fftconvolve(x, _IR[ten])[:len(x)]; return x + k * y * np.sqrt((x ** 2).sum() / ((y ** 2).sum() + 1e-12))
+def day2(m, d=1.2, nang=.7, diem=.17, than='guitar', tat=1.0, nhan=0.0, cung=1.0):
+    """Dây gảy theo mode: vị trí gảy `diem` khoét hoạ âm, dây cứng làm hoạ âm cao hơi lệch, hai phương rung tắt nhanh chậm khác nhau, có thùng đàn.
+    than: 'guitar' | 'tranh' | 'kim'. nhan: luyến từ dưới lên bao nhiêu nửa cung. tat > 1: ngắt tiếng nhanh. cung: móng cứng (sáng)."""
+    f = mf(m); t = T_(d); k = np.arange(1, max(3, int(min(46, 10500 / f))) + 1); B = 1.1e-4 * 2 ** ((m - 52) / 20); fk = k * f * np.sqrt(1 + B * k * k); dm = diem * (1 + _RD.normal(0, .06))
+    A = np.abs(np.sin(np.pi * k * dm)) / k ** .85 / (1 + (k * f / ((900 + 5600 * nang ** 1.5) * cung)) ** 2); q = fk / 1000; D = tat * (1.5 + 1.0 * q + .30 * q * q); e = 2 ** ((.10 * nang * np.exp(-t * 22) - nhan * np.exp(-t * 26)) / 12)
+    tw = np.cumsum(e) / SR; ce = 1 + _RD.normal(0, 2.0) / 1731; y = _mode(fk * ce, .62 * A, D * .62, tw, t) + _mode(fk * ce * 1.00045, .85 * A, D * 2.3, tw, t)
+    y = _than(y, than); y = y / (np.abs(y).max() + 1e-9) + .16 * nang * loc(_RD.normal(0, 1, len(t)), 1800, 7000) * np.exp(-t * 420); return ra(dinh(loc(y, 70), .55 + .45 * nang), min(.05, d * .3))
+def quat2(nots, xuong=True, d=.5, nang=.7, cham=.010, than='guitar', tat=2.4):
+    """Quạt chả hợp âm, trả về (2, n). d ngắn + tat lớn = quạt chặn tiếng."""
+    n = nots if xuong else nots[::-1]; o = np.zeros((2, int((d + cham * len(n) + .03) * SR)))
+    for q, m in enumerate(n):
+        s = day2(m, d, nang * (1 if xuong else .85) * _RD.uniform(.88, 1.05), .13, than, tat); i = int(q * cham * _RD.uniform(.8, 1.2) * SR); p = (q - len(n) / 2) * .12; o[0, i:i + len(s)] += s * (1 - p); o[1, i:i + len(s)] += s * (1 + p)
+    return o / (np.abs(o).max() + 1e-9) * (.55 + .45 * nang)
+def moc2(m, d=.8, nang=.7, dui=.5):
+    """Mộc cầm: thanh gỗ hoạ âm 1 : 4 : 10, ống cộng hưởng nuôi nốt gốc vào chậm hơn, dùi mềm (0) đến cứng (1), tiếng gỗ khi chạm."""
+    t = T_(d); f = mf(m) * (1 + _RD.normal(0, .0009)); h = np.clip(.25 + .5 * dui + .45 * (nang - .5), .08, 1.2); v = _RD.uniform(.75, 1.25, 4); k = 3.6 + f / 230
+    s = _mode((f, 3.99 * f, 9.85 * f, 5.6 * f), (1, .42 * h * v[0], .20 * h * h * v[1], .06 * h * v[2]), (k * 1.7, 17 + f / 70, 48 + f / 40, 60), t, t); ong = .75 * np.sin(2 * np.pi * f * 1.0012 * t + .5) * np.exp(-t * k * .8) * (1 - np.exp(-t * 95))
+    go_ = loc(_RD.normal(0, 1, len(t)), 260, 1400 + 3800 * h); return ra(dinh((s + ong) * np.minimum(1, t / .0009) + (.10 + .16 * h) * go_ * np.exp(-t * (150 + 160 * h)), .5 + .5 * nang), .04)
+def thep2(m, d=.9, nang=.8):
+    """Trống thép: hoạ âm 2, 3, 4 nở ra sau cú gõ, hai âm đơn sát nhau trao đổi năng lượng nên tiếng óng ánh và luôn đổi màu; các nốt bên cạnh ngân theo."""
+    t = T_(d); f = mf(m) * (1 + .004 * nang * np.exp(-t * 30)); ph = 2 * np.pi * np.cumsum(f) / SR; r = _RD.uniform; no = 1 - np.exp(-t * r(38, 60)); s = np.sin(ph) * np.exp(-t * 4.4) + .30 * np.sin(1.0035 * ph + 1) * np.exp(-t * 3.4)
+    for h, a, k, w in ((2.004, .72, 5.0, 5.5), (3.013, .34, 6.8, 7.5), (4.02, .26, 8.5, 9.), (5.07, .12, 13, 11.), (6.1, .08, 17, 13.)): s += a * (.55 + .6 * nang) * no * (1 + .45 * np.sin(2 * np.pi * w * r(.8, 1.2) * t + r(0, 6))) * np.sin(h * ph + r(0, 6)) * np.exp(-t * k)
+    for q in (-5, 7, 12): s += .045 * np.sin(2 * np.pi * mf(m + q) * t + r(0, 6)) * (1 - np.exp(-t * 14)) * np.exp(-t * 3)
+    go_ = .30 * np.sin(2 * np.pi * 4.6 * mf(m) * t) * np.exp(-t * 75) + .45 * loc(_RD.normal(0, 1, len(t)), 900, 6000) * np.exp(-t * 170); return ra(dinh(s * np.minimum(1, t / .0012) * (1 + .5 * np.exp(-t * 28)) + nang * go_, .5 + .5 * nang), .05)
+def tram2(m, d=.5, nang=.8, tat=1.0, giat=0.0):
+    """Bass dây có hoạ âm: gảy gần cần đàn, thêm nhánh bão hoà lệch để loa nhỏ nghe ra nốt. giat: tiếng giật dây kiểu funk (0..1)."""
+    t = T_(d); f = mf(m); k = np.arange(1, 17); fk = k * f * np.sqrt(1 + 6e-5 * k * k); A = np.abs(np.sin(np.pi * k * .23)) / k ** (.75 if giat else .95) / (1 + (fk / (700 + 1500 * nang + 1800 * giat)) ** 2); D = tat * (2.2 + 2.0 * fk / 1000 + .6 * (fk / 1000) ** 2)
+    y = _mode(fk, A, D, np.cumsum(2 ** (.18 * nang / 12 * np.exp(-t * 30))) / SR, t); y = y / (np.abs(y).max() + 1e-9); z = np.tanh(3.2 * y + .35) - np.tanh(.35); y = y + .42 * loc(z, 3.0 * f, 2600)
+    if giat: y = y + .30 * giat * loc(_RD.normal(0, 1, len(t)), 1500, 6000) * np.exp(-t * 260) + .22 * giat * np.sin(2 * np.pi * 7.03 * f * t) * np.exp(-t * 38)
+    return ra(dinh(y * np.minimum(1, t / .003), .55 + .45 * nang), min(.03, d * .25))
+def xep(nots, d=.5, nang=.7, lech_cent=11.0, day_=False, mo=.016):
+    """Đàn xếp (accordion) ba lưỡi gà kiểu musette: một đúng nốt, một cao, một thấp hơn `lech_cent`, nên tiếng rung óng. Kéo mạnh thì sáng hơn. nots: số midi hoặc danh sách hợp âm. Trả về (2, n)."""
+    nots = [nots] if np.isscalar(nots) else list(nots); t = T_(d); o = np.zeros((2, len(t))); p = np.minimum(1, t / mo) * np.minimum(1, (d - t) / .035) * (.80 + .20 * np.sin(np.pi * np.clip(t / max(d, .25), 0, 1))) * (1 + .03 * np.sin(2 * np.pi * 4.3 * t + _RD.uniform(0, 6)))
+    for m in nots:
+        for c, a, pan in ((0, 1, 0), (lech_cent, .8, .45), (-lech_cent, .8, -.45)) + (((-1200, .5, 0),) if day_ else ()):
+            f = mf(m + (c + _RD.normal(0, .8)) / 100); k = np.arange(1, int(min(26, 8500 / f)) + 1); fk = k * f; E = k ** -.45 / (1 + (fk / 2700) ** 2) ** .8 * (1 + .5 * np.exp(-((fk - 900) / 350) ** 2) + .6 * np.exp(-((fk - 2100) / 600) ** 2)); pg = 2 * np.pi * f * (t - .0009 * np.exp(-t * 60)); f0 = _RD.uniform(0, 6)
+            toi = np.zeros(len(t)); sg_ = np.zeros(len(t))
+            for kk, e in zip(k, E): (toi if kk * f < 1300 else sg_).__iadd__(e * np.sin(kk * pg + kk * f0 + .3 * kk * kk))
+            s = a * (toi * p + sg_ * p ** 2.4 * (.45 + .75 * nang)); o[0] += s * (1 - pan) / 1.4; o[1] += s * (1 + pan) / 1.4
+    o /= np.abs(o).max() + 1e-9; return o * (.5 + .5 * nang) + .03 * nang * loc(_RD.normal(0, 1, len(t)), 900, 4500) * np.exp(-t * 170)
+def dong(cac_not, kieu='tuba', nang=.75, wah=0.0):
+    """Kèn đồng một bè: [(midi hoặc None, giây)]. Hơi mạnh thì hoạ âm cao nở ra. kieu 'tuba' (trầm, có hoạ âm cho loa nhỏ) | 'ken' (trumpet chặn tiếng). wah 0..1: "oa oa"."""
+    F, E = [], []; tr = next((m for m, _ in cac_not if m is not None), 48)
+    for m, d in cac_not:
+        n = int(round(d * SR)); t = np.arange(n) / SR
+        if m is None: F.append(np.full(n, mf(tr))); E.append(np.zeros(n)); continue
+        F.append(mf(m) * 2 ** (-.7 / 12 * np.exp(-t * 45))); tr = m; E.append(np.minimum(1, t / .022) * np.clip((d * .92 - t) / .035, 0, 1) * (.72 + .28 * np.exp(-t * 9)) * _RD.uniform(.92, 1.05))
+    f, e = np.concatenate(F), np.concatenate(E); w = np.hanning(int(.016 * SR)); w /= w.sum(); f = np.convolve(np.pad(f, len(w), 'edge'), w, 'same')[len(w):-len(w)]; t = np.arange(len(f)) / SR; f = f * (1 + (.006 if kieu == 'ken' else .003) * np.sin(2 * np.pi * 5.2 * t)); ph = 2 * np.pi * np.cumsum(f) / SR
+    ng_ = 420. if kieu == 'tuba' else 1500.; s = np.zeros(len(f)); hs = 14 if kieu == 'tuba' else 12
+    for k in range(1, hs + 1): a = 1 / (1 + (k * np.median(f) / ng_) ** 2) ** .75; s += a * (e * nang * 1.25) ** (1 + .22 * (k - 1)) * np.sin(k * ph + .4 * k)
+    s = s + .05 * e * loc(_RD.normal(0, 1, len(f)), 300, 2500 if kieu == 'tuba' else 6000)
+    if kieu == 'ken': s = loc(s, 500) + .8 * loc(loc(s, 1100), None, 2600)
+    if wah: g = .5 - .5 * np.cos(2 * np.pi * np.minimum(1, e * 1.1)); s = s * (1 - wah) + wah * (loc(s, None, 800) * (1 - g) + 1.5 * loc(s, 900, 3000) * g)
+    return dinh(s, .55 + .45 * nang)
+def dan_do(m, d=.9, nang=.7):
+    """Đàn đồ chơi: thanh thép nhỏ hoạ âm lệch 1 : 2,76 : 5,4, búa nhựa gõ "tách", vỏ hộp gỗ."""
+    t = T_(d); f = mf(m) * (1 + _RD.normal(0, .0018)); s = _mode((f, 1.004 * f, 2.76 * f, 5.4 * f, 8.9 * f), (1, .4, .38 * (.5 + nang), .20 * nang, .08 * nang), (4.2, 3.2, 8, 17, 30), t, t)
+    return ra(dinh(_than(s * np.minimum(1, t / .0008) + .22 * loc(_RD.normal(0, 1, len(t)), 1200, 6500) * np.exp(-t * 330), 'kim', .35), .5 + .5 * nang), .05)
+def kick2(nang=1.0):
+    """Trống cái ba lớp: thân trầm cho tai nghe, "bộp" 270–680 Hz và tiếng dùi 2–4 kHz cho loa điện thoại."""
+    t = T_(.34); r = _RD.normal(0, 1, len(t)); th = np.sin(2 * np.pi * np.cumsum(48 + 105 * np.exp(-t * 38)) / SR) * np.exp(-t * 10); bo = np.sin(2 * np.pi * np.cumsum(265 + 420 * np.exp(-t * 70)) / SR) * np.exp(-t * 27)
+    return ra(dinh(np.tanh(1.25 * th + 1.0 * bo) + .45 * nang * loc(r, 1500, 4600) * np.exp(-t * 210), .6 + .4 * nang), .03)
+def cajon(kieu='tum', nang=.8):
+    """Trống hộp gỗ: 'tum' vỗ giữa mặt, 'chat' vỗ mép (dây rung rè), 'phot' chạm ngón nhẹ."""
+    t = T_(.30 if kieu != 'phot' else .12); r = _RD.normal(0, 1, len(t)); v = _RD.uniform(.97, 1.03)
+    if kieu == 'tum': s = np.sin(2 * np.pi * np.cumsum(v * (74 + 46 * np.exp(-t * 40))) / SR) * np.exp(-t * 13) + .55 * _mode((212 * v, 340 * v, 505 * v), (1, .6, .35), (32, 42, 60), t, t) + .25 * loc(r, 500, 3000) * np.exp(-t * 170)
+    elif kieu == 'chat': s = .6 * _mode((235 * v, 418 * v, 690 * v, 1130 * v), (.8, 1, .7, .4), (40, 48, 62, 85), t, t) + .55 * loc(r, 1300, 7500) * (np.exp(-t * 55) + .22 * np.exp(-t * 15))
+    else: s = .5 * _mode((430 * v, 760 * v), (1, .6), (90, 120), t, t) + .4 * loc(r, 1500, 6000) * np.exp(-t * 130)
+    return ra(dinh(s * np.minimum(1, t / .0008), .5 + .5 * nang), .02)
+def chat2(mo=False, nang=.7):
+    """Chũm chọe nhỏ (hi-hat): sáu âm kim loại lệch tần + hơi, mỗi lần gõ khác nhau."""
+    t = T_(.30 if mo else .07); s = sum(np.sign(np.sin(2 * np.pi * f * _RD.uniform(.985, 1.015) * t + _RD.uniform(0, 6))) for f in (2054, 3046, 3696, 5228, 5402, 8001)) / 6; s = loc(s + .7 * _RD.normal(0, 1, len(t)), 6200, 13500, 3)
+    return ra(dinh(s * np.exp(-t * (11 if mo else _RD.uniform(48, 70))) * np.minimum(1, t / .0007), .45 + .55 * nang), .01)
+def choi2(d=.20, nang=.6):
+    """Chổi quét mặt trống: "xoẹt" rồi chạm."""
+    t = T_(d); r = _RD.normal(0, 1, len(t)); q = np.minimum(1, t / .035) * np.exp(-t * 17); return ra(dinh(loc(r, 1500, 8000) * q + .5 * loc(r, 350, 1600) * np.exp(-t * 60), .5 + .5 * nang), .02)
+def vo2(nguoi=6, nang=.8):
+    """Vỗ tay tập thể: mỗi người một chất tay và lệch vài mili giây; trả về (2, n)."""
+    t = T_(.26); o = np.zeros((2, len(t)))
+    for _ in range(nguoi):
+        c = _RD.uniform(850, 2100); i = int(abs(_RD.normal(0, .009)) * SR); x = loc(_RD.normal(0, 1, len(t) - i), c * .62, c * 1.9) * np.exp(-t[:len(t) - i] * _RD.uniform(45, 80)); p = _RD.uniform(-.7, .7); o[0, i:] += x * (1 - p); o[1, i:] += x * (1 + p)
+    return o / (np.abs(o).max() + 1e-9) * (.5 + .5 * nang)
+
+
+# ------------------------------------------------------------------ phòng vang: phản xạ sớm + mạng trễ hồi tiếp 8 đường (FDN)
+PHONG = dict(bep=(.45, 5200, .55, 1.0), san=(.65, 6000, .35, 1.4), hoi_truong=(1.5, 5000, .22, 2.2))      # T60 giây, tắt dải cao, phần phản xạ sớm, cỡ phòng
+def ir_phong(kieu='san'):
+    """Đáp ứng phòng hai kênh, dài đúng T60. Làm một lần rồi nhớ."""
+    if kieu in _VANG: return _VANG[kieu]
+    t60, cao, som, co = PHONG[kieu]; n = int((t60 * 1.15 + .06) * SR); r = np.random.default_rng(77); D = (np.array([1021, 1237, 1429, 1583, 1777, 1949, 2131, 2347]) * co ** .5).astype(int); H = np.array([[1]])
+    for _ in range(3): H = np.block([[H, H], [H, -H]])
+    H = H / np.sqrt(8); g = 10 ** (-3 * D / SR / t60); a = np.exp(-2 * np.pi * cao / SR); X = np.zeros((8, n + D.max() + 1)); X[:, 0] = r.choice([-1, 1], 8); z = np.zeros((8, 1)); B = D.min(); Y = X.copy()
+    for i in range(0, n, B):
+        j = min(n, i + B); y = np.stack([Y[q, max(0, i - D[q]):max(0, j - D[q])] if i - D[q] >= 0 else np.r_[np.zeros(min(j - i, D[q] - i)), Y[q, 0:max(0, j - D[q])]] for q in range(8)])
+        y, z = sg.lfilter([1 - a], [1, -a], y, axis=1, zi=z); Y[:, i:j] = X[:, i:j] + H @ (y * g[:, None])
+    w = Y[:, :n]; o = np.stack([(w * np.array([1, -1, 1, 1, -1, 1, -1, 1])[:, None]).sum(0), (w * np.array([1, 1, -1, 1, 1, -1, -1, -1])[:, None]).sum(0)]); o[:, 0] = 0; o = np.stack([loc(c, 260, 9000) for c in o]); o /= np.sqrt((o ** 2).sum(1).mean())
+    e = np.zeros((2, n))
+    for c in (0, 1):
+        for tt in np.sort(r.uniform(.006, .045 * co ** .5, 9)): e[c, int(tt * SR)] += r.choice([-1, 1]) * (.012 / (tt + .008))
+    e = np.stack([loc(c, 200, 7500) for c in e]); e /= np.sqrt((e ** 2).sum(1).mean()); _VANG[kieu] = o * (1 - som) + e * som; return _VANG[kieu]
+
+
+# ------------------------------------------------------------------ bộ phối cuối dùng chung cho mọi tập
+def _db(x): return 10 ** (x / 20)
+def _tron(g, vao=.03, ra_=.25):
+    """Làm mềm đường tăng giảm âm lượng (mỗi điểm 5 ms): hạ TRƯỚC tiếng cần nhường, trả lại từ từ."""
+    k = max(1, int(vao / .005)); g = np.minimum.reduce([np.roll(np.pad(g, (0, k), 'edge'), -i)[:len(g)] for i in range(k + 1)]); a = np.exp(-.005 / ra_); o = g.copy()
+    for i in range(1, len(g)): o[i] = min(g[i], 1 - (1 - o[i - 1]) * a)
+    return sg.filtfilt(np.ones(5) / 5, 1, o, padtype='constant') if len(o) > 20 else o
+def _muc5(x, cua=.05):
+    """Độ to từng 5 ms sau loa điện thoại (dB), cửa sổ `cua` giây."""
+    import do_loa_dien_thoai as DL
+    from scipy.ndimage import uniform_filter1d as uf
+    y = uf(DL.k_loc(DL.loa(x)) ** 2, int(cua * SR))[::int(.005 * SR)]; return 10 * np.log10(np.maximum(y, 1e-10))
+def gioi_han(o, tran=-2.2, nhin=.004):
+    """Chặn đỉnh nhìn trước 4 ms, tính cả đỉnh giữa hai mẫu (đo ở 4 lần tần số lấy mẫu)."""
+    from scipy.ndimage import minimum_filter1d as mf1, uniform_filter1d as uf
+    p = np.abs(sg.resample_poly(o, 4, 1, axis=1)).max(0)[:o.shape[1] * 4].reshape(-1, 4).max(1); L = _db(tran - .15); g = np.minimum(1, L / (p + 1e-9)); k = int(nhin * SR); g = uf(uf(mf1(g, 2 * k + 1), k), k); return o * g
+CAN = dict(nhac=0., bass=-10., trong=-8., giong=2.)     # mức mỗi kênh so với kênh nhạc, đo SAU loa điện thoại (LU). Bài Tiệc âm nhạc: trống -11, bass -25 (loa nhỏ không nghe ra)
+def phoi_cuoi(m, muc=None, phong='san', vang=.5, kick_moc=(), bom=.25, noi=7.0, noi_giong=5.0, ha=10.0, nin=(), chat=-6.5, dich=-14.0, tran=-2.2, can=True, can_sfx=8.0, bao=False):
+    """Bộ phối cuối cân theo loa điện thoại. m: Ban, hoặc dict {'trong','bass','nhac','giong','sfx': mảng (2, n)}. Trả về (2, n) đúng `dich` LUFS, đỉnh thật ≤ `tran` dBTP (-2,2: nén AAC làm đỉnh vọt thêm khoảng 1 dB).
+    1 Bè trầm thêm nhánh hoạ âm 250–1000 Hz (dừng ở đó để không chen vào giai điệu) (bão hoà lệch) cho loa nhỏ. 2 can: tự kéo các kênh về mức CAN (tối đa ±8 dB), đo sau loa; muc: chỉnh thêm từng kênh (hệ số).
+      can_sfx: tiếng động lớn nhất của tập được đặt cao hơn mức nhạc thường bấy nhiêu LU (None: giữ nguyên).
+    3 Tiếng động (kênh sfx) được nhường chỗ: nhạc hạ xuống 30 ms TRƯỚC tiếng lớn cho tới khi tiếng đó nổi hơn nhạc `noi` LU, hạ tối đa `ha` dB, trả lại trong 0,25 s. Giọng tương tự với `noi_giong`.
+      nin: các giây có cú gây cười lớn: nhạc nín 0,14 s ngay trước cú đó (hạ thêm 14 dB) để tai đang trống thì tiếng tới.
+    4 Vang bằng phòng `phong` ('bep' | 'san' | 'hoi_truong'), nhỏ hơn âm khô. 5 Chỉnh sáng tối về `chat` dB (dải 2,5–5 kHz so với 500–2000 Hz sau loa; bài Tiệc âm nhạc là -5; -6,5 chừa thêm chỗ cho lời, cảnh nhạc không lời có thể đặt -5). 6 Chặn đỉnh, đưa về `dich`."""
+    import do_loa_dien_thoai as DL
+    K = {q: v.copy() for q, v in (m.k if isinstance(m, Ban) else m).items()}; n = next(iter(K.values())).shape[1]; gui = m.gui.copy() if isinstance(m, Ban) else np.zeros((2, n)); muc = muc or {}; ghi_ = {}
+    [K.setdefault(q, np.zeros((2, n))) for q in ('trong', 'bass', 'nhac', 'giong', 'sfx')]; co = {q: np.abs(v).max() > 1e-6 for q, v in K.items()}
+    if co['bass']:
+        b = K['bass'] / (np.percentile(np.abs(K['bass']), 99.5) + 1e-9); z = np.stack([loc(np.tanh(2.6 * c + .4) - np.tanh(.4), 250, 1000) for c in b]); K['bass'] += .4 * z * np.sqrt((K['bass'] ** 2).sum() / ((z ** 2).sum() + 1e-9))
+    if co['sfx']:                                                                       # nén mềm đỉnh nhọn của tiếng động: cùng đỉnh nhưng đặc hơn
+        x = K['sfx']; c = .55 * np.abs(x).max(); K['sfx'] = np.where(np.abs(x) > c, np.sign(x) * (c + .55 * c * np.tanh((np.abs(x) - c) / (.55 * c))), x)
+    if kick_moc:
+        g = np.ones(n); L = int(.20 * SR); dd = 1 - bom * (1 - np.arange(L) / L) ** 1.3
+        for t in kick_moc: i = int(t * SR); j = min(n, i + L); g[i:j] = np.minimum(g[i:j], dd[:j - i]) if i < n else 0
+        K['bass'] *= g; K['nhac'] *= .5 + .5 * g
+    ref = DL.lufs(DL.loa(K['nhac'])) if co['nhac'] else -20.
+    for q in K:
+        if can and co[q] and q in CAN: x = np.clip(ref + CAN[q] - DL.lufs(DL.loa(K[q])), -8, 8); K[q] *= _db(x); ghi_['can_' + q] = round(float(x), 1)
+        K[q] *= muc.get(q, 1.0)
+    nen = K['nhac'] + K['bass'] + K['trong']; Ln = _muc5(nen, .30); g = np.zeros(len(Ln)); to = np.percentile(Ln, 60)
+    if co['sfx'] and can_sfx is not None: x = float(np.clip(to + can_sfx - _muc5(K['sfx'], .2).max(), -5, 8)); K['sfx'] *= _db(x); ghi_['can_sfx'] = round(x, 1)
+    for q, x, nguong in (('sfx', noi, -14.), ('giong', noi_giong, -14.)):                 # tiếng càng lớn nhạc càng nhường: tiếng nhỏ chỉ cần nổi hơn 0,3 × x
+        if co[q]: Lq = _muc5(K[q], .06); y = np.clip((Lq - to - nguong) / 10, .3, 1); g = np.maximum(g, np.where(Lq > to + nguong, np.clip(Ln + x * y - Lq, 0, ha * y), 0))
+    for t in nin:
+        i = int(t / .005); g[max(0, i - 28):i] = 14; a, b = max(0, int((t - .10) * SR)), int((t - .002) * SR)                 # tiếng dâng trong kênh sfx cũng nín 0,1 s rồi mở lại đúng lúc va
+        if b > a: q = np.full(b - a, _db(-16)); f = min(len(q), int(.02 * SR)); q[:f] = np.linspace(1, _db(-16), f); K['sfx'][:, a:b] *= q
+    g = _tron(_db(-g)); ghi_['ha_sau_nhat'] = round(float(20 * np.log10(g.min())), 1); G = np.interp(np.arange(n), np.arange(len(g)) * int(.005 * SR), g)
+    giua = np.stack([loc(loc(c, 350, None, 1), None, 5200, 1) for c in nen]); kho = nen * (.35 + .65 * G) + giua * (G - (.35 + .65 * G)); kho = kho + K['giong'] + K['sfx']                          # dải giữa nhường nhiều, trầm và rất cao nhường ít
+    ir = ir_phong(phong); wet = np.stack([sg.fftconvolve(gui[c] * (.4 + .6 * G) + .10 * (K['nhac'][c] + K['giong'][c]), ir[c])[:n] for c in (0, 1)]); o = kho + vang * wet
+    o = np.stack([loc(c, 32) for c in o]); e = np.sqrt(sg.lfilter([1 - .99985], [1, -.99985], (o ** 2).mean(0))) + 1e-6; th = np.percentile(e, 80); o = o * np.minimum(1, (th / e)) ** .18            # dính nhẹ, tỉ lệ khoảng 1,2 : 1
+    for _ in range(2):
+        L = DL.loa(o); f, Q = sg.welch(L, SR, nperseg=4096); x = chat - 10 * np.log10(Q[(f >= 2500) & (f < 5000)].sum() / Q[(f >= 500) & (f < 2000)].sum()); x = float(np.clip(x, -5, 5)); o = np.stack([sg.sosfilt(DL.bq('dinh', 3400, x, .75), c) for c in o]); ghi_['sang'] = round(ghi_.get('sang', 0) + x, 1)
+    d0 = np.abs(o).max(); l0 = DL.lufs(o)
+    L = _db(tran); u = o * _db(dich - DL.lufs(o)); v = np.abs(u); o = np.where(v > .7 * L, np.sign(u) * (.7 * L + .75 * L * np.tanh((v - .7 * L) / (.75 * L))), u)      # bo tròn đỉnh rất ngắn trước, để bộ chặn đỉnh khỏi kéo cả nền nhạc xuống
+    ghi_['bo_dinh_%'] = round(float((v > .9 * L).mean() * 100), 2)
+    for _ in range(4): t_ = o * _db(dich - DL.lufs(o)); o = gioi_han(t_, tran)
+    ghi_['chan_dinh'] = round(float(20 * np.log10(np.abs(o).max() / d0) - (dich - l0)), 1)
+    k = int(.004 * SR); o[:, -k:] *= np.linspace(1, 0, k); o[:, :66] *= np.linspace(0, 1, 66)
+    if bao: print('phoi_cuoi:', ghi_)
+    return o
