@@ -458,9 +458,9 @@ Hai dấu riêng tự soạn, lặp lại qua các tập để người xem nh�
 - **Thẻ điền chỗ trống** `o_trong`: "Ai cũng ____ TRỪ TUI!" ở 3 giây cuối, để người xem có cớ bình luận. Dùng thay thẻ "Theo dõi", không để hai thẻ cùng lúc.
 ```python
 import trend_rieng as TR                                                           # cần NC.bat_hinh_moi(HN) trước (mục 3m)
-b = (T - t0) / PH; p = TR.tru_tui(b, 'khoe'); D.ve(c, 'gao', x, y, s, p, *TR.mat_tru_tui(b, 'khoe'), ('non',), T); TR.tay_chi(c, 'gao', x, y, s, p, b)   # nhân vật nào của dieu_nhay cũng được
+b = (T - t0) / PH; p = TR.tru_tui(b, 'khoe'); D.ve(c, 'gao', x, y, s, p, *TR.mat_tru_tui(b, 'khoe'), ('non',), T); TR.tay_chi(c, 'gao', x, y, s, p, b)   # dùng cho gao, nep, caphe, muoi (muối: ruong_muoi.muoi)
 TR.chu_tru_tui(c, T, t0, PH, 'NGỦ', "Everybody's asleep…", y=296)                  # chữ bật theo phách (gọi trong lớp chữ)
-img = TR.canh_ba_mat(T, (t1, t2, t3, het), vat=ham_ve_do_an)                       # trọn khung
+img = TR.canh_ba_mat(T, (t1, t2, t3, het), vat=ham)      # trọn khung; def ham(c, x, y, s, u, n): vẽ bạn chìa đồ ăn, u 0→1 đưa vào, n = 1 còn xụ, 2 hết giận
 TR.lo_im(m, t0, PH); TR.nhac_tru_tui(m, t0, PH, 'khoe'); TR.nhac_ba_mat(m, moc)    # lo_im gọi TRƯỚC, sau khi đã xếp xong nhạc nền
 ```
 - `TR.GAM` dời giọng câu nhạc cho hợp tập. Tiếng "TUI!" lấy từ file giọng NGOÀI kho nếu có, không có thì hát tổng hợp.

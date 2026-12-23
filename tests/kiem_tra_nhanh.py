@@ -386,7 +386,7 @@ except Exception as e:
 
 # Trend riêng của Hạt Gạo (24/12)
 try:
-    import trend_rieng as TR, nhac_nhay as NN, dieu_nhay as DN
+    import trend_rieng as TR, nhac_nhay as NN, dieu_nhay as DN, ruong_muoi as RM_
     NC.bat_hinh_moi(bat=False)
     try: TR.mat_tru_tui(0); raise AssertionError('chưa bật hình mới mà không báo')
     except RuntimeError: pass
@@ -394,9 +394,13 @@ try:
     for kieu_ in ('khoe', 'xiu'):
         ds_ = [TR.tru_tui(b_, kieu_) for b_ in (0.9, 1.9, 2.9, 4.5)]; assert len({(round(p_['rot'], 2), round(p_['sq'], 2)) for p_ in ds_}) == 4, f'{kieu_}: bốn dáng phải khác nhau'
         assert all(abs(q_) < 200 for i_ in range(130) for v_ in [TR.tru_tui(i_ / 20 - 1, kieu_)] for t_ in v_['tay'] for q_ in t_), 'tay bay khỏi người'
-        for loai_ in ('gao', 'nep', 'caphe'):
-            anh_ = _ve(lambda c: (DN.ve(c, loai_, 540, 1300, 300, ds_[3], *TR.mat_tru_tui(4.5, kieu_)), TR.tay_chi(c, loai_, 540, 1300, 300, ds_[3], 4.5, kieu_)))
+        for loai_ in ('gao', 'nep', 'caphe', 'muoi'):
+            anh_ = _ve(lambda c: ((DN.ve if loai_ != 'muoi' else lambda c, _, *a: RM_.muoi(c, *a))(c, loai_, 540, 1300, 300, ds_[3], *TR.mat_tru_tui(4.5, kieu_)), TR.tay_chi(c, loai_, 540, 1300, 300, ds_[3], 4.5, kieu_)))
             assert (anh_ > 0).sum() > 5000, f'{loai_} không vẽ được điệu bộ'
+    try: _ve(lambda c: TR.tay_chi(c, 'trau', 540, 1300, 300, ds_[3], 4.5)); raise AssertionError('trâu phải báo lỗi')
+    except ValueError: pass
+    chu_ = _ve(lambda c: TR.chu_tru_tui(c, 3.0, 0, .5, 'ĐƯỢC NGHỈ HỌC THÊM', 'x', giu=9)).reshape(1920, 1080, 4); assert not chu_[:, :60].any() and not chu_[:, -60:].any(), 'chữ dài tràn khung'
+    goi_ = []; TR.canh_ba_mat(2.45, (1.0, 1.75, 2.5, 4.0), vat=lambda c, x, y, s, u, n: goi_.append(n)); TR.canh_ba_mat(3.0, (1.0, 1.75, 2.5, 4.0), vat=lambda c, x, y, s, u, n: goi_.append(n)); assert goi_ == [1, 2], goi_
     moc_ = (1.0, 1.75, 2.5, 4.0); mau_ = [TR.canh_ba_mat(t_, moc_)[5, 5].astype(int) for t_ in (1.4, 2.1, 3.2)]
     assert min(_np.abs(mau_[i_] - mau_[j_]).sum() for i_, j_ in ((0, 1), (0, 2), (1, 2))) > 60, 'ba mặt phải ba màu nền khác nhau'
     assert (_ve(lambda c: TR.o_trong(c, 1.0, 0, 3)) > 0).sum() > 100000 and not _ve(lambda c: TR.o_trong(c, 4.0, 0, 3)).any(), 'thẻ điền chỗ trống'
@@ -407,7 +411,7 @@ try:
         assert im_ == 0 and all(_np.isfinite(k_).all() for k_ in m_.k.values()) and _np.abs(m_.k['giong']).max() > .05, 'nhạc trend khi không có file giọng'
     finally:
         NN.GIONG = giu
-    print('  OK  trend_rieng: hai kiểu TRỪ TUI, ba nhân vật, ba mặt, thẻ điền chỗ trống, nhạc chạy được khi không có file giọng')
+    print('  OK  trend_rieng: hai kiểu TRỪ TUI, bốn nhân vật, ba mặt, thẻ điền chỗ trống, nhạc chạy được khi không có file giọng')
 except Exception as e:
     loi.append(f'trend_rieng: {e}')
     print(f'  LỖI trend_rieng: {e}')

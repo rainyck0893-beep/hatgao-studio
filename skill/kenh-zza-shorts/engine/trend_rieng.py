@@ -20,6 +20,7 @@ from core import rgb, rrect, ease, lerp, ghi_hop_chu, W, H
 from nang_cap import INK, _el, HINH
 
 FONT = 'Montserrat'
+NHAN_VAT = ('gao', 'nep', 'caphe', 'muoi')      # có hai tay hai bên thân; trâu, vịt, gà… thì tay không đặt đúng chỗ
 kep = lambda x, a=0.0, b=1.0: min(b, max(a, x))
 def _bat(x, s=2.2): x = kep(x) - 1; return 1 + (s + 1) * x ** 3 + s * x ** 2      # bật quá đà rồi về
 
@@ -73,6 +74,7 @@ def ban_tay(c, x, y, r, ang, kieu='chi', mau=INK, nguoc=False):
 
 def tay_chi(c, loai, x, y, s, p, b, kieu='khoe', co=8.6):
     """Vẽ bàn tay lên hai đầu tay của tư thế p. Gọi NGAY SAU D.ve (hoặc ruong_muoi.muoi) cùng x, y, s, p."""
+    if loai not in NHAN_VAT: raise ValueError(f'điệu bộ TRỪ TUI chỉ dùng cho {NHAN_VAT}, không có {loai!r}')
     if b < -.2: return
     n = min(3, int(max(0, b))); r = co * s / 100 * (.92 if kieu == 'xiu' else 1)
     for i, sd in enumerate((-1, 1)):
@@ -98,10 +100,11 @@ def chu_tru_tui(c, T, t0, PH, lam, en1, en2='EXCEPT ME!', kieu='khoe', giu=2.0, 
     if not -.02 <= b <= het: return
     x = 500; xi = kieu == 'xiu'; mau = '#cfe3ff' if xi else mau
     c.save(); s = .85 + .15 * _bat(b / .35); c.translate(x, y); c.scale(s, s); c.rotate(-.02)
+    c.select_font_face(FONT, 0, 1); c.set_font_size(118); co = 118 * min(1, 700 / max(1, c.text_extents(lam + '…')[4]))      # chữ dài thì tự nhỏ lại cho vừa khung
     w0 = _chu(c, 'Ai cũng', 0, 0, 88); s2 = _bat((b - .5) / .35); c.restore()
     hop = [x - 300, y - 80, x + 300, y + 40]
     if b >= .5:
-        c.save(); c.translate(x, y + 118); c.scale(max(.02, s2), max(.02, s2)); c.rotate(.012); w1 = _chu(c, lam + '…', 0, 0, 118, mau); c.restore(); hop[0], hop[2], hop[3] = min(hop[0], x - w1 / 2 - 12), max(hop[2], x + w1 / 2 + 12), y + 150
+        c.save(); c.translate(x, y + 118); c.scale(max(.02, s2), max(.02, s2)); c.rotate(.012); w1 = _chu(c, lam + '…', 0, 0, co, mau); c.restore(); hop[0], hop[2], hop[3] = min(hop[0], x - w1 / 2 - 12), max(hop[2], x + w1 / 2 + 12), y + 150
         c.save(); c.translate(x, y + 176); _chu(c, en1, 0, 0, 36, '#ffffff', '#5a2410', .24); c.restore(); hop[3] = y + 190
     if b >= 2:
         s3 = _bat((b - 2) / .3, 2.6); c.save(); c.translate(x - 180, y + 372); c.scale(max(.02, s3), max(.02, s3)); c.rotate(-.05); _chu(c, 'TRỪ', 0, 0, 128, '#ffffff', '#a3182a'); c.restore(); hop[3] = y + 392
@@ -147,7 +150,7 @@ def _dau_hieu(c, n, x, y, s, t, v):
         for i in range(7): q = (t * 1.7 + i * .37) % 1; xx = x + s * (-.42 + .14 * i); c.move_to(xx, yy + s * (.12 + .55 * q)); c.line_to(xx - 5, yy + s * (.22 + .55 * q)); c.set_source_rgba(.90, .96, 1, .9 * (1 - q)); c.set_line_width(7); c.set_line_cap(1); c.stroke()
         for dx, dy, r in ((-.34, .02, .15), (-.12, -.08, .21), (.14, -.05, .19), (.36, .03, .14), (0, .05, .2)): _el(c, x + dx * s, yy + dy * s, r * s, r * s * .8); c.set_source_rgba(.86, .90, .98, 1); c.fill()
     else:
-        for i in range(9): a = i * 2 * math.pi / 9 + t * .9; d = s * (.95 + .10 * math.sin(t * 9 + i)); q = s * .055 * (1 + .4 * math.sin(t * 11 + 2 * i)); _sao4(c, x + d * math.cos(a), y - .55 * s + d * math.sin(a) * 1.15, q * 2.0)
+        for i in range(9): a = i * 2 * math.pi / 9 + t * .9; d = s * (.95 + .10 * math.sin(t * 9 + i)); q = s * .055 * (1 + .4 * math.sin(t * 11 + 2 * i)); yy = y - .55 * s + d * math.sin(a) * 1.15; yy > 580 and _sao4(c, x + d * math.cos(a), yy, q * 2.0)      # chừa chỗ cho chữ phía trên
 
 
 def _sao4(c, x, y, r):
@@ -163,7 +166,7 @@ def _am(c, bao=1.32, am=(1.10, 1.02, .90)):
 
 
 def ve_ba_mat(c, T, moc, vat=None, loai='gao', pk=('non',), chu=BA_MAT, s=560, x=520, y=1640):
-    """Cảnh BA MẶT trọn khung. moc = (t0, t1, t2, hết): giây đập của ba mặt. vat(c, x, y, s, u): đồ vật làm hết giận, u 0..1 đưa vào khung TRƯỚC t2 nửa phách (người xem phải thấy lý do)."""
+    """Cảnh BA MẶT trọn khung. moc = (t0, t1, t2, hết): giây đập của ba mặt. vat(c, x, y, s, u, n): hàm vẽ thứ làm hết giận, u 0..1 đưa vào khung TRƯỚC t2 0,36 giây (người xem phải thấy lý do), n = 1 lúc còn xụ, 2 lúc đã hết giận; (x, y) chân và s cỡ của nhân vật."""
     _can_hinh_moi(); n = 0 if T < moc[1] else 1 if T < moc[2] else 2; v = T - moc[n]; bc, vi, en, (a, b) = chu[n]; k = _bat(v / .2, 3.0); e = math.exp(-v * 7)
     _tia(c, x, y - s * .75, T, a, b, toc=(.9, .15, .5)[n])
     p = (D.P(sq=1.04 + .02 * math.sin(T * 40) - .12 * e, rot=.02 * math.sin(T * 47), tay=((-47, 22), (47, 22)), chan=((-20, 0), (20, 0)), ndy=-6 * abs(math.sin(T * 23))),
