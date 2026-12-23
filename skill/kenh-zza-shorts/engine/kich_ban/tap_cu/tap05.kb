@@ -1,0 +1,49 @@
+# Ghi từ mã ep05_noel.py và khung hình của video HatGao_Tap05.mp4 (mỗi 0,5 giây).
+# Trái gòn nâu treo trên cây có mặt trong hầu hết khung hình, máy không nhấn riêng vào nó trước 20,2 giây.
+tap: 5
+ten: Noel miền Tây không có tuyết
+dai: 30
+muon: Hạt Gạo muốn chờ được tuyết rơi ở miền Tây
+dang_le: đáng lẽ miền Tây chỉ có nắng, chờ tới chiều vẫn không có tuyết
+nhung: nhưng trái gòn nứt, bông trắng bay đầy sân như tuyết
+vat_quen: sân nhà lá lúc hoàng hôn
+la: bông trắng bay rơi khắp sân như tuyết
+can_tap_truoc: khong
+kieu_moc: chop_truoc_tua_lai
+kieu_dinh: no
+kieu_chot: ai_ngo
+noi_truoc:
+noi_sau:
+---
+0.0 | MOC | Hạt Gạo, Hạt Nếp | sân nhà lá lúc hoàng hôn, bông trắng bay khắp nơi, hai bạn nhảy múa giơ tay, Hạt Gạo mắt ngôi sao | Noel miền Tây… có tuyết thiệt hả?! / TUYẾT!!! | tiếng vút, tiếng reo |  | may=trung; den=2.5
+2.4 | TUA |  | nháy trắng, cảnh tối đi, mọi chuyển động chạy ngược | Khoan! Tua lại sáng hôm đó… / TUA LẠI | tiếng trượt, tiếng bụp |  | may=trung; den=4.0
+4.0 | CANH | Hạt Gạo | buổi sáng, sân nhà lá, trái gòn nâu treo trên cành góc phải; Hạt Gạo há miệng, tấm thiệp phóng to bên cạnh |  | tiếng vút | RỒI | may=trung; khong_chu=1; cai=trái gòn
+4.1 | CAI | Hạt Gạo | mắt thành ngôi sao nhìn thiệp có người tuyết, cây thông | Thiệp Noel có tuyết trắng… đẹp quá trời! | tiếng ting | RỒI | may=trung; den=6.0
+6.0 | MUON | Hạt Gạo | nhảy bật lên giơ hai tay, tấm thiệp văng ra xoay tròn | Hạt Gạo quyết chờ tuyết rơi ở miền Tây! / QUYẾT RỒI! | tiếng bụp | VÌ VẬY | may=trung; den=8.0
+6.3 | PHAN | Hạt Nếp | bước vào từ bên phải, nhìn Hạt Gạo |  |  | RỒI | may=trung; khong_chu=1
+6.6 | HAU | Hạt Gạo | đáp xuống đất, bụi bay, cảnh rung nhẹ |  | tiếng thịch | RỒI | may=trung; muc=1; khong_chu=1
+7.0 | PHAN | Hạt Nếp | đứng nhìn, dấu hỏi hiện trên đầu | ? | tiếng ting | VÌ VẬY | may=trung; den=8.0
+8.0 | THU1 | Hạt Gạo | ngồi bệt xuống sân chờ, Hạt Nếp đứng cạnh, ông mặt trời cười trên cao |  | tiếng vút nhẹ | VÌ VẬY | may=trung; cach=ngồi chờ tuyết
+8.1 | NHUNG |  |  | Chờ hoài… chờ hoài… chỉ có nắng chang chang! |  | NHƯNG | den=14.0
+10.0 | PHAN | Hạt Gạo | hết cười, cau mày, miệng méo, máy lùi ra xa |  |  | VÌ VẬY | may=trung; khong_chu=1; phan=1
+10.5 | HAU | Hạt Gạo, Hạt Nếp | mồ hôi nhỏ giọt trên đầu hai bạn |  |  | VÌ VẬY | may=trung; khong_chu=1
+10.8 | HAU |  |  | NÓNG QUÁ! | tiếng xèo, tiếng bụp | VÌ VẬY | den=12.3
+12.0 | PHAN | Hạt Gạo, Hạt Nếp | mắt lừ đừ, người xẹp xuống một chút, máy tiến gần |  | tiếng trượt | VÌ VẬY | may=trung; khong_chu=1; phan=1
+14.0 | THU2 | Hạt Nếp | chạy vào từ bên phải cầm ly đá bào, Hạt Gạo nhảy mừng | Tung đá bào lên… làm tuyết nhân tạo! | tiếng vút | VÌ VẬY | may=trung; den=16.1; cach=tung đá bào; co_che=dung_nham
+15.3 | HAU | Hạt Gạo | giơ hai tay, đá bào từ ly bay tung lên trời |  | tiếng vút | VÌ VẬY | may=toan; khong_chu=1; tu_gay=1
+15.8 | HAU |  | các viên đá nhỏ dần rồi biến mất, giọt nước rơi xuống |  |  | NHƯNG | may=trung; khong_chu=1
+16.1 | HAU |  |  | …tan thành nước hết trơn! |  | VÌ VẬY | den=18.0
+16.3 | HAU | Hạt Gạo | nước dội trúng người, ướt sũng, nón lệch, mắt tròn, vũng nước dưới chân, cảnh rung nhẹ | ƯỚT NHẸP! | tiếng ting, tiếng thịch | VÌ VẬY | may=trung; muc=1; den=17.8; tu_gay=1; phan=1; khong_chu=1
+16.4 | PHAN | Hạt Nếp | nhắm mắt cười, vẫy tay bên cạnh |  |  | VÌ VẬY | may=trung; khong_chu=1
+18.0 | CANH | Hạt Gạo, Hạt Nếp | hoàng hôn, Hạt Gạo ngồi cau mày, Hạt Nếp đứng ngủ gật, chữ z bay lên |  |  | RỒI | may=trung; khong_chu=1
+18.1 | LANG |  |  | Chiều rồi… vẫn chẳng có tuyết… |  | RỒI | den=20.5
+20.2 | HAU |  | vệt gió thổi ngang, máy lùi và lia sang cây gòn | Gió chiều thổi… trái gòn nứt bung bông trắng! | tiếng vút | RỒI | may=trung; den=24.0
+21.0 | DINH |  | cả cây trái gòn cùng nứt, bông trắng bung ra, cảnh rung | BỤP! | tiếng nứt, tiếng bụp, tiếng thịch | VÌ VẬY | may=trung; muc=3; den=22.2; khong_chu=1; tra=trái gòn
+21.3 | PHAN | Hạt Gạo, Hạt Nếp | Hạt Gạo há miệng chữ O nhướng mày, Hạt Nếp mở mắt thức dậy |  |  | VÌ VẬY | may=trung; khong_chu=1; phan=1
+21.6 | LAT |  | bông gòn trắng bay rơi khắp sân như tuyết |  |  | VÌ VẬY | may=trung; khong_chu=1
+22.2 | PHAN | Hạt Gạo | mắt thành ngôi sao, cười to, giơ hai tay, máy tiến gần |  |  | VÌ VẬY | may=trung; khong_chu=1; phan=1
+22.5 | PHAN | Hạt Gạo |  | TUYẾT?! | tiếng ting, tiếng bụp | VÌ VẬY | den=24.0
+24.0 | VONG | Hạt Gạo, Hạt Nếp | hai bạn nhảy múa giữa bông trắng, giống khung đầu |  | tiếng vút | RỒI | may=trung; khong_chu=1; co_che=goi_lai
+24.1 | CHOT |  |  | Tuyết miền Tây là… bông gòn nè! |  | RỒI | den=27.1
+24.5 | PHAN |  | pháo giấy bay | NOEL VUI VẺ! | kèn mừng, tiếng reo | RỒI | may=trung; den=26.5
+27.0 | HOI |  |  | Noel chỗ bạn có lạnh không? Bình luận nhé! Theo dõi để xem tập sau! | tiếng bụp |  | den=30.0

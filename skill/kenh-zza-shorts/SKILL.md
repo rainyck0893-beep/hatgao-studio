@@ -410,7 +410,26 @@ Lý do: người xem nghe bằng loa điện thoại, loa này gần như không
 - **Tập dùng `am_thanh_lop.py`:** thêm dòng `PHOI_AM = 'day'` trong file tập là dùng bộ phối cuối này; bỏ trống thì như cũ. Thử trên trọn Tập 9 (30 giây, ghép 16 giây): -14,0 LUFS, kiểm duyệt tự động 5,0; năm cú gây cười nổi hơn nền 9–17 LU, cú lúc nhạc đang chạy (8,7 s) từ +6,5 lên +9,1 LU, nhưng cú đã có `LANG` tắt nhạc trước thì không hơn bản cũ. Vậy dùng khi nhạc chạy liền; tiếng to thì đổi `bom` thành `l_am` hoặc `l_tom`.
 - **Chọn khi nào:** cú ẦM nhiều lớp thắng rõ bản cũ (chấm mù 8,0–8,5 so với 4,5–5,5), nên dùng cho mọi tập. Nhạc cụ dày thì hoà bản cũ (7,5 so với 7,0–8,0): đầy và sáng hơn nhưng giai điệu chìm hơn, không cần làm lại bài cũ. Chưa ai nghe bằng tai.
 - **Nhạc Tập 12:** `python3 nhac_tap12.py 1|2|3 ra.wav`; thêm tiếng động và giọng vào cùng bản phối: `m, moc = T12.bai1(); m.them('sfx', A2.l_am(), 14.0); o = NN.phoi_cuoi(m, nin=(14.0,), **T12.PHOI[1])`. Bài 1 đàn xếp 14 khung/phách, bài 2 funk 18 khung/phách, bài 3 xe đẩy 15 khung/phách; đoạn B của cả ba chừa chỗ cho lời. Anh Minh chọn bài thì theo Bảng giao việc hoặc Hướng dẫn Duet.
+- **Bài 3 xếp sẵn cho Tập 12** (anh Minh chọn bài 3 tối 23/12): `nhac_ep12.py`, 31 giây, im hẳn ở 13,7–14,8 và 16,3–16,9 theo kịch bản. `import nhac_ep12 as E12; m = E12.ban(); m.them('sfx', A2.l_am(), 16.9); NN.ghi(E12.phoi(m), 'nhac.wav')`. Đổi mốc truyện thì truyền `E12.ban(im=((…, …),))` và `E12.phoi(m, nin=(…,))`.
 - **Mẫu 5 giây:** `thu_nghiem/xuong_24_12/mau_am_day.py` ghép vào hình của `mau_muoi_bien`: cú DẬM nổi hơn nhạc +9,4 LU, cách ghép cũ +2,1 LU.
+
+## 3l. Chấm kịch bản trước khi dựng, đồ vẽ Tập 12 (Lớp kịch bản 23/12) – `engine/kich_ban/`, `engine/do_ve_tap12.py`
+
+Quản lý kênh dùng TRƯỚC khi dựng hình: viết truyện vào file `.kb` (cách viết: `kich_ban/DINH_DANG.md`), công cụ chấm 9 mục và chỉ chỗ sửa theo thứ tự lợi nhất. Chỉ cần Python 3, chạy dưới 1 giây. Trong `engine/kich_ban/`:
+```
+python3 cham_kich_ban.py mau > /tmp/tap14.kb                      # 1. file mẫu
+python3 cham_kich_ban.py cham /tmp/tap14.kb [b.kb c.kb]           # 2. chấm, so nhiều phương án cạnh nhau; mã thoát 1 khi có cờ đỏ
+python3 cham_kich_ban.py bang /tmp/tap14.kb                       # 3. in bảng dễ đọc
+python3 cham_kich_ban.py ma /tmp/tap14.kb --bpm 120               # 4. khung mã T, CHU, SU_KIEN bắn vào nửa phách, dán vào file tập
+python3 cham_kich_ban.py so_ban_dung /tmp/tap14.kb <video>_chu.json   # 5. dựng xong: chữ có đúng giờ, kịp đọc không
+python3 cham_kich_ban.py giu_chan 8 --du_lieu <file.json>         # 6. có số liệu: so giữ chân với tập khác ở CÙNG GIÂY
+```
+- Sửa hết cờ đỏ; từ 75 điểm thì đưa một Kiểm duyệt MỚI chấm mù cùng 2 tập cũ (8 mục, mỗi mục 1–10): giữ tay ở 0–2 giây, còn xem ở giây 5–10, buồn cười thật, bất ngờ mà hợp lý, lần đầu xem tắt tiếng có hiểu không, tính cách, kết và muốn xem lại, dựng kịp. Đưa kèm khung tranh các cảnh chính, lỗi bố cục chỉ lộ ra ở tranh.
+- **Điểm công cụ không phải điểm hay.** Nó đo cấu trúc, không đo buồn cười, và chưa chứng minh được là đoán đúng lượt xem (Tập 10 được 73 điểm mà sau 13 giờ mới 160 lượt). Cả 11 tập cũ, kể cả tập chuẩn mẫu, đều có ít nhất một cờ đỏ. Người chấm nói khác công cụ thì theo người chấm.
+- `so_ban_dung` đã thử trên bản dựng thật của Tập 9: khớp đủ 27 câu, chỉ ra 10 câu phải đọc quá 17 ký tự/giây. Nhật ký chữ chỉ tính lúc hộp chữ đã bật xong, nên giờ đo ngắn hơn khoảng 0,1–0,4 giây.
+- Kho là kho công khai: KHÔNG để kịch bản tập CHƯA ĐĂNG và số liệu kênh ở đây, chúng nằm trong `/mnt/project-files/hatgao/lop_hoc_23-12/kich_ban/`. Tập đăng xong mới thêm `.kb` của tập đó vào `kich_ban/tap_cu/`, để mục "Mới so với 3 tập trước" còn đúng.
+- **Đồ vẽ Tập 12** (`import do_ve_tap12 as V`, 2–35 mili giây mỗi lần gọi, tham số ở đầu file): `san` (sân không có nhà phía xa), `bot` (cục bột biến hình cục, nón, lu, nhà, có độ chín), `nha` (nhà lá có lò gạch: `phong` căng phồng, `dun` bột đùn, `do` vách đổ, `mai` mái bay), `vach_nam`, `banh` (ổ bánh hình nhà, `con` ăn dần), `hu_men`, `lu`, `thau`, `vun`, `khoi`. Khi vách đổ, vẽ `banh` TRƯỚC `nha`.
+- **Mẫu 5 giây:** `thu_nghiem/xuong_24_12/mau_banh_mi.py` (bột hình nón, nhà phồng, vách đổ lộ ổ bánh, nhạc bài 3, tiếng động nhiều lớp): cú vách đổ nổi hơn nhạc +8,4 LU.
 
 ## 4. Đăng video
 

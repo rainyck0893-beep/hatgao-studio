@@ -1,0 +1,56 @@
+# Ghi từ mã ep08_noel.py và khung hình của video HatGao_Tap08_30s.mp4 (mỗi 0,5 giây).
+# Tiếng của nhân vật là tiếng kêu không thành lời. Chữ "LẦN 3!" hiện ở 14,6 giây, cú lao bắt đầu ở 15,6 giây.
+tap: 8
+ten: Hạt Gạo làm ông già Noel
+dai: 30
+muon: Hạt Gạo muốn làm ông già Noel bí mật tặng quà cho Hạt Nếp
+dang_le: đáng lẽ Hạt Gạo bí mật bỏ quà vào vớ
+nhung: nhưng chính Hạt Gạo kẹt trong vớ, thành món quà
+vat_quen: chiếc vớ Noel đỏ
+la: hai cái chân thò ra khỏi miệng vớ đạp loạn
+can_tap_truoc: khong
+kieu_moc: chop_truoc_tua_lai
+kieu_dinh: ket
+kieu_chot: ai_ngo
+noi_truoc:
+noi_sau:
+---
+0.0 | MOC | Hạt Gạo | vớ Noel treo trên cọc tre, hai chân thò ra miệng vớ đạp loạn, nón Noel nằm trên miệng vớ, hộp quà bên cạnh | HẢ?! | Hạt Gạo la hoảng |  | may=toan; den=0.7; khong_chu=1
+0.5 | TUA |  | vạch trắng chạy ngang màn hình | TUA LẠI… | tiếng vút |  | may=toan; den=1.0
+1.0 | CANH | Hạt Nếp | buổi tối, Hạt Nếp đứng cạnh chiếc vớ trống đang đung đưa |  | tiếng gõ | RỒI | may=toan; khong_chu=1
+1.2 | CAI | Hạt Nếp |  | Đêm Noel, Hạt Nếp treo vớ chờ ông già Noel | tiếng gõ | RỒI | den=5.2; cai=vớ
+2.4 | CAI | Hạt Nếp | ngước nhìn chiếc vớ, mặt mong chờ | Ông già Noel ơi… cho con quà nha! | tiếng kêu "e" | RỒI | may=toan; den=4.5
+4.5 | HAU | Hạt Nếp | mắt lim dim, quay đi ra bên phải |  | tiếng ngáp | RỒI | may=toan; khong_chu=1
+5.1 | CANH | Hạt Gạo | ló ra từ bên trái, miệng chữ O, nhìn về phía chiếc vớ |  | tiếng bước chân | RỒI | may=trung; khong_chu=1
+5.6 | MUON | Hạt Gạo |  | Hạt Gạo quyết làm ông già Noel bí mật! |  | VÌ VẬY | den=9.0
+6.3 | PHAN | Hạt Gạo | nhảy lên giơ hai tay, mặt hớn hở | Ý HAY! | tiếng ting, tiếng reo | RỒI | may=trung; den=7.5
+6.9 | HAU | Hạt Gạo | nón Noel to rơi từ trên xuống chụp lên nón lá, sụp che mắt |  | tiếng bụp | RỒI | may=trung; muc=1; khong_chu=1; co_che=kich_co
+8.0 | PHAN | Hạt Gạo | đẩy nón lên, nhắm mắt cười, chống tay |  | tiếng cười khúc khích | RỒI | may=trung; khong_chu=1
+8.3 | CAI | Hạt Gạo | hộp quà xanh nơ vàng trượt vào, Hạt Gạo đứng sau hộp đẩy |  | tiếng vút | RỒI | may=trung; khong_chu=1; cai=hộp quà
+9.1 | NHUNG | Hạt Gạo | đẩy hộp quà về phía vớ, thấy hộp to ngang chiếc vớ | Nhưng hộp quà… to hơn cái vớ! | tiếng bước chân | NHƯNG | may=trung; den=11.9; co_che=kich_co
+11.2 | THU1 | Hạt Gạo | ôm hộp quà nhảy lên về phía miệng vớ | LẦN 1 | tiếng vút | VÌ VẬY | may=trung; den=12.2; cach=ôm hộp nhảy nhét
+11.7 | HAU | Hạt Gạo | hộp đụng vớ, dội ngược ra, rơi xuống đất, vớ rung | BỊCH! | tiếng bụp | NHƯNG | may=trung; muc=1; den=12.7; tu_gay=1; khong_chu=1
+12.1 | PHAN | Hạt Gạo | đứng sau hộp, xụ mặt nhìn vớ |  | tiếng kêu "e" | VÌ VẬY | may=trung; khong_chu=1; phan=1
+12.6 | THU2 | Hạt Gạo | hộp nằm trên miệng vớ, Hạt Gạo nhảy lên đứng trên hộp | LẦN 2 | tiếng vút | VÌ VẬY | may=trung; den=13.5; cach=đứng lên hộp đè
+13.0 | HAU | Hạt Gạo | vớ giãn dài xuống dưới sức nặng của hộp và Hạt Gạo |  |  | VÌ VẬY | may=trung; khong_chu=1; tu_gay=1; co_che=bien_dang
+13.2 | HAU | Hạt Gạo | vớ co lại, bắn Hạt Gạo và hộp quà văng ra hai phía, lộn vòng trên không | BOING! | tiếng bụp, la hoảng | VÌ VẬY | may=trung; muc=3; den=14.3; tu_gay=1; phan=1; khong_chu=1; co_che=vat_phan_chu
+13.8 | PHAN | Hạt Gạo | rơi ngồi phịch xuống đất, người xẹp nhẹ, nhắm chặt mắt nhăn mặt |  | tiếng bịch | VÌ VẬY | may=trung; muc=2; khong_chu=1; phan=1; co_che=nga_va
+14.5 | LANG | Hạt Gạo | đứng nhìn máy quay, gật đầu, nhắm mắt cười, máy tiến gần |  | tiếng hô | RỒI | may=trung; khong_chu=1
+14.6 | THU3 | Hạt Gạo | nón Noel sụp xuống che mắt, Hạt Gạo đẩy nón lên rồi lùi lại lấy đà | LẦN 3! |  | RỒI | may=trung; den=15.8; cach=lao đầu vào vớ; co_che=goi_lai
+15.6 | HAU | Hạt Gạo | cúi chạy tới, nón lại sụp che mắt |  | tiếng bước chân | VÌ VẬY | may=trung; khong_chu=1; co_che=goi_lai
+16.0 | HAU | Hạt Gạo | nhảy lên lộn ngược đầu xuống miệng vớ, nón Noel văng ra, mắt trợn |  | tiếng vút | VÌ VẬY | may=trung; khong_chu=1; phan=1; tu_gay=1
+16.5 | DINH | Hạt Gạo | cắm đầu vào vớ, vớ phồng lên rung bần bật, nón rơi lên miệng vớ, cảnh rung mạnh | KẸT! |  | VÌ VẬY | may=toan; muc=4; den=17.8; tu_gay=1; khong_chu=1; tra=vớ; co_che=nga_va
+16.8 | HAU | Hạt Gạo | hai chân thò khỏi miệng vớ đạp loạn, hộp quà vẫn nằm dưới đất |  |  | VÌ VẬY | may=toan; khong_chu=1; tu_gay=1
+18.0 | CANH | Hạt Gạo | trời sáng, hai chân vẫn đạp trong vớ | Sáng hôm sau… |  | RỒI | may=toan; den=20.3; khong_chu=1
+18.8 | CANH | Hạt Nếp | mắt lim dim đi vào từ bên phải, chưa để ý chiếc vớ |  | tiếng ngáp | RỒI | may=toan; khong_chu=1; co_che=biet_truoc
+19.9 | PHAN | Hạt Nếp | nhìn thấy vớ, trợn mắt giật mình |  | la hoảng | VÌ VẬY | may=toan; khong_chu=1
+20.0 | PHAN | Hạt Nếp |  | Quà… biết đạp?! | la hoảng | VÌ VẬY | den=21.9; co_che=hieu_lam,biet_truoc
+21.7 | HAU | Hạt Nếp | chạy tới giơ tay kéo, chiếc vớ giãn dài |  | tiếng vút | VÌ VẬY | may=toan; khong_chu=1; co_che=bien_dang
+22.4 | LAT | Hạt Gạo | bật ra khỏi vớ, bay vòng cung, mặt hoảng, Hạt Nếp bật lùi lại, cảnh rung | PỐC! | tiếng bụp, tiếng reo | VÌ VẬY | may=toan; muc=3; den=23.5; khong_chu=1; phan=1
+23.0 | HAU | Hạt Gạo, Hạt Nếp | Hạt Gạo ngồi phịch xuống đất, nón Noel sụp trên đầu; nắp hộp quà bật lên, đòn bánh tét ló ra |  | tiếng bịch, tiếng bụp | RỒI | may=trung; muc=2; khong_chu=1; phan=1; tra=hộp quà; co_che=nga_va
+23.4 | PHAN | Hạt Nếp | mắt mở to, mặt hớn hở nhìn Hạt Gạo | Ông già Noel… là cậu hả?! | tiếng ting, tiếng kêu "e" | VÌ VẬY | may=toan; den=25.4
+24.2 | PHAN | Hạt Gạo | nón đã được đẩy lên, nhắm mắt cười |  | tiếng cười khúc khích | VÌ VẬY | may=toan; khong_chu=1
+25.2 | CHOT | Hạt Gạo, Hạt Nếp | hai bạn cùng cười to | Người tặng quà… lại thành món quà! | tiếng cười ha ha | VÌ VẬY | may=toan; den=27.6; co_che=lat_vai
+26.6 | PHAN | Hạt Gạo, Hạt Nếp | Hạt Gạo đứng dậy, hai bạn nhìn máy quay vẫy tay |  | tiếng ting | RỒI | may=trung; khong_chu=1
+27.4 | HOI |  |  | Ai làm ông già Noel cho bạn? Theo dõi để xem tập sau! |  |  | den=30.0
+28.2 | DUOI | Hạt Gạo | nón Noel lại sụp che mắt, Hạt Gạo đẩy nón lên rồi cười vẫy tiếp |  |  | RỒI | may=trung; khong_chu=1; co_che=goi_lai

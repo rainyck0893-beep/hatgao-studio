@@ -1,0 +1,43 @@
+# Ghi từ mã ep02_caphe.py và khung hình dựng lại từ mã (không có file video).
+# Đúng khung 0 là nền trắng (1 khung hình), từ khung thứ 2 đã thấy cành cà phê; phần đầu ghi theo khung nhìn thấy được đầu tiên.
+# Phim đi theo các công đoạn làm cà phê, không có các lần thử (THU).
+tap: 2
+ten: Hạt Cà Phê lên đường
+dai: 31.5
+muon: Hạt Gạo muốn gọi Hạt Cà Phê thức dậy
+dang_le:
+nhung:
+vat_quen: cành cây có chùm quả đỏ
+la:
+can_tap_truoc: khong
+kieu_moc: mo_thang
+kieu_dinh: tinh_day
+kieu_chot: kien_thuc
+noi_truoc:
+noi_sau:
+---
+0.0 | MOC | Hạt Cà Phê | đồi cà phê, một quả đỏ có mặt, tay chân treo dưới cành đang nhắm mắt ngủ, chữ z bay lên | HẠT GẠO #2 / Hạt Cà Phê này… buồn ngủ muốn xỉu! | tiếng ngáy |  | may=toan; den=4.5
+0.2 | PHAN | Hạt Cà Phê | há miệng ngáp |  | tiếng ngáy | RỒI | may=toan; khong_chu=1
+0.8 | MUON | Hạt Gạo | bật lên từ phía dưới, giơ hai tay, miệng cười to | DẬY ĐI BẠN ƠI! | tiếng trượt, tiếng bụp | VÌ VẬY | may=trung; den=2.4
+1.7 | PHAN | Hạt Cà Phê | giật mình mở to mắt, miệng chữ O, cảnh rung |  | tiếng boing | VÌ VẬY | may=toan; khong_chu=1; phan=1
+4.5 | CANH | Hạt Cà Phê | cành rung mạnh, Hạt Cà Phê lắc lư hoảng hốt; phía dưới có chiếc gùi, Hạt Gạo nhảy vẫy tay |  | tiếng vút | RỒI | may=toan; khong_chu=1
+4.7 | CANH |  |  | Hái từ đồi cà phê Tây Nguyên… |  | RỒI | den=9.0
+5.1 | HAU | Hạt Cà Phê | rời cành, lộn vòng bay xuống gùi, miệng cười, vệt tốc độ |  | tiếng bụp, tiếng trượt | VÌ VẬY | may=toan; khong_chu=1
+6.1 | HAU | Hạt Cà Phê | rơi tọt vào gùi, bụi bay, cảnh rung | BỊCH! | tiếng rơi thịch, tiếng boing | VÌ VẬY | may=toan; muc=2; den=7.0; khong_chu=1; co_che=nga_va
+6.6 | PHAN | Hạt Cà Phê | ló lên khỏi miệng gùi, miệng chữ O, rồi giơ tay cười nhảy |  |  | RỒI | may=toan; khong_chu=1
+9.0 | CANH | Hạt Cà Phê, Hạt Gạo | sân phơi đầy hạt cà phê, ông mặt trời cười; Hạt Cà Phê thành hạt màu xanh nhạt, đeo kính đen nằm phơi, Hạt Gạo cầm lá quạt | …phơi nắng cho khô giòn… | tiếng vút | RỒI | may=toan; den=14.0
+10.2 | HAU | Hạt Cà Phê | bật lên lật mình sang bên kia |  | tiếng vút | RỒI | may=toan; khong_chu=1
+11.4 | HAU | Hạt Cà Phê | lật mình lần nữa, giọt mồ hôi | NẮNG QUÁ TRỜI! | tiếng vút, tiếng bụp | VÌ VẬY | may=toan; den=12.7; co_che=goi_lai
+12.6 | HAU | Hạt Cà Phê | lật mình lần thứ ba |  | tiếng vút | RỒI | may=toan; khong_chu=1; co_che=goi_lai
+14.0 | CANH | Hạt Cà Phê, Hạt Gạo | bếp lửa, chảo gang, hạt nhảy tưng tưng; Hạt Cà Phê nảy lên nảy xuống, mặt hoảng, Hạt Gạo đứng bên giơ tay há miệng | …rang lên thơm lừng… | tiếng xèo xèo | RỒI | may=toan; den=20.0
+15.0 | PHAN | Hạt Cà Phê | nảy vọt lên khỏi chảo, đổ mồ hôi | NÓNG! | tiếng bụp | VÌ VẬY | may=toan; den=16.0; phan=1
+16.2 | PHAN | Hạt Cà Phê | nảy lên lần nữa, thân đã ngả nâu | NÓNG!! | tiếng xèo, tiếng bụp | RỒI | may=toan; den=17.2; phan=1; co_che=goi_lai
+17.8 | HAU | Hạt Cà Phê | thân nâu sẫm, nảy lên, đổi từ mặt hoảng sang cười to, cảnh rung mạnh | TÁCH! | tiếng nứt, tiếng thịch | VÌ VẬY | may=toan; muc=2; den=19.1; phan=1
+20.0 | CANH | Hạt Cà Phê, Hạt Gạo | quán cà phê, phin đặt trên ly có sữa và đá; Hạt Cà Phê ngồi trên phin lim dim, chữ z bay lên, Hạt Gạo vẫy tay |  |  | RỒI | may=toan; co_che=goi_lai
+20.2 | CHOT |  |  | …để thành ly cà phê sữa đá! |  | RỒI | den=26.5
+20.6 | HAU |  | cà phê nhỏ giọt, mực nâu trong ly dâng dần |  | tiếng tí tách, tiếng đá chạm ly | RỒI | may=toan; khong_chu=1
+23.3 | DINH | Hạt Cà Phê | bật dậy khỏi phin, mắt thành ngôi sao, giơ hai tay, cảnh rung, pháo giấy nổ | TỈNH RỒI!!! | tiếng trượt, kèn mừng, tiếng reo | VÌ VẬY | may=toan; den=26.3; phan=1
+23.4 | PHAN | Hạt Gạo | nhắm mắt cười to, giơ hai tay nhảy |  | tiếng reo | VÌ VẬY | may=toan; khong_chu=1
+26.5 | CANH | Hạt Gạo, Hạt Cà Phê | nền tia sáng, hai bạn nhảy múa luân phiên, pháo giấy |  | tiếng bụp | RỒI | may=toan; khong_chu=1
+26.7 | HOI |  |  | Bạn uống cà phê đen hay sữa đá? | tiếng bụp |  | den=31.5
+27.6 | HOI |  |  | Bình luận cho Hạt Gạo biết nha! / Theo dõi để xem tập sau! | tiếng ting |  | den=31.5

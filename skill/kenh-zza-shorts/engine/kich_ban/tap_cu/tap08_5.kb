@@ -1,0 +1,51 @@
+# Tập đặc biệt Hái xoài. Giây lấy từ ep_hai_xoai.py, đối chiếu khung hình HatGao_HaiXoai_30s.mp4.
+# may= đo theo nhân vật chính của mốc (cột ai), tính cả nón và chân.
+tap: 8.5
+ten: Hạt Gạo hái xoài
+dai: 30
+muon: hái được trái xoài chín trên cành
+dang_le: nhờ Chú Trâu húc cây thì Hạt Gạo được xoài
+nhung: xoài rơi trúng nón Hạt Gạo rồi nảy vào tay Hạt Nếp đang ngủ trên võng
+vat_quen: trái xoài, cái võng
+la:
+can_tap_truoc: khong
+kieu_moc: chop_truoc_tua_lai
+kieu_dinh: va_cham
+kieu_chot: hau_qua
+noi_truoc:
+noi_sau:
+---
+0.0 | MOC | Hạt Gạo, Hạt Nếp | Hạt Gạo ngồi bệt dưới đất, mắt trợn, nón lệch; bên phải Hạt Nếp nằm võng ôm trái xoài | HẢ?! | tiếng hoảng của Hạt Gạo | | may=trung; khong_chu=1; den=0.5
+0.5 | TUA | | vạch ngang chạy qua màn hình | TUA LẠI… | vút | | den=1.0
+1.0 | CANH | Hạt Gạo | cận trái xoài trên cành, Hạt Gạo đứng dưới ngước nhìn, miệng tròn | | nhạc chủ đề | RỒI | may=trung; khong_chu=1
+1.6 | MUON | Hạt Gạo | mặt thèm, hai tay vẫy, nhún nhảy dưới trái xoài | | hihi | VÌ VẬY | may=trung; khong_chu=1
+2.5 | MUON | Hạt Gạo | | Xoài chín rồi! Phải hái cho được! | tiếng ê a | RỒI | den=4.3
+4.4 | NHUNG | Hạt Gạo | máy lùi ra, thấy cành xoài cao hơn đầu Hạt Gạo | Nhưng cành xoài… cao quá trời! | | NHƯNG | may=trung; den=6.3
+4.9 | CAI | Hạt Nếp | cảnh rộng, bên phải Hạt Nếp đang ngủ trên võng, chữ Z bay lên | | | RỒI | may=toan; khong_chu=1; cai=nep_ngu_vong
+5.0 | THU1 | Hạt Gạo | nhún rồi nhảy thẳng lên, hai tay với trái xoài | LẦN 1 | vút | VÌ VẬY | may=toan; cach=nhảy với tay; khong_chu=1; den=5.7
+5.9 | HAU | Hạt Gạo | rơi xuống tay không, mặt xụ | HỤT! | bịch, hây da | NHƯNG | may=toan; khong_chu=1; den=6.6
+6.6 | CAI | Hạt Gạo | chạy qua góc sân, đội chồng ba cái rổ tre về đặt dưới trái xoài | | vút, lộc cộc | VÌ VẬY | may=trung; khong_chu=1
+7.8 | THU2 | Hạt Gạo | nhảy lên đứng trên chồng rổ | LẦN 2 | vút | VÌ VẬY | may=trung; cach=đứng trên chồng rổ; khong_chu=1; den=8.5
+8.6 | HAU | Hạt Gạo | đứng lắc lư trên chồng rổ, tay giơ lên, nón chạm trái xoài | | cộp, ting | VÌ VẬY | may=trung; khong_chu=1
+9.1 | PHAN | Hạt Gạo | mặt đổi sang hoảng, đổ mồ hôi, chồng rổ nghiêng mạnh hơn | | | NHƯNG | may=trung; khong_chu=1
+9.4 | NHUNG | Hạt Gạo | chồng rổ đổ, ba cái rổ văng ba hướng, Hạt Gạo ngã nhào | | tiếng hoảng, vút | VÌ VẬY | may=trung; muc=3; tu_gay=1; khong_chu=1; phan=1; co_che=nga_va
+10.0 | HAU | Hạt Gạo | rơi ngồi bệt xuống đất, nhắm mắt nhăn mặt, bụi tung | ÀO! | bịch | VÌ VẬY | may=trung; muc=2; khong_chu=1; phan=1; den=10.8
+10.6 | CAI | Chú Trâu | Chú Trâu đi vào từ bên trái, Hạt Gạo đứng dậy nhìn sang | | tiếng ồ | RỒI | may=toan; khong_chu=1
+11.7 | MUON | Hạt Gạo | chỉ tay về phía Chú Trâu, mặt hớn hở | Trâu ơi… húc cây giùm! | tiếng ê a | VÌ VẬY | may=toan; den=13.0
+12.9 | THU3 | Chú Trâu | Chú Trâu lùi lại, cúi đầu lấy đà rồi lao tới | LẦN 3! | lộc cộc, vút | VÌ VẬY | may=toan; cach=nhờ Trâu húc cây; khong_chu=1; den=13.5
+13.8 | DINH | Chú Trâu, Hạt Gạo | Chú Trâu húc vào gốc cây, cây lắc, lá rụng, cả cảnh rung; Hạt Gạo trợn mắt | RẦM! | bịch lớn, cây rung | VÌ VẬY | may=toan; muc=4; khong_chu=1; phan=1; den=13.9
+14.1 | PHAN | Hạt Gạo | máy vào gần, Hạt Gạo ngửa mặt cười, dang tay đứng dưới trái xoài đang lắc | CỦA TỚ! | hihi | VÌ VẬY | may=trung; khong_chu=1; den=14.9
+15.0 | HAU | Hạt Gạo | trái xoài rơi trúng nón, Hạt Gạo bẹp xuống, mặt hoảng, xoài nảy lên | BOING! | bịch, pop | NHƯNG | may=trung; muc=3; khong_chu=1; phan=1; co_che=nga_va,bien_dang; den=15.8
+15.4 | HAU | Hạt Gạo | ngồi bệt choáng, sao quay trên đầu; máy theo trái xoài bay vòng qua phía võng | | vút | VÌ VẬY | may=trung; khong_chu=1
+16.3 | LAT | Hạt Nếp | trái xoài rơi gọn vào tay Hạt Nếp còn đang nhắm mắt ngủ | | pop | NHƯNG | may=toan; muc=1; khong_chu=1; tra=nep_ngu_vong
+16.6 | PHAN | Hạt Nếp | mở mắt, miệng tròn nhìn trái xoài | | tiếng ê | VÌ VẬY | may=toan; khong_chu=1
+17.4 | PHAN | Hạt Nếp | cắn xoài, cười híp mắt | Trời cho xoài… ngọt ghê! | nhai, hihi | VÌ VẬY | may=toan; den=19.0
+19.4 | PHAN | Hạt Gạo | cảnh có cả hai: Hạt Gạo ngồi bệt quay sang nhìn, trợn mắt; Hạt Nếp ôm xoài | HẢ?! | tiếng hoảng | VÌ VẬY | may=trung; khong_chu=1; den=20.0
+20.2 | CHOT | Hạt Gạo, Hạt Nếp | Hạt Gạo nhăn mặt ngồi bệt, Hạt Nếp cười trên võng | Người hái thì u đầu… người nằm thì có xoài! | hihi của Hạt Nếp | VÌ VẬY | may=trung; den=22.5
+22.7 | CAI | Hạt Gạo, Chú Trâu | Hạt Gạo đứng dậy vui vẻ, máy chuyển qua gốc cây, còn một trái xoài phía Chú Trâu | Còn một trái… nhờ Trâu húc lần nữa! | tiếng ê | VÌ VẬY | may=toan; cai=trai_xoai_cuoi; den=24.6
+24.3 | DUOI | Chú Trâu | Chú Trâu lùi lại cúi đầu, lao tới lần nữa | | lộc cộc, vút | VÌ VẬY | may=toan; khong_chu=1; co_che=goi_lai
+25.2 | DUOI | Chú Trâu | húc cây, cây lắc, cả cảnh rung; Hạt Gạo giơ hai tay chờ | RẦM! | bịch, cây rung | VÌ VẬY | may=toan; muc=4; khong_chu=1; den=25.5
+25.9 | DUOI | Chú Trâu | Chú Trâu ngửa cổ ngậm trọn trái xoài vừa rơi rồi nuốt mất | NHÓP! | pop | NHƯNG | may=trung; khong_chu=1; tra=trai_xoai_cuoi; den=26.7
+26.8 | PHAN | Hạt Gạo | máy vào gần, Hạt Gạo trợn mắt há miệng, đổ mồ hôi | | tiếng hoảng | VÌ VẬY | may=trung; khong_chu=1
+27.3 | HOI | Hạt Gạo | Hạt Gạo nhăn mặt đi về chỗ cũ, Hạt Nếp cười trên võng | Bạn là người hái hay người ăn? Theo dõi để xem tập sau! | hihi của Hạt Nếp | | may=trung; den=29.9
+28.6 | VONG | Hạt Gạo | ngồi phịch xuống, sao quay trên đầu, bên cạnh Hạt Nếp ôm xoài như khung đầu | | bịch nhỏ | VÌ VẬY | may=trung; khong_chu=1; co_che=goi_lai

@@ -124,6 +124,25 @@ except Exception as e:
     print(f'  LỖI bộ âm dày: {e}')
     traceback.print_exc()
 
+# Lớp kịch bản 23/12: chấm kịch bản trước khi dựng, đồ vẽ bột – nhà – ổ bánh
+try:
+    import numpy as np, cairocffi as cairo, do_ve_tap12 as V
+    KB = os.path.join(ENGINE, 'kich_ban'); goi_ = lambda *a: subprocess.run([sys.executable, '-I', os.path.join(KB, 'cham_kich_ban.py'), *a], capture_output=True, text=True)
+    r_ = goi_('cham', '--gon', *(os.path.join(KB, 'tap_cu', f'tap{x}.kb') for x in ('00', '08', '09'))); diem_ = [int(l.split('/100')[0].split()[-1]) for l in r_.stdout.splitlines() if l.startswith('##')]
+    assert diem_ == [18, 61, 77] and r_.returncode == 1, (diem_, r_.stderr[-200:])
+    with tempfile.TemporaryDirectory() as td:
+        hong = os.path.join(td, 'hong.kb'); open(hong, 'w', encoding='utf-8').write('tap: 1\ndai: 5\n---\n0 | MOC | Gạo | nhà | A | | | den=abc\n'); r_ = goi_('cham', hong)
+        assert r_.stderr.startswith('Lỗi:'), r_.stderr[-200:]
+        mau_ = os.path.join(td, 'mau.kb'); open(mau_, 'w', encoding='utf-8').write(goi_('mau').stdout); assert '/100' in goi_('cham', mau_).stdout
+    for f_ in (lambda c: V.bot(c, 540, 1500, 500, 500, 'non', 'lu', .5), lambda c: V.nha(c, 540, 1500, 700, 800, 1, 1, 1, 1), lambda c: V.nha(c, 540, 1500, 700, 800, do=.6, mai=.4), lambda c: V.banh(c, 540, 1500, 700, 800, .6),
+               lambda c: V.hu_men(c, 540, 900, 300), lambda c: V.lu(c, 540, 1500, 400), lambda c: V.thau(c, 540, 1500, 400), lambda c: V.vach_nam(c, 540, 1500, 700, 800), lambda c: V.vun(c, 540, 1500, 400), lambda c: V.khoi(c, 540, 1500, .3)):
+        sf_ = cairo.ImageSurface(cairo.FORMAT_ARGB32, 1080, 1920); f_(cairo.Context(sf_)); assert np.frombuffer(sf_.get_data(), np.uint8).any(), 'hàm vẽ ra khung trống'
+    print(f'  OK  chấm kịch bản {diem_}, file hỏng báo lỗi gọn, 10 hàm vẽ Tập 12')
+except Exception as e:
+    loi.append(f'kịch bản: {e}')
+    print(f'  LỖI kịch bản: {e}')
+    traceback.print_exc()
+
 # ĐX12: áo nhạc theo dịp + chữ ký hụt (lõi 7 nốt không đổi)
 try:
     import numpy as np, nhac_hatgao as NH
