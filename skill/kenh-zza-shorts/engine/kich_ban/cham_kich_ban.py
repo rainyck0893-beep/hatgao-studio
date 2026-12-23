@@ -138,7 +138,7 @@ def cham(kb, cu=()):
     va = [d for d in dung(4.0, 8.0) if _muc(d) >= 2]
     tinh('vao', [
         (_bac(tm, [(2.5, 2.5), (3.5, 1.8), (5, .8)]), 2.5, f'nhân vật chính nói ý muốn ở giây {tm:g}' if mu else 'không có mốc MUON', 'Đưa ý muốn của nhân vật chính lên trước giây 2,5.'),
-        (_bac(t1t, [(5.5, 2.5), (7, 1.5), (8, .7)]), 2.5, f'lần thử đầu ở giây {t1t:g}' if t1 else 'không có lần thử nào', 'Lần thử đầu trước giây 5,5: khán giả bỏ nhiều nhất ở giây 4–8.'),
+        (_bac(t1t, [(5.5, 2.5), (7, 1.5), (8, .7)]), 2.5, f'lần thử đầu ở giây {t1t:g}' if t1 else 'không có lần thử nào', 'Lần thử đầu nên bắt đầu trước giây 5,5.'),
         (_bac(ho[0], [(1.5, 3.0), (2.0, 2.0), (3.0, 1.0)]), 3.0, f'đoạn dài nhất không có hình mới trong giây 4–10: {ho[0]:.1f} giây (từ giây {ho[1]:g})', f'Chèn một việc THẤY ĐƯỢC vào khoảng giây {ho[1]:g}–{ho[1] + ho[0]:g} (chữ mới không tính).'),
         (2.0 if va else 0, 2.0, (f"cú va chạm hoặc biến dạng đầu tiên ở giây {va[0]['t']:g}" if va else 'giây 4–8 chưa có cú hình thể nào (muc ≥ 2)'), 'Cho hậu quả hình thể đầu tiên (muc ≥ 2) xảy ra trong giây 4–8.'),
     ])

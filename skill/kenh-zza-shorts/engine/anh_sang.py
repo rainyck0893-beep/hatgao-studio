@@ -211,6 +211,21 @@ def _net_co_lop(a, manh, seed, k, z=1.0):
     return a
 
 
+def _bo(f):
+    try: os.remove(f)
+    except OSError: pass
+
+
+def _con_dung(khoa_):
+    """Tiến trình giữ khoá còn sống không. Khoá vừa tạo chưa kịp ghi pid thì coi như còn."""
+    try:
+        pid = open(khoa_).read().strip()
+        if not pid: return time.time() - os.path.getmtime(khoa_) < 5
+        os.kill(int(pid), 0); return True
+    except PermissionError: return True
+    except (OSError, ValueError): return False
+
+
 def nho_dia(ten, khoa, dung):
     """Nhớ thứ dựng nặng (Canh, VatCo) trên đĩa tạm, để 4 tiến trình render và các lần xem khung sau khỏi dựng lại. Đổi mã engine là tự dựng mới.
         CANH = AS.nho_dia('bien_tap12', 'v1', dung_canh)      # bối cảnh tự dựng trong file tập: sửa hàm dựng thì đổi 'v1' thành 'v2'
@@ -223,21 +238,30 @@ def nho_dia(ten, khoa, dung):
     tm = os.path.join(tempfile.gettempdir(), f'hatgao_nho_{os.getuid()}'); os.makedirs(tm, mode=0o700, exist_ok=True); p = os.path.join(tm, f'{ten}_{h.hexdigest()[:16]}.pkl')
     if os.stat(tm).st_uid != os.getuid():
         return dung()
-    khoa_ = p + '.dang'                                         # tiến trình đầu dựng, các tiến trình khác chờ
-    for _ in range(600):
-        if os.path.exists(p):
-            with open(p, 'rb') as fp: return pickle.load(fp)
+    def doc():                                                   # None: chưa có, hoặc file hỏng (bỏ đi, dựng lại)
         try:
-            os.close(os.open(khoa_, os.O_CREAT | os.O_EXCL)); break
+            with open(p, 'rb') as fp: return (pickle.load(fp),)
+        except FileNotFoundError: return None
+        except Exception: _bo(p); return None
+
+    khoa_ = p + '.dang'; giu = False                             # tiến trình đầu dựng và ghi pid vào khoá, các tiến trình khác chờ
+    for _ in range(600):
+        k = doc()
+        if k: return k[0]
+        try:
+            q = os.open(khoa_, os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.write(q, str(os.getpid()).encode()); os.close(q); giu = True; break
         except FileExistsError:
-            if time.time() - os.path.getmtime(khoa_) > 180 if os.path.exists(khoa_) else False: os.remove(khoa_)
+            if not _con_dung(khoa_): _bo(khoa_)                  # lần dựng trước bị ngắt giữa chừng: gỡ khoá, khỏi chờ
             time.sleep(.2)
+        except OSError: break                                    # không ghi được đĩa tạm: cứ dựng, không nhớ
     try:
-        k = dung()
-        with open(p + f'.{os.getpid()}', 'wb') as fp: pickle.dump(k, fp, protocol=5)
-        os.replace(p + f'.{os.getpid()}', p)
+        k = dung(); tam = p + f'.{os.getpid()}'
+        try:
+            with open(tam, 'wb') as fp: pickle.dump(k, fp, protocol=5)
+            os.replace(tam, p)
+        except OSError: _bo(tam)                                 # đầy đĩa: vẫn trả nền vừa dựng
     finally:
-        if os.path.exists(khoa_): os.remove(khoa_)
+        if giu: _bo(khoa_)
     return k
 
 
