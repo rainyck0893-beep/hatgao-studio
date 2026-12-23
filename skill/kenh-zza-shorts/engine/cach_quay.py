@@ -81,6 +81,7 @@ def may_dap(t, moc, nhanh=.13, qua=1.4):
 def chong_mat(k, x, y, vi_tri=(540, 1080), z0=1.15, z1=2.3):
     """Chóng mặt (dolly zoom): (x, y) là điểm giữa thân nhân vật trong cảnh. Trả về (cam, co): vẽ nhân vật với cỡ s·co, đứng quanh đúng điểm (x, y),
     thì trên khung nhân vật giữ nguyên cỡ còn nền lao tới. k 0..1.
+    Nhân vật đặt theo CHÂN nên chân phải dời theo co, không thì tụt xuống: giữa thân ở y - .75*s thì vẽ D.ve(c, ten, x, y - .75*s + .75*s*co, s*co, …).
         cam, co = CQ.chong_mat(CQ.em(t / .8), gx, gy - .72 * s);  gao2(c, gx, gy - .72 * s, s * co, …)"""
     import anh_sang as AS
     z = z0 * (z1 / z0) ** kep(k); return AS.khung_may((x, y), vi_tri, z), z0 / z
@@ -326,9 +327,11 @@ def chuyen(kieu, A, B, k, **o):
     raise ValueError(kieu)
 
 
+RONG_THEM = {'non': 1.4, 'sao': 1.45, 'tim': 1.6, 'o_khoa': 1.6, 'ong_nhom': 1.05}      # ở r = 1400 hình phủ kín khung khi tâm ở quanh giữa khung
 def khep(img, r, x=540, y=1000, hinh='tron', mau=(.13, .07, .10)):
     """Màn khép quanh (x, y) còn hở bán kính r. Cú đuôi: khép tới r ≈ 300 quanh mặt, khựng 0,4–0,6 giây, rồi về 0."""
     if r > 1400: return img
+    r *= 1 + (RONG_THEM.get(hinh, 1) - 1) * em((r - 600) / 800)          # hình không tròn: lúc còn rộng phải ôm trọn khung, không thì góc tối bật ra đột ngột
     def ve(c):
         c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); c.rectangle(-10, -10, W + 20, H + 20)
         if r > 1: duong_hinh(c, hinh, x, y, r)
@@ -404,6 +407,14 @@ def doc_so():
     return json.load(open(SO, encoding='utf-8')) if os.path.exists(SO) else {}
 
 
+def ghi_so(tap, f):
+    """Ghi các kiểu tập `tap` (số) đã dùng vào sổ, qua file tạm nên đứt giữa chừng sổ vẫn nguyên."""
+    if not str(tap).isdigit(): raise ValueError(f'số tập phải là số, ví dụ 13, không phải {tap!r}')
+    so = doc_so(); so[str(int(tap))] = ds = doc_tap(f); tam = SO + '.tam'
+    with open(tam, 'w', encoding='utf-8') as g: json.dump(so, g, ensure_ascii=False, indent=1)
+    os.replace(tam, SO); return ds
+
+
 def goi_y(tinh_huong, gan=2, so=None):
     """[(tình huống, [(tên kiểu, cách dùng, đừng)])]: bỏ các kiểu mà `gan` tập gần nhất đã dùng; hết kiểu mới thì nêu kiểu cũ kèm dấu (vừa dùng)."""
     so = doc_so() if so is None else so; cu = {k for t in sorted(so, key=float)[-gan:] for k in so[t]}; cu5 = {k for t in sorted(so, key=float)[-5:] for k in so[t]}; ra = []
@@ -429,8 +440,9 @@ def doc_tap(f):
 
 
 def kiem(f, so=None, gan=2):
-    """Cảnh báo (không tính điểm): trùng kiểu với tập trước, thiếu góc nhìn, dồn quá nhiều kiểu."""
-    so = doc_so() if so is None else so; ds = doc_tap(f); tap = sorted(so, key=float); bao = []
+    """Cảnh báo (không tính điểm): trùng kiểu với tập trước, thiếu góc nhìn, dồn quá nhiều kiểu. File tên epNN_… chỉ so với các tập trước NN."""
+    import re
+    so = doc_so() if so is None else so; nn = re.match(r'ep(\d+)', os.path.basename(f)); so = {t: v for t, v in so.items() if not nn or float(t) < float(nn[1])}; ds = doc_tap(f); tap = sorted(so, key=float); bao = []
     truoc = {t: sorted((set(ds) & set(so[t])) - {'mo_tua_lai'}) for t in tap[-gan:]}; ds_ = [d for d in ds if d != 'mo_tua_lai']
     if 'mo_tua_lai' in ds and any('mo_tua_lai' in so[t] for t in tap[-5:]): bao.append('mở phim bằng TUA LẠI, năm tập gần nhất đã dùng: đổi cách mở (goi_y mo_phim)')
     for t, tr in truoc.items():
@@ -479,7 +491,8 @@ if __name__ == '__main__':
     elif lenh == 'kiem':
         ds, nhom, bao = kiem(a[0]); print('Kiểu dùng:', ', '.join(ds) or 'không có'); print('Nhóm:', ', '.join(nhom) or 'không có'); [print('  CẢNH BÁO:', b) for b in bao]; print('Không có cảnh báo' if not bao else f'{len(bao)} cảnh báo (không tính điểm)')
     elif lenh == 'ghi':
-        so = doc_so(); so[a[0]] = doc_tap(a[1]); json.dump(so, open(SO, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(f'Tập {a[0]}:', ', '.join(so[a[0]]))
+        if len(a) != 2 or not a[0].isdigit(): sys.exit('Cách gọi: cach_quay.py ghi 13 ep13_ten.py')
+        print(f'Tập {int(a[0])}:', ', '.join(ghi_so(*a)))
     elif lenh == 'do':
         for f in a: d = do_phim(f); print(f"{os.path.basename(f)}: máy đứng {d['dung']}%, trôi chậm {d['troi_cham']}%, nhanh {d['nhanh']}%, {d['so_cat']} lần cắt trong {d['giay']} giây: {d['cat']}")
     else:

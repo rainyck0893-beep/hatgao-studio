@@ -464,13 +464,13 @@ Vì sao: đo Tập 8–12, tập nào cũng mở bằng TUA LẠI, máy đứng 
 ```python
 img = CQ.goc_thap(img, .40); img = CQ.nghieng(img, 8)                      # góc nhìn: goc_cao, mat_ca, lo_nhin, qua_vat, vach_toc
 cam = BC.giu_khung(CQ.may_dap(t, [BC.co_canh(0, 'vua', x, y, cao), BC.co_canh(.5, 'can', x, y, cao)]), [])   # dập theo phách, không trôi
-cam, co = CQ.chong_mat(CQ.em(t / .7), x, y - .75 * s)                       # nhân vật giữ cỡ (vẽ cỡ s * co), nền lao tới
+cam, co = CQ.chong_mat(CQ.em(t / .7), x, y - .75 * s)                       # nền lao tới, nhân vật giữ cỡ: D.ve(c, 'gao', x, y - .75*s + .75*s*co, s * co, …), phải dời CHÂN theo co
 img = CQ.nhoe(img, ham_may, t)                                              # nhoè theo đúng đường máy; ham_may(t) → cam
 if t < .26: return CQ.chuyen('vut', lambda: canh_truoc(cuoi), lambda: canh_nay(t), t / .26, huong='phai')
 img = CQ.chia_o([(0, 'trai', A, (540, 900, 1)), (.5, 'phai', B, (540, 960, 1)), (1, 'duoi', C, (540, 960, 1))], t, 'ngang3')
 q = CQ.doi_toc(t, [(0, 0), (.4, .6), (.85, .72), (1, 1)])                   # nhanh, chậm ở đỉnh, vồ: chỉ MỘT lần chậm mỗi tập
 ```
-- **Nhìn từ trên xuống:** `img = CQ.nen_tren(x0, y0)`, vẽ `CQ.chan_tren`, `CQ.non_tren`, `CQ.nep_tren`; bóng đổ là hình bầu dục lệch phải dưới. Phải có cảnh ngang trước đó để biết ai là ai.
+- **Nhìn từ trên xuống:** `img = CQ.nen_tren(x0=x0, y0=y0)`, vẽ `CQ.chan_tren`, `CQ.non_tren`, `CQ.nep_tren`; bóng đổ là hình bầu dục lệch phải dưới. Phải có cảnh ngang trước đó để biết ai là ai.
 - **Góc thấp:** chân trời phải thấp. Cho nhân vật đứng sát mép đất xa (`vuon_xoai`, `san_vuon`: chân y khoảng 1300), phóng khoảng 2 lần. Đứng giữa sân thì sau lưng toàn đất, không ra góc thấp.
 - **Người đang nằm trong ô truyện tranh:** `CQ.nghieng(img, 55, tam)` xoay cho mặt ngay ngắn.
 - **Quay qua lá** (`CQ.qua_vat(img, lambda c: CQ.la_gan(c, t))`) vừa có chiều sâu vừa lấp 1/3 đất trống dưới khung.

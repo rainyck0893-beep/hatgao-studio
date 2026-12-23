@@ -416,6 +416,10 @@ try:
     assert abs(CQ.doi_toc(.5, [(0, 0), (1, 2)]) - 1) < 1e-9 and CQ.nac(.49, 4) == .25
     so_ = {'8': ['mo_tua_lai'], '13': ['lo_nhin', 'khep', 'vut']}; assert [n_ for n_, *_ in CQ.goi_y(['ket_phim'], so=so_)[0][1]] == ['khep (vừa dùng)'] and all(n_ not in ('lo_nhin', 'mo_tua_lai') for n_, *_ in CQ.goi_y(['mo_phim'], so=so_)[0][1])
     mau_ = os.path.join(ROOT, 'thu_nghiem', 'cach_quay', 'mau_trom_xoai.py'); assert {'lo_nhin', 'tu_tren', 'goc_thap', 'chia_o', 'non_lan', 'khep'} <= set(CQ.doc_tap(mau_)) and CQ.doc_tap(os.path.join(ENGINE, 'ep11_hocboi.py')) == ['mo_tua_lai']
+    for hinh_ in ('non', 'sao', 'tim', 'o_khoa', 'ong_nhom', 'tron'):      # màn khép vừa bắt đầu thì khung còn nguyên, không bật góc tối
+        assert (np.abs(CQ.khep(A_, 1399, 540, 1000, hinh_).astype(int) - A_).max(axis=2) > 8).mean() < .005, hinh_
+    try: CQ.ghi_so('Tap14', mau_); raise AssertionError('sổ nhận số tập sai')
+    except ValueError: pass
     print('  OK  cach_quay: mức 0 giữ nguyên ảnh, 8 kiểu chuyển cảnh, 6 hình lỗ nhìn, 4 bố cục ô, đường máy, gợi ý và sổ đã dùng')
 except Exception as e:
     loi.append(f'cach_quay: {e}')
