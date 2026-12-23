@@ -94,9 +94,9 @@ def _chu(c, t, x, y, co, mau='#ffffff', vien='#5a2410', day=.20, dam=True):
     c.move_to(x - w / 2, y); c.text_path(t); c.set_line_join(1); c.set_source_rgba(*rgb(vien)); c.set_line_width(co * day); c.stroke_preserve(); c.set_source_rgba(*rgb(mau)); c.fill(); c.new_path(); return w
 
 
-def chu_tru_tui(c, T, t0, PH, lam, en1, en2='EXCEPT ME!', kieu='khoe', giu=2.0, y=330, mau='#ffe14d'):
-    """Chữ đập theo phách: "Ai cũng LAM…" (phách 0–1), "TRỪ" (2), "TUI!" (3, to nhất). giu: số phách giữ sau "TUI!". y: dòng trên cùng trên khung."""
-    b = (T - t0) / PH; het = 3 + giu
+def chu_tru_tui(c, T, t0, PH, lam, en1, en2='EXCEPT ME!', kieu='khoe', giu=2.0, y=330, mau='#ffe14d', dut=False):
+    """Chữ đập theo phách: "Ai cũng LAM…" (phách 0–1), "TRỪ" (2), "TUI!" (3, to nhất). giu: số phách giữ sau "TUI!". y: dòng trên cùng trên khung. dut: bị cắt ngang, chữ TUI không bao giờ hiện (người xem tự nói nốt)."""
+    b = (T - t0) / PH; het = 3 + giu if not dut else 2.999
     if not -.02 <= b <= het: return
     x = 500; xi = kieu == 'xiu'; mau = '#cfe3ff' if xi else mau
     c.save(); s = .85 + .15 * _bat(b / .35); c.translate(x, y); c.scale(s, s); c.rotate(-.02)
@@ -199,9 +199,9 @@ def tieng_tui(midi=79, d=.34, N=None):
     return NN.hat_cau('04_de_tui', [(.885, 1.12, midi, d)], vuot=3.0)
 
 
-def nhac_tru_tui(m, t0, PH, kieu='khoe', giong=True, a=1.0):
+def nhac_tru_tui(m, t0, PH, kieu='khoe', giong=True, a=1.0, dut=False):
     """Câu nhạc 4 phách theo dấu giọng của câu nói: "ai cũng" (đi lên) – "ngủ" (rơi) – "trừ" (trượt xuống) – "TUI!" (vọt lên), rồi MỘT PHÁCH IM chỉ có tiếng "cốc". Lỗ im đó là chỗ người xem đọc theo.
-    Người gọi tự ngắt nhạc nền trong t0 + 3,3 → t0 + 5 phách (xem lo_im)."""
+    Người gọi tự ngắt nhạc nền trong 5 phách đó (xem lo_im). dut: dừng ngay trước chữ TUI, chỗ đó để tiếng chen ngang."""
     import nhac_nhay as N
     x = kieu == 'xiu'; g = lambda b: t0 + b * PH; G = GAM + (0 if not x else 0)
     not_ = ((0, 76, .45), (.5, 79, .45), (1, 69, .8)) if not x else ((0, 75, .5), (.5, 77, .5), (1, 68, .9))
@@ -209,6 +209,7 @@ def nhac_tru_tui(m, t0, PH, kieu='khoe', giong=True, a=1.0):
         m.them('nhac', N.moc2(n + G, .6, .95, .7), g(b), .52 * a, -.1, .2); m.them('nhac', N.dan_do(n + 12 + G, .7, .8), g(b), .24 * a, .2, .25); m.them('nhac', N.day2(n - 12 + G, d * PH, .8, .14, 'kim', 3), g(b), .28 * a, -.3, .15)
     for b in (0, 1): m.them('trong', N.vo2(6, .8), g(b), .42 * a, 0, .2); m.them('trong', N.kick2(.9), g(b), .5 * a)
     m.them('nhac', N.dong([(74 + G, .45 * PH), (71 + G - x, .5 * PH)], 'ken', .85, .9), g(2), .46 * a, .15, .25); m.them('bass', N.tram2(43 + G, .5, .9), g(2), .5 * a)
+    if dut: return
     if not x:
         for n in (72, 76, 79, 84): m.them('nhac', N.moc2(n + G, .8, 1, .8), g(3), .34 * a, (n - 78) * .03, .3)
         m.them('nhac', N.dong([(84 + G, .55 * PH)], 'ken', .95, .2), g(3), .40 * a, 0, .3); m.them('bass', N.tram2(36 + G, .5, 1), g(3), .6 * a); m.them('trong', N.kick2(1), g(3), .7 * a); m.them('trong', N.chat2(True, 1), g(3), .35 * a, .2, .3); m.them('trong', N.vo2(8, 1), g(3), .5 * a, 0, .25)

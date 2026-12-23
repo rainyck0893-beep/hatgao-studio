@@ -400,6 +400,7 @@ try:
     try: _ve(lambda c: TR.tay_chi(c, 'trau', 540, 1300, 300, ds_[3], 4.5)); raise AssertionError('trâu phải báo lỗi')
     except ValueError: pass
     chu_ = _ve(lambda c: TR.chu_tru_tui(c, 3.0, 0, .5, 'ĐƯỢC NGHỈ HỌC THÊM', 'x', giu=9)).reshape(1920, 1080, 4); assert not chu_[:, :60].any() and not chu_[:, -60:].any(), 'chữ dài tràn khung'
+    assert not _ve(lambda c: TR.chu_tru_tui(c, 1.6, 0, .5, 'SỢ', 'x', dut=True)).any() and _ve(lambda c: TR.chu_tru_tui(c, 1.4, 0, .5, 'SỢ', 'x', dut=True)).any(), 'dut phải tắt chữ trước TUI'
     goi_ = []; TR.canh_ba_mat(2.45, (1.0, 1.75, 2.5, 4.0), vat=lambda c, x, y, s, u, n: goi_.append(n)); TR.canh_ba_mat(3.0, (1.0, 1.75, 2.5, 4.0), vat=lambda c, x, y, s, u, n: goi_.append(n)); assert goi_ == [1, 2], goi_
     moc_ = (1.0, 1.75, 2.5, 4.0); mau_ = [TR.canh_ba_mat(t_, moc_)[5, 5].astype(int) for t_ in (1.4, 2.1, 3.2)]
     assert min(_np.abs(mau_[i_] - mau_[j_]).sum() for i_, j_ in ((0, 1), (0, 2), (1, 2))) > 60, 'ba mặt phải ba màu nền khác nhau'

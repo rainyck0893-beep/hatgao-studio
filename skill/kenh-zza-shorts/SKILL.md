@@ -463,6 +463,7 @@ TR.chu_tru_tui(c, T, t0, PH, 'NGỦ', "Everybody's asleep…", y=296)           
 img = TR.canh_ba_mat(T, (t1, t2, t3, het), vat=ham)      # trọn khung; def ham(c, x, y, s, u, n): vẽ bạn chìa đồ ăn, u 0→1 đưa vào, n = 1 còn xụ, 2 hết giận
 TR.lo_im(m, t0, PH); TR.nhac_tru_tui(m, t0, PH, 'khoe'); TR.nhac_ba_mat(m, moc)    # lo_im gọi TRƯỚC, sau khi đã xếp xong nhạc nền
 ```
+- **Bị cắt ngang:** `dut=True` ở `chu_tru_tui` và `nhac_tru_tui` dừng ngay trước chữ TUI, tư thế giữ `TR.tru_tui(min(b, 2.99))`. Chỉ dùng cho lần ba, khi người xem đã thuộc câu.
 - `TR.GAM` dời giọng câu nhạc cho hợp tập. Tiếng "TUI!" lấy từ file giọng NGOÀI kho nếu có, không có thì hát tổng hợp.
 - **Đừng nhàm:** tối đa một dấu riêng làm trục mỗi tập, đổi chữ và bối cảnh mỗi lần; ba tập liền không ai nhại (bình luận, chia sẻ) thì cho nghỉ hoặc đổi.
 - **Bắt trend ngoài:** xem sheet "Sổ trend" trong Nhật ký kênh trước khi viết kịch bản. Chỉ mượn cấu trúc, nhịp, kiểu gây cười; không chép lời, giai điệu, file nhạc, nhân vật, điệu nhảy có tác giả. Mục quá 14 ngày chưa xem lại thì coi như không rõ độ nóng.
