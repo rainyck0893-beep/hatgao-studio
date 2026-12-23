@@ -295,6 +295,40 @@ except Exception as e:
     print(f'  LỖI bộ nhảy/giọng: {e}')
     traceback.print_exc()
 
+# Xưởng 24/12 (Tập 10–11): chữ song ngữ, máy quay trong thư viện GIỐNG HỆT bản trong file tập; hai bản sửa lỗi hình mặc định TẮT; nhạc chạy được khi không có file giọng
+try:
+    import numpy as _np, anh_sang as A, boi_canh as BC_, nang_cap as NC, dieu_nhay as DN, ruong_muoi as RM, bien_bo as BB, nhac_nhay as NN
+    import ep_tiec_nhac as ETN, ep10_muoi as E10, ep11_hocboi as E11, ep08_noel as E8, bai_muoi as BM, bai_hocboi as BH, kiem_duyet_tu_dong as kd
+    ca = [('phu_de', lambda c: ETN.cap(c, 'Muối hút hết nước…\nteo rồi!', 'Shrinking!', 1.1, 1.0, 3.0, 400, 56), lambda c: NC.phu_de(c, 'Muối hút hết nước…\nteo rồi!', 'Shrinking!', 1.1, 1.0, 3.0, 400, 56)),
+          ('thoai_sn', lambda c: ETN.thoai(c, 'Đi BIỂN\nhông?', 'Beach?', 500, 600, 420, 1100, 2.0, 1.0, 3.0, 60), lambda c: NC.thoai_sn(c, 'Đi BIỂN\nhông?', 'Beach?', 500, 600, 420, 1100, 2.0, 1.0, 3.0, 60)),
+          ('the_buoc', lambda c: E10.the_buoc(c, 22.6, 22), lambda c: NC.the_buoc(c, 0.6 / E10.PH, E10.BUOC))]
+    for ten_, f1, f2 in ca:
+        a_, b_ = _ve(f1), _ve(f2)
+        assert (a_ > 0).sum() > 1000 and _np.abs(a_ - b_).max() == 0, f'{ten_} vẽ khác bản trong file tập'
+    for cam_ in (E10.cam_(9.4), E10.cam_(15.2), BC_.may(0, [(0, (40, 1700), (540, 1100), 1.05)]), BC_.may(0, [(0, (1200, 900), (540, 1100), 1.3)])):
+        assert E10.kep_may(cam_) == BC_.kep_may(cam_) and E8.proj(cam_, 300, 900) == BC_.proj(cam_, 300, 900), 'kep_may/proj khác file tập'
+    assert not A.MEP_LIEN and not NC.VIEN_MIENG, 'bản sửa lỗi phải mặc định TẮT để tập cũ không đổi'
+    nhe_ = lambda c: DN.ve(c, 'nep', 540, 1300, 300, DN.P(), 'nham'); lop_ = _np.zeros((200, 200, 4), _np.uint8); lop_[60:, 40:160] = 255
+    m0, l0 = _ve(nhe_), A.to_bong_nhan_vat(lop_, (.5, -.8)); sang_ = A.to_bong_nhan_vat(lop_, (.5, .8)); BC_.chuan_moi()
+    try:
+        assert 200 < (_np.abs(_ve(nhe_) - m0) > 0).sum() < 60000, 'VIEN_MIENG không thêm viền miệng'
+        moi_ = A.to_bong_nhan_vat(lop_, (.5, .8), mep_lien=True)
+        assert sang_[-3, 80, 0] < moi_[-3, 80, 0] - 20 and _np.array_equal(A.to_bong_nhan_vat(lop_, (.5, -.8)), l0), 'mep_lien không bỏ được vệt nắng ở mép khung'
+    finally:
+        A.MEP_LIEN = NC.VIEN_MIENG = False
+    giu = NN.GIONG; NN.GIONG = '/khong/co/'
+    try:
+        for ten_, m_, d_ in (('bai_muoi', BM.lam()[0], 32.0), ('bai_hocboi', BH.lam(), BH.DUR)):
+            assert abs(m_.n / NN.SR - d_) < .1 and all(_np.isfinite(k_).all() for k_ in m_.k.values()) and _np.abs(m_.k['nhac']).max() > .2, ten_
+    finally:
+        NN.GIONG = giu
+    assert abs(kd.kiem_tap(E11.__file__)['tong_giay'] - E11.DUR) < 1e-6, '--tap không đọc được độ dài cảnh viết bằng hằng số'
+    print('  OK  Tập 10–11: phu_de, thoai_sn, the_buoc, kep_may, proj giống hệt file tập; chuan_moi() bật đúng 2 bản sửa; nhạc hai tập chạy được khi không có file giọng')
+except Exception as e:
+    loi.append(f'Tập 10–11: {e}')
+    print(f'  LỖI Tập 10–11: {e}')
+    traceback.print_exc()
+
 # Công cụ buổi học 22/12
 try:
     sys.path.insert(0, os.path.join(ROOT, 'thu_nghiem', 'hoc'))

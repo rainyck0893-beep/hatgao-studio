@@ -275,16 +275,20 @@ class Lop:
 
 
 # ------------------------------------------------------------------ nhân vật
-def to_bong_nhan_vat(a, huong=(0.55, -0.85), manh=1.0, co=1.0):
+MEP_LIEN = False      # True: nhân vật bị khung cắt ngang không còn vệt viền nắng thẳng ở mép (bật bằng boi_canh.chuan_moi())
+
+
+def to_bong_nhan_vat(a, huong=(0.55, -0.85), manh=1.0, co=1.0, mep_lien=False):
     """Tô bóng lớp nhân vật BGRA premultiplied (chỉ trong khung bao): phía xa nắng tối dần
-    (bóng ấm), mép phía nắng có viền sáng ngược nắng. co: hệ số theo cỡ nhân vật."""
+    (bóng ấm), mép phía nắng có viền sáng ngược nắng. co: hệ số theo cỡ nhân vật.
+    mep_lien: coi thân kéo dài qua mép khung (sửa lỗi vệt viền thẳng, tồn từ Tập 6)."""
     al = a[:, :, 3].astype(np.float32) / 255.0
     if al.max() == 0:
         return a
     dx, dy = huong
     def dich(m, d):
         M = np.float32([[1, 0, dx * d], [0, 1, dy * d]])
-        return cv2.warpAffine(m, M, (m.shape[1], m.shape[0]), borderValue=0)
+        return cv2.warpAffine(m, M, (m.shape[1], m.shape[0]), borderMode=cv2.BORDER_REPLICATE if mep_lien else cv2.BORDER_CONSTANT, borderValue=0)
     xa = al * (1 - dich(al, 22 * co)); xa = cv2.GaussianBlur(xa, (0, 0), 9 * co) * al
     vien = al * (1 - dich(al, -7 * co)); vien = cv2.GaussianBlur(vien, (0, 0), 2.0 * co) * al
     f = a.astype(np.float32)
@@ -300,7 +304,8 @@ def to_bong_nhan_vat(a, huong=(0.55, -0.85), manh=1.0, co=1.0):
 class Canh:
     def __init__(self, troi_img, lop=(), truoc=(), chan_troi=820, mat_troi=(760, 640),
                  mau_nuoc_xa='#cfe0dc', mau_nuoc_gan='#7fa9ad', nuoc=True, am=1.0, hao_quang=0.4, toi_vien=0.22, bao_hoa=1.22,
-                 giay=0.0):
+                 giay=0.0, mep_lien=False):
+        self.mep_lien = mep_lien
         self.sky = troi_img; self.lop = sorted(lop, key=lambda l: -l.z); self.truoc = list(truoc)
         self.giay = giay; self._vg = van_giay(H, W) if giay > 0 else None
         self.ct = int(chan_troi); self.sun = mat_troi; self.nuoc = nuoc
@@ -365,7 +370,7 @@ class Canh:
         if len(ys):
             p = int(24 * co_nv)
             y0, y1 = max(0, ys.min() - p), min(H, ys.max() + p); x0, x1 = max(0, xs.min() - p), min(W, xs.max() + p)
-            crop = to_bong_nhan_vat(a[y0:y1, x0:x1].copy(), huong_nang, co=co_nv)
+            crop = to_bong_nhan_vat(a[y0:y1, x0:x1].copy(), huong_nang, co=co_nv, mep_lien=self.mep_lien or MEP_LIEN)
             tam = np.ascontiguousarray(khung[y0:y1, x0:x1]); _ghep(tam, crop); khung[y0:y1, x0:x1] = tam
 
     def ve(self, t, ve_nhan_vat=None, ve_chu=None, may_x=0.0, zoom=1.0, tam_zoom=(540, 960), bong=(),

@@ -15,6 +15,7 @@ Mọi thứ tự làm bằng code: Python, cairo, numpy, opencv, ffmpeg, Blender
 |---|---|
 | `skill/kenh-zza-shorts/` | Bộ công cụ chính thức: `SKILL.md` (quy trình, chiến lược), `plan.md`, `engine/` (mã vẽ, nhạc, hiệu ứng, các tập) |
 | `tests/kiem_tra_nhanh.py` | Kiểm tra nhanh bắt buộc trước khi gộp vào `main` |
+| `tests/so_tap_cu.py` | So hình và tiếng mọi tập cũ giữa bản `main` và bản sắp gộp, phải giống hệt |
 | `thu_nghiem/` | Mã thử nghiệm của Xưởng công cụ (3D, âm thanh…), chưa phải bộ công cụ chính thức |
 
 ## Quy tắc nhánh

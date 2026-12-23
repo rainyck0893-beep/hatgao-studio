@@ -542,7 +542,7 @@ def kiem_tap(file_tap, nguong=NHIP_NGUONG, buoc=0.1):
     for n in tree.body:            # SCENES = [(scene_x, 8.0), ...]
         if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'SCENES':
             for e in n.value.elts:
-                ten, d = e.elts[0].id, _so(e.elts[1]) or 0.0
+                ten, d = e.elts[0].id, _so(e.elts[1], hang) or 0.0
                 canh.append((ten, d)); off[ten] = bd; bd += d
     tong = bd
     ev = [(off[t], 'cảnh ' + t) for t, _ in canh]

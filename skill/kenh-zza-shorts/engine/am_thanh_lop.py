@@ -4,6 +4,7 @@ chủ đề nhac_hatgao), AO_NHAC (áo nhạc theo dịp 'noel' | 'tet' | 'mua',
 Chuỗi: nhạc (chủ đề, hoặc music.py 'vui' 120 BPM) → trộn nền + tiếng động + giọng → alimiter 0,5 → loudnorm 2 lượt
 -14 LUFS → lọc 10 kHz → ghép vào video (giữ nguyên hình)."""
 import sys, os, subprocess, json, importlib, shutil, tempfile
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')     # chạy cùng lúc với việc khác: BLAS đa luồng làm nhac_hatgao chậm hơn trăm lần (đo 23/12)
 ENG = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ENG); os.chdir(ENG)
 mod, vid, out, seed = sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3]), sys.argv[4]
 m = importlib.import_module(mod); dur = sum(d for _, d in m.SCENES)

@@ -255,6 +255,29 @@ def may(t, moc, rung=(0.0, 0.0)):
     return AS.khung_may(F, S, max(1.0, Z), rung)
 
 
+def proj(cam, x, y):
+    """Toạ độ CẢNH → toạ độ KHUNG theo máy quay cam (để đặt chữ, đuôi bong bóng, mặt trời cho hau_ky)."""
+    Z, (cx, cy) = cam['zoom'], cam['tam_zoom']
+    return (x - cam['may_x'] - cx) * Z + cx + cam['rung'][0], (y - cy) * Z + cy + cam['rung'][1]
+
+
+def kep_may(cam, trai=-156, phai=1236):
+    """Kẹp máy quay để khung không lộ mép dưới và hai bên lớp cảnh (vẽ từ x = trai đến phai). Gọi cuối hàm máy quay, sau khi cộng rung."""
+    from core import W, H
+    c = dict(cam); Z, (cx, cy) = c['zoom'], c['tam_zoom']
+    hut = H - ((H - cy) * Z + cy + c['rung'][1]); c['rung'] = (c['rung'][0], c['rung'][1] + max(0, hut) + 1)
+    tr = trai - ((-cx - c['rung'][0]) / Z + c['may_x'] + cx); ph = (W - cx - c['rung'][0]) / Z + c['may_x'] + cx - phai
+    c['may_x'] += max(0, tr) - max(0, ph)
+    return c
+
+
+def chuan_moi():
+    """Gọi MỘT LẦN ở đầu file tập mới (từ Tập 12): bật các bản sửa lỗi hình mà tập cũ không dùng, để tập cũ vẽ ra không đổi.
+    Gồm: hết vệt viền nắng thẳng khi nhân vật bị mép khung cắt (anh_sang.MEP_LIEN); miệng nhe răng có viền (nang_cap.VIEN_MIENG)."""
+    import nang_cap
+    AS.MEP_LIEN = True; nang_cap.VIEN_MIENG = True
+
+
 def rung(t, t0, manh=12, dai=0.45):
     """Rung máy tắt dần sau thời điểm t0 (tiếp đất, sấm…). Truyền vào may(..., rung=BC.rung(t, 3.05))."""
     if not (t0 < t < t0 + dai):
