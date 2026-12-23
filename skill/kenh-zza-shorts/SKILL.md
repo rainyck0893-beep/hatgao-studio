@@ -450,6 +450,24 @@ CANH = lambda: BC.lay('vuon_xoai', hinh_moi=True)                               
 - **Kiểm duyệt tự động** thêm 3 mục CHỈ cảnh báo: vệt lạ sát mép, đổi cỡ cảnh, đoạn kết đứng yên; vẫn phải nhìn khung.
 - **Mẫu:** `thu_nghiem/hinh_moi/` (`mau_truoc.py`, `mau_sau.py` cùng cảnh xoài rụng, `tieng_mau.py`).
 
+## 3n. Trend riêng của Hạt Gạo (Lớp trend 24/12) – `trend_rieng.py`
+
+Hai dấu riêng tự soạn, lặp lại qua các tập để người xem nhại theo. Người chấm mù cho clip mẫu 54, 55 rồi 56 (thang 80); hai người đầu cho riêng mục "câu và điệu bộ muốn nhại" 8/10, người thứ ba 7/10; chưa ai nghe bằng tai.
+- **TRỪ TUI:** "Ai cũng … TRỪ TUI!" trong 5 phách: chỉ bên này, chỉ bên kia, kéo nón xoè tay, bật lên chỉ vào mình, khựng một phách im. **Nói hai lần trong tập, câu y hệt mà lật nghĩa:** lần đầu khoe (`'khoe'`), lần sau thành thiệt thòi (`'xiu'`). Không có chỗ lật thì đừng dùng.
+- **BA MẶT:** GIẬN!, XỤ…, HẾT GIẬN! trên ba nền màu, mỗi mặt 1,5 phách, đặt ngay sau cú thiệt. Mặt cuối phải có lý do nhìn thấy được (bạn chìa đồ ăn: `vat=`).
+- **Thẻ điền chỗ trống** `o_trong`: "Ai cũng ____ TRỪ TUI!" ở 3 giây cuối, để người xem có cớ bình luận. Dùng thay thẻ "Theo dõi", không để hai thẻ cùng lúc.
+```python
+import trend_rieng as TR                                                           # cần NC.bat_hinh_moi(HN) trước (mục 3m)
+b = (T - t0) / PH; p = TR.tru_tui(b, 'khoe'); D.ve(c, 'gao', x, y, s, p, *TR.mat_tru_tui(b, 'khoe'), ('non',), T); TR.tay_chi(c, 'gao', x, y, s, p, b)   # nhân vật nào của dieu_nhay cũng được
+TR.chu_tru_tui(c, T, t0, PH, 'NGỦ', "Everybody's asleep…", y=296)                  # chữ bật theo phách (gọi trong lớp chữ)
+img = TR.canh_ba_mat(T, (t1, t2, t3, het), vat=ham_ve_do_an)                       # trọn khung
+TR.lo_im(m, t0, PH); TR.nhac_tru_tui(m, t0, PH, 'khoe'); TR.nhac_ba_mat(m, moc)    # lo_im gọi TRƯỚC, sau khi đã xếp xong nhạc nền
+```
+- `TR.GAM` dời giọng câu nhạc cho hợp tập. Tiếng "TUI!" lấy từ file giọng NGOÀI kho nếu có, không có thì hát tổng hợp.
+- **Đừng nhàm:** tối đa một dấu riêng làm trục mỗi tập, đổi chữ và bối cảnh mỗi lần; ba tập liền không ai nhại (bình luận, chia sẻ) thì cho nghỉ hoặc đổi.
+- **Bắt trend ngoài:** xem sheet "Sổ trend" trong Nhật ký kênh trước khi viết kịch bản. Chỉ mượn cấu trúc, nhịp, kiểu gây cười; không chép lời, giai điệu, file nhạc, nhân vật, điệu nhảy có tác giả. Mục quá 14 ngày chưa xem lại thì coi như không rõ độ nóng.
+- **Mẫu:** `thu_nghiem/trend/mau_tru_tui.py` (21 giây, lệnh chạy ở đầu file).
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.
