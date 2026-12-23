@@ -397,6 +397,31 @@ except Exception as e:
     loi.append(f'thu_nghiem/hoc: {e}')
     print(f'  LỖI thu_nghiem/hoc: {e}')
 
+# Cách quay và chia cảnh (24/12)
+try:
+    import numpy as np, cach_quay as CQ, boi_canh as BC_
+    r_ = np.random.RandomState(1); import cv2 as cv_
+    A_, B_ = (cv_.resize(r_.randint(0, 255, (24, 14, 3), np.uint8), (1080, 1920), interpolation=cv_.INTER_CUBIC) for _ in range(2)); du = lambda x, n: (_ for _ in ()).throw(AssertionError(f'{n}: ảnh ra sai cỡ')) if x.shape != (1920, 1080, 3) or x.dtype != np.uint8 else x
+    for n_, f_ in (('nghieng', lambda: CQ.nghieng(A_, 0)), ('goc_thap', lambda: CQ.goc_thap(A_, 0)), ('goc_cao', lambda: CQ.goc_cao(A_, 0)), ('mat_ca', lambda: CQ.mat_ca(A_, 0)), ('vach_toc', lambda: CQ.vach_toc(A_, 0)),
+                   ('khep', lambda: CQ.khep(A_, 1500)), ('o_phu', lambda: CQ.o_phu(A_, B_, 0)), ('nhoe máy đứng', lambda: CQ.nhoe(A_, lambda t: BC_.may(0, [(0, (500, 1000), (540, 960), 1.5)]), 1.0))):
+        assert np.array_equal(f_(), A_), f'{n_}: mức 0 phải trả lại đúng ảnh cũ'
+    assert np.abs(CQ.mat_ca(A_, .012).astype(int) - A_).mean() < 6, 'mat_ca lệch lưới'
+    for kieu_, o_ in (('vut', {}), ('xuyen', {}), ('khep', dict(hinh='non')), ('non_lan', {}), ('khop', dict(a=(400, 900, 150), b=(600, 1000, 220))), ('xe', {}), ('day', {}), ('xoay', {})):
+        assert np.array_equal(CQ.chuyen(kieu_, A_, B_, 0, **o_), A_) and np.array_equal(CQ.chuyen(kieu_, A_, B_, 1, **o_), B_), f'{kieu_}: hai đầu phải trùng cảnh trước, cảnh sau'
+        x_ = du(CQ.chuyen(kieu_, lambda: A_, lambda: B_, .45, **o_), kieu_); assert not np.array_equal(x_, A_) and not np.array_equal(x_, B_), kieu_
+    for n_, x_ in (('nghieng', CQ.nghieng(A_, 9)), ('mat_ca', CQ.mat_ca(A_)), ('tam_anh', CQ.tam_anh(A_, .5)), ('nen_tren', CQ.nen_tren(x0=-50, y0=99)), ('qua_vat', CQ.qua_vat(A_, CQ.la_gan))) + tuple((h_, CQ.lo_nhin(A_, h_)) for h_ in ('tron', 'non', 'sao', 'tim', 'o_khoa', 'ong_nhom')): du(x_, n_)
+    for b_, n_ in (('ngang2', 2), ('ngang3', 3), ('doc2', 2), ('mot_tren_hai_duoi', 3)): du(CQ.chia_o([(.1 * i, 'trai', A_, (500, 900, 1.2)) for i in range(n_)], 1, b_), b_)
+    cam_, co_ = CQ.chong_mat(1, 500, 1400); assert abs(cam_['zoom'] * co_ - CQ.chong_mat(0, 500, 1400)[0]['zoom']) < 1e-9, 'chong_mat: nhân vật phải giữ nguyên cỡ'
+    m_ = [(0, (500, 1200), (540, 960), 1.2), (1, (600, 1300), (540, 960), 2.4)]; assert abs(CQ.may_dap(.99, m_)['zoom'] - 1.2) < 1e-9 and abs(CQ.may_dap(1.5, m_)['zoom'] - 2.4) < 1e-9, 'may_dap phải đứng yên giữa hai nấc'
+    assert abs(CQ.doi_toc(.5, [(0, 0), (1, 2)]) - 1) < 1e-9 and CQ.nac(.49, 4) == .25
+    so_ = {'8': ['mo_tua_lai'], '13': ['lo_nhin', 'khep', 'vut']}; assert [n_ for n_, *_ in CQ.goi_y(['ket_phim'], so=so_)[0][1]] == ['khep (vừa dùng)'] and all(n_ not in ('lo_nhin', 'mo_tua_lai') for n_, *_ in CQ.goi_y(['mo_phim'], so=so_)[0][1])
+    mau_ = os.path.join(ROOT, 'thu_nghiem', 'cach_quay', 'mau_trom_xoai.py'); assert {'lo_nhin', 'tu_tren', 'goc_thap', 'chia_o', 'non_lan', 'khep'} <= set(CQ.doc_tap(mau_)) and CQ.doc_tap(os.path.join(ENGINE, 'ep11_hocboi.py')) == ['mo_tua_lai']
+    print('  OK  cach_quay: mức 0 giữ nguyên ảnh, 8 kiểu chuyển cảnh, 6 hình lỗ nhìn, 4 bố cục ô, đường máy, gợi ý và sổ đã dùng')
+except Exception as e:
+    loi.append(f'cach_quay: {e}')
+    print(f'  LỖI cach_quay: {e}')
+    traceback.print_exc()
+
 # Kho công khai: không được có file tiếng (giọng anh Minh giữ lại, 23/12)
 try:
     ds_ = subprocess.run(['git', '-C', ROOT, 'ls-files', '-c', '-o', '--exclude-standard'], capture_output=True, text=True, check=True).stdout.splitlines()
