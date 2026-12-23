@@ -40,8 +40,12 @@ BIEU_CAM = {   # (mở mắt, cỡ mống, lông mày, miệng, mắt to)
 VIEN_MIENG = False      # True: miệng nhe răng ('hoang', 'nham') có viền, không chìm vào thân trắng (bật bằng boi_canh.chuan_moi())
 
 
-def mat2(c, bieu_cam='vui', look=(0.0, 0.0), chop=0.0, ex=14, ey=0, my=19, t=0.0):
-    """Khuôn mặt v2 (toạ độ cục bộ thân cao 100). chop: 0..1 nhắm mắt (chớp)."""
+def mat2(c, bieu_cam='vui', look=(0.0, 0.0), chop=0.0, ex=14, ey=0, my=19, t=0.0, quay=1.0, tran=None):
+    """Khuôn mặt v2 (toạ độ cục bộ thân cao 100). chop: 0..1 nhắm mắt (chớp). Đã bat_hinh_moi() thì vẽ mặt quay 3/4 (_mat3);
+    khi đó look nhận thêm (mắt x, mắt y, đầu x, đầu y) và bieu_cam nhận bộ (a, b, k) – xem dien_mat. tran: y vành nón/khăn, lông mày không chui vào dưới (hình mới)."""
+    if HINH['bat'] and all(b in BC3 for b in ([bieu_cam] if isinstance(bieu_cam, str) else bieu_cam[:2])):
+        return _mat3(c, bieu_cam, look, chop, ex, ey, my, t, quay, tran)
+    bieu_cam = ten_bc(bieu_cam)
     mo, mong, may, mieng, to = BIEU_CAM[bieu_cam]
     lx, ly = look[0] * 3.2, look[1] * 2.4
     c.save(); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
@@ -192,8 +196,10 @@ def non_la(c, tilt=0.0, dy=0.0, quai=False, rong=60):
         c.move_to(0, -54); c.line_to(i * rong / 8, 12); c.stroke()
     g = cairo.LinearGradient(0, 0, 0, 16)   # mép dưới tối (khối)
     g.add_color_stop_rgba(0, 0.4, 0.25, 0.1, 0); g.add_color_stop_rgba(1, 0.4, 0.25, 0.1, 0.4)
-    c.set_source(g); c.paint()
+    c.set_source(g); c.paint(); _khoi_non(c, rong)
     c.restore()
+    if HINH['bat']:        # clip() đã xoá đường bao: vẽ lại để nón có viền
+        c.new_path(); c.move_to(0, -50); c.curve_to(-16, -30, -40, -4, -rong, 6); c.curve_to(-30, 16, 30, 16, rong, 6); c.curve_to(40, -4, 16, -30, 0, -50); c.close_path()
     c.set_source_rgba(0.5, 0.33, 0.14, 1); c.set_line_width(1.9); c.stroke()
     c.restore()
 
@@ -224,7 +230,7 @@ def gao2(c, x, y, s, bieu_cam='vui', look=(0.0, 0.0), chop=0.0, tay_t=(0.0, 0.0)
         x0, y0 = sd * 31, 6
         x1, y1 = x0 + sd * 27 * math.cos(ang), y0 + 27 * math.sin(ang)
         _chi(c, x0, y0, x1, y1, -sd * 7 * (1 - abs(a)), day=4.4)
-    vung = 18 * math.sin(t * 38) if bieu_cam == 'hoang' else 0
+    vung = 18 * math.sin(t * 38) if ten_bc(bieu_cam) == 'hoang' else 0
     tay(-1, tay_t[0], vung + tay_t[1])
     if tay_p_toi:          # tay phải nắm vào điểm cố định (toạ độ cục bộ), vd. cây bẹo
         _chi(c, 31, 6, tay_p_toi[0], tay_p_toi[1], -5, day=4.4)
@@ -250,11 +256,14 @@ def gao2(c, x, y, s, bieu_cam='vui', look=(0.0, 0.0), chop=0.0, tay_t=(0.0, 0.0)
             _el(c, rb.uniform(-34, 34), rb.uniform(-40, 46), rb.uniform(4, 9), rb.uniform(4, 9))
             c.set_source_rgba(0.38, 0.24, 0.12, 0.7 * bun); c.fill()
     _el(c, -17, -20, 5.5, 11); c.set_source_rgba(1, 1, 1, 0.75 * (1 - 0.6 * bun)); c.fill()
-    if bieu_cam == 'hoang' and bun < 1:   # mặt tái xanh từ trán xuống (kiểu hoạt hình)
+    if ten_bc(bieu_cam) == 'hoang' and bun < 1:   # mặt tái xanh từ trán xuống (kiểu hoạt hình)
         g = cairo.LinearGradient(0, -50, 0, 5)
         g.add_color_stop_rgba(0, 0.55, 0.78, 1, 0.55 * (1 - bun)); g.add_color_stop_rgba(1, 0.66, 0.85, 1, 0)
         c.set_source(g); c.paint()
+    khoi(c, 36, 51)
     c.restore()
+    if HINH['bat']:
+        c.new_path(); _than_gao(c)                        # clip() đã xoá đường bao, vẽ lại để thân có viền
     c.set_source_rgba(*INK); c.set_line_width(2.4); c.stroke()
     if bun > 0:           # 3 giọt bùn ở mép dưới thân
         for gx in (-22, 4, 24):
@@ -298,7 +307,10 @@ def nep2(c, x, y, s, bieu_cam='vui', look=(0.0, 0.0), chop=0.0, tay_t=(0.0, 0.0)
     g = cairo.LinearGradient(0, -8, 0, 9); g.add_color_stop_rgba(0, 1, 1, 1, 0.18); g.add_color_stop_rgba(1, 0, 0, 0, 0.25)
     c.rectangle(-50, -8, 100, 17); c.set_source(g); c.fill(); c.restore()
     _el(c, -18, -2, 5, 8); c.set_source_rgba(1, 1, 1, 0.6); c.fill()
+    khoi(c, 41, 46, non=False)
     c.restore()
+    if HINH['bat']:
+        c.new_path(); _el(c, 0, 0, 41, 46)
     c.set_source_rgba(*INK); c.set_line_width(2.4); c.stroke()
     bay = 0.18 * math.sin(t * 9)
     for dy, ang in ((8, 0.55 + bay), (-1, 0.12 + bay * 0.6)):
@@ -320,6 +332,208 @@ def _giot(c, x, y, r):
     c.move_to(0, -r * 1.8); c.curve_to(r * 0.9, -r * 0.4, r, r * 0.8, 0, r); c.curve_to(-r, r * 0.8, -r * 0.9, -r * 0.4, 0, -r * 1.8)
     c.set_source_rgba(0.55, 0.8, 1, 0.95); c.fill_preserve(); c.set_source_rgba(0.2, 0.45, 0.7, 1); c.set_line_width(1.0); c.stroke()
     _el(c, -r * 0.3, -r * 0.1, r * 0.22, r * 0.4); c.set_source_rgba(1, 1, 1, 0.9); c.fill(); c.restore()
+
+# ================================================================ HÌNH MỚI (Lớp hình ảnh 23/12): mặt quay, miệng có viền, thân có khối
+# Mặc định TẮT: tập cũ vẽ ra không đổi. Bật một lần ở đầu file tập, mọi nhân vật vẽ mặt bằng mat2 (gao2, nep2, dieu_nhay.ve, gao_com, trau) đều đổi:
+#     import nang_cap as NC;  NC.bat_hinh_moi(huong=BC.THONG_TIN['vuon_xoai']['huong_nang'])
+HINH = dict(bat=False, quay=1.0, khoi=1.0, huong=(0.5, -0.85), bong=(0.56, 0.47, 0.66), nay=(1.0, 0.80, 0.56), nang=(1.0, 0.97, 0.86))
+
+
+def bat_hinh_moi(huong=(0.5, -0.85), bat=True, **k):
+    """Bật mặt quay 3/4, mí mắt theo ánh nhìn, miệng có viền và răng, thân có khối. huong: hướng tới mặt trời trên khung.
+    Tuỳ chọn: quay (0..1 mức quay mặt), khoi (0..1 mức tô khối), bong/nay/nang: màu bóng, màu hắt từ đất, màu nắng (r, g, b 0..1).
+    Gọi lại với bat=False để về nét cũ."""
+    HINH.update(huong=huong, bat=bat, **k)
+
+
+# mt, md: mí trên mở, mí dưới nâng · mong: cỡ tròng · to: cỡ mắt · mt_t.. mày trái, phải: (nâng, nghiêng, cong) · mieng: (nửa rộng, mở, khoé, lệch, răng trên, răng dưới, lưỡi)
+_B = lambda mt, md, mong, to, mayt, mayp, mieng, sao=0.0, run=0.0: dict(mt=mt, md=md, mong=mong, to=to, mayt=mayt, mayp=mayp, mieng=mieng, sao=sao, run=run)
+BC3 = {
+    'vui': _B(1.0, .04, 1.0, 1.0, (0, .05, 2.6), (.6, .02, 2.8), (6.5, 0, 2.3, 0, 0, 0, 0)),
+    'to_mo': _B(1.0, 0, .92, 1.10, (4.2, .10, 3.0), (3.0, .06, 2.8), (3.3, 6.6, -1.5, 0, 0, 0, 0)),
+    'thich': _B(1.0, .10, 1.13, 1.13, (3.2, .10, 3.4), (3.6, .08, 3.4), (8.2, 10.5, 2.4, 0, .22, 0, .8), 1.0),
+    'hoang': _B(1.0, 0, .50, 1.24, (5.0, .30, 1.6), (6.5, .26, 1.6), (12, 16, -3.6, 0, .30, .27, 0), 0, 1.0),
+    'cuoi': _B(.80, .80, 1.0, 1.0, (1.0, .10, 3.0), (1.6, .06, 3.0), (10, 13.5, 3.0, 0, .24, 0, .9)),
+    'ngai': _B(.66, .10, .96, 1.0, (.2, .34, 1.0), (-.6, .26, .6), (5.4, 0, -1.2, 1.2, 0, 0, 0)),
+    'tu_hao': _B(.80, .80, 1.0, 1.0, (4.2, -.03, 3.4), (2.6, .04, 3.2), (6.6, 0, 2.8, 1.4, 0, 0, 0)),
+    'nham': _B(.5, .5, 1.0, 1.0, (-2.4, -.34, .6), (-2.0, -.38, .6), (9, 7.5, -1.2, 0, .40, .36, 0), 0, 0),
+    'lo': _B(1.0, .04, .80, 1.06, (2.4, .40, 1.2), (2.0, .44, 1.2), (5.6, 0, -2.0, .8, 0, 0, 0)),
+    'nghi': _B(.60, .22, .92, 1.0, (4.6, .02, 3.2), (-2.6, -.22, .6), (5.6, 0, -.8, 2.2, 0, 0, 0)),          # nghi ngờ: một mày nhướng, một mày hạ
+    'ranh': _B(.64, .30, 1.0, 1.0, (-1.2, -.20, 1.2), (3.0, -.06, 2.8), (7.4, 0, 2.0, 3.4, 0, 0, 0)),         # ranh mãnh: cười nhếch
+    'gian': _B(.74, .22, .86, 1.0, (-2.6, -.42, .4), (-2.6, -.42, .4), (7.0, 5.2, -2.4, 0, .46, .30, 0)),      # giận
+    'buon': _B(.80, .06, 1.10, 1.02, (1.8, .46, 1.0), (1.8, .46, 1.0), (5.2, 0, -2.6, 0, 0, 0, 0)),            # buồn
+}
+
+
+def _tron_so(a, b, k):
+    return tuple(_tron_so(x, y, k) for x, y in zip(a, b)) if isinstance(a, tuple) else a + (b - a) * k
+
+
+def ten_bc(bc):
+    """Tên biểu cảm đang rõ nhất (bc là tên, hoặc bộ (a, b, k) đang chuyển dần từ a sang b)."""
+    return bc if isinstance(bc, str) else (bc[0] if bc[2] < 0.5 else bc[1])
+
+
+def _bc3(bc):
+    if isinstance(bc, str):
+        return BC3[bc]
+    a, b, k = bc; A, B_ = BC3[a], BC3[b]
+    return {n: _tron_so(A[n], B_[n], k) for n in A}
+
+
+def _mat3(c, bc, look, chop, ex, ey, my, t, quay, tran=None):
+    """Mặt trên khối tròn: hai mắt, má, miệng trượt theo góc quay đầu nên phía xa hẹp lại (nhân vật thấy có khối, không còn 'dán' mặt thẳng)."""
+    E = _bc3(bc); mx, my_ = look[0], look[1]; hx, hy = (look[2], look[3]) if len(look) > 3 else (mx * 0.62, my_ * 0.62)
+    q = HINH['quay'] * quay; ya, pi_ = 0.37 * max(-1, min(1, hx)) * q, 0.30 * max(-1, min(1, hy)) * q; R, RY = 40.0, 52.0
+    def F(x, y):
+        a = math.asin(max(-0.97, min(0.97, x / R))); b = math.asin(max(-0.97, min(0.97, y / RY)))
+        return R * math.sin(a + ya), RY * math.sin(b + pi_), max(0.35, math.cos(a + ya) / math.cos(a)), max(0.6, math.cos(b + pi_) / math.cos(b))
+    c.save(); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
+    rn = E['run'] * 0.5 * math.sin(t * 60); chop = float(chop)
+    # má hồng (nằm trên khối, đi theo mặt)
+    for sd in (-1, 1):
+        x, y, sx, sy = F(sd * (ex + 8.5), my - 7)
+        c.save(); c.translate(x, y); c.scale(sx, sy); g = cairo.RadialGradient(0, 0, .5, 0, 0, 9)
+        g.add_color_stop_rgba(0, 1, .45, .52, .72 * min(1, max(0, (sx - .42) / .34)) - .25 * E['run'] * (sx > .8)); g.add_color_stop_rgba(1, 1, .45, .52, 0); _el(c, 0, 0, 9.5, 6.8); c.set_source(g); c.fill(); c.restore()
+    for i, sd in enumerate((-1, 1)):
+        x, y, sx, sy = F(sd * ex, ey); c.save(); c.translate(x + rn, y); c.scale(sx, sy)
+        rx, ry = 8.4 * E['to'], 10.6 * E['to']
+        nhin_xuong = max(0.0, my_); mt = E['mt'] - .20 * nhin_xuong * (E['mt'] > .85); md = E['md'] + .10 * max(0.0, -my_) * 0
+        if E['mt'] - E['md'] > 0.05:                               # chớp: mí trên xuống, mí dưới lên một chút
+            mt, md = mt + (.27 - mt) * chop, md + (.27 - md) * chop
+        hT, hB = ry * (2 * mt - 1), ry * (1 - 2 * md)
+        if ten_bc(bc) == 'nham' and chop < 1:                      # nhắm tịt > <
+            c.move_to(-sd * 7, -5.2); c.line_to(sd * 6, 0); c.line_to(-sd * 7, 5.2); c.set_source_rgba(*INK); c.set_line_width(3.0); c.stroke()
+        elif hT + hB <= 1.2:                                        # khép: một nét cong (lên = cười, xuống = chớp)
+            h = (hT - hB) / 2; c.save(); c.scale(rx * .95, 1); c.move_to(-1, 0); c.curve_to(-.5, -h * 1.33, .5, -h * 1.33, 1, 0); c.restore(); c.set_source_rgba(*INK); c.set_line_width(3.0); c.stroke()
+        else:
+            def tren(dao=False):
+                k = -hT * 1.34; c.move_to(-rx, 0); c.curve_to(-rx * .96, k, rx * .96, k, rx, 0)
+            def mo_():
+                tren(); k = hB * 1.34; c.curve_to(rx * .96, k, -rx * .96, k, -rx, 0); c.close_path()
+            mo_(); c.set_source_rgba(1, 1, 1, 1); c.fill_preserve(); c.save(); c.clip()
+            lx, ly = max(-1, min(1, mx)) * 3.1, max(-1, min(1, my_)) * 3.0; ir = 6.9 * E['mong'] * min(E['to'], 1.15); ix, iy = lx, ly + .6
+            g = cairo.RadialGradient(ix, iy + ir * .45, .3, ix, iy, ir); g.add_color_stop_rgba(0, .86, .56, .27, 1); g.add_color_stop_rgba(.7, .47, .27, .12, 1); g.add_color_stop_rgba(1, .22, .12, .06, 1)
+            _el(c, ix, iy, ir, ir * 1.08); c.set_source(g); c.fill(); _el(c, ix, iy, ir * .48, ir * .52); c.set_source_rgba(.09, .05, .03, 1); c.fill()
+            g = cairo.LinearGradient(0, -hT, 0, -hT + ry * .95); g.add_color_stop_rgba(0, .34, .24, .34, .58); g.add_color_stop_rgba(1, .5, .4, .5, 0); c.set_source(g); c.paint()     # bóng mí đổ xuống tròng
+            sl = .5 * (1 if HINH['huong'][0] >= 0 else -1)
+            if E['sao'] > .5:
+                _sao(c, ix + 2.4 * sl * 2, iy - 3.0, 4.3); _sao(c, ix - 2.6 * sl * 2, iy + 2.6, 2.2)
+            else:
+                _el(c, ix + ir * .40 * sl * 2, iy - ir * .42, ir * .34, ir * .37); c.set_source_rgba(1, 1, 1, .97); c.fill(); _el(c, ix - ir * .36 * sl * 2, iy + ir * .42, ir * .16, ir * .15); c.set_source_rgba(1, 1, 1, .8); c.fill()
+            c.restore(); c.new_path()
+            tren(); c.set_source_rgba(*INK); c.set_line_width(2.1 if E['to'] > 1.2 else 2.9); c.stroke()
+            k = hB * 1.34
+            if E['to'] > 1.2: c.move_to(-rx, 0); c.curve_to(-rx * .96, k, rx * .96, k, rx, 0); c.set_line_width(1.3); c.stroke()      # mắt trợn: viền dưới khép kín nhưng mảnh, bỏ lông mi, khỏi giống đeo kính
+            else: c.move_to(-rx * .8, hB * .62); c.curve_to(-rx * .5, k * .86, rx * .5, k * .86, rx * .8, hB * .62); c.set_line_width(1.2); c.stroke()
+            if E['to'] <= 1.2: c.move_to(sd * rx * .92, -hT * .42); c.line_to(sd * (rx + 3.0), -hT * .42 - 3.0); c.set_line_width(2.0); c.stroke()
+        # lông mày: trái và phải khác nhau, tránh mặt 'song sinh'
+        nang, nghieng, cong = E['mayt'] if sd < 0 else E['mayp']
+        ym = -10.4 * max(1.0, E['to'] * .97) - 5.6 - nang - 1.2 * max(0.0, -my_) + 2.2 * chop
+        if tran is not None: ym = min(max(ym, (tran - y) / sy + cong + 2.0), -10.4 * E['to'] - 2.2)      # giữ mày dưới vành nón, vẫn trên mắt
+        c.translate(0, ym); c.rotate(-sd * -nghieng); c.move_to(-6, cong * .4); c.curve_to(-2.4, -cong, 2.4, -cong, 6, cong * .4)
+        c.set_source_rgba(*INK); c.set_line_width(2.5); c.stroke(); c.restore()
+    # miệng: một hình tham số, đổi dần được giữa hai biểu cảm; viền đậm luôn vẽ sau cùng
+    w, mo, kh, le, rt, rd, lu = E['mieng']; x, y, sx, sy = F(le, my); c.save(); c.translate(x + rn * .6, y); c.scale(sx, sy)
+    vo = kh * 1.25; yl, yr = -kh - le * .10, -kh - le * .45
+    def moi_tren(d=0.0): c.move_to(-w, yl + d); c.curve_to(-w * .45, vo + d, w * .45, vo + d, w, yr + d)
+    if mo < 1.0:
+        moi_tren(); c.set_source_rgba(*INK); c.set_line_width(2.6); c.stroke()
+        for sg, yy in ((-1, yl), (1, yr)):                          # khoé miệng nhấn nhẹ
+            if kh > 0: c.move_to(sg * (w - .6), yy - 1.3); c.line_to(sg * (w + 1.5), yy + .9); c.set_line_width(1.7); c.stroke()
+    else:
+        def mieng(): moi_tren(); ph = 1.0 + .38 * min(1, rd * 3.5) * (mo > 8); c.curve_to(w * ph, mo * 1.24, -w * ph, mo * 1.24, -w, yl); c.close_path()
+        mieng(); g = cairo.LinearGradient(0, 0, 0, mo); g.add_color_stop_rgba(0, .26, .05, .08, 1); g.add_color_stop_rgba(1, .50, .12, .15, 1); c.set_source(g); c.fill_preserve(); c.save(); c.clip()
+        day = mo * .90
+        if lu > 0: _el(c, 0, day * (1.18 - .30 * lu), w * .72, mo * .40); c.set_source_rgba(1, .46, .50, 1); c.fill(); _el(c, 0, day * (1.05 - .30 * lu), w * .34, mo * .12); c.set_source_rgba(1, .66, .66, .8); c.fill()
+        if rt > 0:                                                  # răng trên: trắng xanh nhẹ, có bóng môi → không lẫn với thân trắng
+            d = rt * mo; moi_tren(d); c.line_to(w + 3, -9); c.line_to(-w - 3, -9); c.close_path(); c.set_source_rgba(.93, .955, .98, 1); c.fill()
+            moi_tren(1.0); c.set_source_rgba(.45, .38, .52, .55); c.set_line_width(2.6); c.stroke()
+        if rd > 0:
+            y0 = day * (1 - rd); c.move_to(-w - 3, y0 - .5); c.curve_to(-w * .4, y0 + 1.2, w * .4, y0 + 1.2, w + 3, y0 - .5); c.line_to(w + 3, mo * 1.4); c.line_to(-w - 3, mo * 1.4); c.close_path(); c.set_source_rgba(.86, .89, .95, 1); c.fill()
+        if rd > .1:                                                 # kẽ răng
+            c.set_source_rgba(.42, .34, .44, .85); c.set_line_width(1.0)
+            for i in range(-2, 3): xx = i * w / 2.6; c.move_to(xx, -8); c.line_to(xx, rt * mo + vo * .4); c.move_to(xx * .92, day * (1 - rd)); c.line_to(xx * .86, mo * 1.3); c.stroke()
+        c.restore(); c.new_path(); mieng(); c.set_source_rgba(*INK); c.set_line_width(2.9 if rd > .1 else 2.4); c.stroke()
+    c.restore(); c.restore()
+
+
+def _huong_cuc_bo(c, rx=1.0, ry=1.0):
+    """Hướng nắng (trên khung) đổi về toạ độ cục bộ của vật đang xoay, bẹp; chuẩn hoá trên khối rx, ry."""
+    m = c.get_matrix(); a, b, cc, d = m.xx, m.yx, m.xy, m.yy; det = a * d - b * cc or 1e-6; X, Y = HINH['huong']
+    x, y = (d * X - cc * Y) / det / rx, (-b * X + a * Y) / det / ry; n = math.hypot(x, y) or 1; return x / n, y / n
+
+
+def khoi(c, rx, ry, manh=1.0, non=True, nen=0.035):
+    """Tô khối cho thân đang clip (tâm 0, 0; bán trục rx, ry): sáng – nửa tối – lõi bóng lạnh – ánh hắt từ đất. non: bóng vành nón đổ lên trán.
+    Gọi sau khi tô màu gốc, trước nét viền. Không làm gì khi chưa bat_hinh_moi()."""
+    if not HINH['bat'] or HINH['khoi'] <= 0:
+        return
+    m = manh * HINH['khoi']; lx, ly = _huong_cuc_bo(c, rx, ry); b, n, s = HINH['bong'], HINH['nay'], HINH['nang']
+    c.save(); c.scale(rx, ry); c.set_source_rgba(b[0], b[1], b[2], nen * m); c.paint()                                   # hạ nền trắng một chút để còn chỗ cho điểm sáng
+    g = cairo.RadialGradient(lx * .62, ly * .62, .10, lx * .40, ly * .40, 1.42)
+    for k, a in ((0, 0), (.52, 0), (.70, .13), (.86, .36), (.95, .42), (1, .28)): g.add_color_stop_rgba(k, *b, a * m)
+    c.set_source(g); c.paint()
+    g = cairo.RadialGradient(lx * .62, ly * .62, .10, lx * .40, ly * .40, 1.42)                                           # vành ấm ở ranh sáng – tối
+    for k, a in ((.44, 0), (.62, .15), (.76, 0)): g.add_color_stop_rgba(k, 1, .66, .42, a * m)
+    c.set_source(g); c.paint()
+    g = cairo.RadialGradient(-lx * .15, 1.28, .20, -lx * .15, 1.18, .86); g.add_color_stop_rgba(0, *n, .42 * m); g.add_color_stop_rgba(1, *n, 0); c.set_source(g); c.paint()   # hắt từ đất
+    g = cairo.RadialGradient(lx * .50, ly * .46, 0, lx * .50, ly * .46, .42); g.add_color_stop_rgba(0, *s, .75 * m); g.add_color_stop_rgba(1, *s, 0); c.set_source(g); c.paint()
+    if non:                                                                                                                # bóng vành nón: mép dưới cong, hơi lệch ngược nắng
+        c.save(); c.translate(-lx * .16, -1.02 + .10 * abs(ly)); c.scale(1.30, .60); g = cairo.RadialGradient(0, 0, 0, 0, 0, 1)
+        for k, a in ((0, .46), (.74, .40), (.90, .16), (1, 0)): g.add_color_stop_rgba(k, b[0] * .82, b[1] * .74, b[2] * .84, a * m)
+        c.set_source(g); c.paint(); c.restore()
+    c.restore()
+
+
+def _khoi_non(c, rong):
+    """Khối cho nón lá: một sườn sáng, một sườn bóng, lòng nón tối ở vành."""
+    if not HINH['bat'] or HINH['khoi'] <= 0:
+        return
+    m = HINH['khoi']; lx, _ = _huong_cuc_bo(c); s = 1 if lx >= 0 else -1; b = HINH['bong']
+    g = cairo.LinearGradient(s * rong * .30, -8, -s * rong * .95, 14)
+    for k, a in ((0, 0), (.32, .06), (.62, .34), (.90, .44), (1, .32)): g.add_color_stop_rgba(k, b[0] * .72, b[1] * .52, b[2] * .55, a * m)
+    c.set_source(g); c.paint(); g = cairo.LinearGradient(s * rong * .95, 0, s * rong * .10, 0)
+    for k, a in ((0, .15), (.35, .50), (.62, .10), (1, 0)): g.add_color_stop_rgba(k, 1, .97, .78, a * m)
+    c.set_source(g); c.paint()
+
+
+# ------------------------------------------------------------------ đường diễn mặt: mắt đi trước, đầu theo sau, chớp khi quay
+def _de(x):
+    x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+
+
+def dien_mat(t, moc, hat=0, chop_moi=2.7):
+    """Một hàm cho cả ánh nhìn, quay đầu, đổi biểu cảm mềm và chớp mắt.
+    moc = [(giây, 'biểu cảm', (x, y) hướng nhìn -1..1), ...] theo thứ tự thời gian. Trả về dict(bieu_cam, look, chop):
+        m = NC.dien_mat(T, [(0, 'vui', (0, 0)), (1.2, 'thich', (.6, -1)), (3.0, 'hoang', (0, 0))])
+        D.ve(c, 'gao', x, y, s, p, m['bieu_cam'], m['look'], m['chop'], ...)      # hoặc gao2(..., **m)
+    Mắt liếc trong 2 khung, đầu theo sau trễ 3 khung trong khoảng 8 khung; quay rộng thì chớp ở giữa; biểu cảm đổi trong 4 khung, riêng 'hoang' 1 khung (giật mình phải tới cùng lúc với cú va)."""
+    F_ = 1 / 30; i = max([k for k, m in enumerate(moc) if m[0] <= t] or [0]); t0, bc, nh = moc[i]
+    if i == 0 or t < t0:
+        bc0, nh0, u = bc, nh, 9.0
+    else:
+        _, bc0, nh0 = moc[i - 1]; u = t - t0
+    ke = _de(u / (2 * F_)); kd = _de((u - 3 * F_) / (8 * F_)); kb = _de((u + F_) / (2 * F_)) if ten_bc(bc) == 'hoang' else _de(u / (4 * F_)); vot = 0.10 * math.sin(min(1.0, max(0.0, (u - 11 * F_) / .20)) * math.pi)
+    e = [nh0[q] + (nh[q] - nh0[q]) * ke for q in (0, 1)]; d = [(nh0[q] + (nh[q] - nh0[q]) * (kd + vot)) * .80 for q in (0, 1)]
+    rong = math.hypot(nh[0] - nh0[0], nh[1] - nh0[1]); ch = 0.0
+    if rong > .7 and u < 9 * F_ and bc not in ('hoang', 'to_mo', 'lo'):      # chớp khi quay: xuống 3 khung, lên 3 khung (đang ngạc nhiên hay chăm chú thì KHÔNG chớp)
+        ch = max(0.0, 1 - abs(u - 4 * F_) / (3.0 * F_))
+    ph = t + 1.1 + hat * .83; k = ph % (chop_moi + .37 * math.sin(hat * 2.1 + int(ph / chop_moi)))
+    if ten_bc(bc) not in ('hoang',) and u > .5:
+        ch = max(ch, 1 - abs(k - .085) / .10 if k < .185 else 0.0)
+    nho = .10 * math.sin(int(t * 1.7 + hat) * 12.9)                    # liếc rất nhỏ khi đứng yên, để mắt không 'chết'
+    if u > .6: e[0] += nho * .6; e[1] += nho * .3
+    return dict(bieu_cam=(bc0, bc, kb) if kb < 1 and bc0 != bc else bc, look=(e[0], e[1], d[0], d[1]), chop=round(_de(ch), 3))
+
+
+def lo_xo(f, t, hz=2.4, tat=0.22, dai=1.4, buoc=1 / 60):
+    """Độ trễ của vật mềm (nón, khăn, lá, bụng) gắn vào chuyển động f(t): trả về (vị trí lò xo − f(t)) tại t. Tính lại từ dai giây trước nên
+    dựng khung nào cũng ra cùng kết quả (hợp render song song). tat: 0,15 lắc lâu … 0,5 dừng nhanh. Vd. nrot = -.004 * lo_xo(lambda q: x_cua(q), T)."""
+    w = 2 * math.pi * hz; n = int(dai / buoc); x = f(t - n * buoc); v = 0.0
+    for i in range(n):
+        x1 = f(t - (n - 1 - i) * buoc); v += (w * w * (x1 - x) - 2 * tat * w * v) * buoc; x += v * buoc
+    return x - f(t)
 
 
 # ------------------------------------------------------------------ nước
@@ -378,6 +592,12 @@ _GR = {}
 def hau_ky(anh, mat_troi=(790, 640), t=0.0, tia=0.3, hat=3.0, am=0.7):
     """Hậu kỳ khung BGR: tia nắng xuyên toả từ mặt trời, ánh vàng phủ vùng sáng, chỉnh màu giờ vàng, hạt phim nhẹ."""
     H, W = anh.shape[:2]
+    if tia == 0:           # không tia (bộ hình mới có tia riêng): cùng công thức màu, gộp thành một phép ma trận, nhanh gấp 4
+        a_, b_ = np.float32([10, 2, -6]) * am, np.float32([-10, 3, 12]) * am; M = np.hstack([np.eye(3, dtype=np.float32) + ((b_ - a_) / 765)[:, None], a_[:, None]])
+        f = cv2.transform(anh.astype(np.float32), M); f = cv2.addWeighted(f, 1, cv2.max(f, (215.0, 215.0, 215.0, 0)), -.55, .55 * 215)
+        if (H, W) not in _GR: _GR[(H, W)] = np.random.default_rng(7).normal(0, 1, (H // 2, W // 2)).astype(np.float32)
+        o = int(t * 997) % 97; gg = cv2.resize(np.roll(np.roll(_GR[(H, W)], o, 0), o * 3, 1), (W, H), interpolation=cv2.INTER_LINEAR)
+        return cv2.convertScaleAbs(cv2.max(cv2.scaleAdd(cv2.merge([gg, gg, gg]), hat, f), (0.0, 0.0, 0.0, 0)))
     f = anh.astype(np.float32)
     # tia nắng: lấy vùng sáng ở 1/4 độ phân giải, mờ dần theo tia hướng tâm mặt trời
     q = cv2.resize(anh, (W // 4, H // 4), interpolation=cv2.INTER_AREA).astype(np.float32)

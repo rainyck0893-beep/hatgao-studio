@@ -159,7 +159,7 @@ def cham(kb, cu=()):
     th = [mot(x) for x in ('THU1', 'THU2', 'THU3')]; co3 = [x for x in th if x]
     cach = [x['tt'].get('cach', '') for x in co3]
     # mức của một lần thử = cú lớn nhất từ lúc thử tới trước lần thử sau
-    moc = [x['t'] for x in co3] + [min(L, (co3[-1]['t'] + 5) if co3 else L)]
+    moc = [x['t'] for x in co3] + [min(L, (co3[-1]['t'] + 6) if co3 else L)]
     ms = [max((_muc(d) for d in D if a - 1e-9 <= d['t'] < b), default=0) for a, b in zip(moc, moc[1:])]
     tang = len(ms) >= 2 and all(a < b for a, b in zip(ms, ms[1:]))
     kc = [round(b - a, 1) for a, b in zip([x['t'] for x in co3], [x['t'] for x in co3][1:])]
@@ -233,7 +233,7 @@ def cham(kb, cu=()):
     cuoi = L - max((d['t'] for d in hien), default=0)
     tinh('ket', [
         (2.5 if duoi and chot and duoi['t'] >= chot['t'] else 1.0 if duoi else 0, 2.5, 'có cú đuôi sau câu chốt' if duoi and chot and duoi['t'] >= chot['t'] else 'chưa có cú đuôi sau câu chốt', 'Thêm một cú đuôi 1–2 giây sau câu chốt, tốt nhất là hậu quả thật của cú đảo.'),
-        (min(2.5, 1.25 * len(sau_hoi)) if hoi else 0, 2.5, f'{len(sau_hoi)} việc xảy ra trong lúc hiện câu hỏi' if hoi else 'không có câu hỏi', 'Cho truyện chạy tiếp dưới câu hỏi. Tập 5 và 8 mất gần nửa số người còn lại trong 2 giây cuối.'),
+        (min(2.5, 1.25 * len(sau_hoi)) if hoi else 0, 2.5, f'{len(sau_hoi)} việc xảy ra trong lúc hiện câu hỏi' if hoi else 'không có câu hỏi', 'Cho truyện chạy tiếp dưới câu hỏi, đừng để cuối phim chỉ còn chữ.'),
         (2.5 if vong and vong['hinh'] and vong['noi'] == 'vivay' else 1.2 if vong else 0, 2.5, 'khung cuối dẫn về khung đầu bằng nhân quả' if vong and vong['noi'] == 'vivay' else 'chưa nối vòng bằng nhân quả', 'Việc cuối cùng phải GÂY RA khung đầu (VONG, nối VÌ VẬY).'),
         (_bac(cuoi, [(1.0, 2.5), (1.8, 1.2)]), 2.5, f'{cuoi:.1f} giây cuối không có hình mới', 'Không để hình đứng quá 1 giây ở cuối phim.'),
     ])
@@ -306,7 +306,7 @@ TEN_MAY = dict(can='cận', trung='trung', toan='toàn')
 def bang_giay(kb):
     """In kịch bản thành bảng dễ đọc (Markdown)."""
     print('| Giây | Cỡ cảnh | Thấy gì | Chữ (phụ đề Anh nhỏ) | Tiếng |\n|---|---|---|---|---|')
-    so = lambda v: f'{v:.1f}'.replace('.', ',')
+    so = lambda v: (f'{v:.2f}'.rstrip('0') if round(v * 10) != v * 10 else f'{v:.1f}').replace('.', ',')
     for d in kb['dong']:
         en = d['tt'].get('en', ''); chu = f"**{d['chu']}**" + (f' ({en})' if en else '') + f", tới {so(d['den'])}" if d['chu'] else ''
         print(f"| {so(d['t'])} | {TEN_MAY.get(d['tt'].get('may', ''), '')} | {d['hinh'] or '(chỉ có chữ)'} | {chu} | {d['tieng']} |")
@@ -327,7 +327,7 @@ def so_ban_dung(kb, f):
         if abs(a - d['t']) > .6: xau.append(f"lệch {a - d['t']:+.1f} giây")
         if tieng(d['chu']) > 2 and cps > CPS_TOI_DA: xau.append(f'hiện {b - a:.1f} giây, phải đọc {cps:.0f} ký tự/giây')
         loi += bool(xau); print(('△' if xau else '✓') + f" giây {a:.1f}–{b:.1f}: \"{d['chu']}\"" + (' – ' + ', '.join(xau) if xau else ''))
-    print('Bản dựng khớp kịch bản.' if not loi else f'{loi} chỗ cần xem lại.')
+    print('Bản dựng khớp kịch bản.' if not loi else f'{loi} chỗ cần xem lại.'); return loi
 
 
 def _noi(g, x):
@@ -388,7 +388,7 @@ def main():
     if x.lenh == 'giu_chan': giu_chan(x.tap, x.du_lieu, doc(x.kb) if x.kb else None); return 0
     if x.lenh == 'bang': bang_giay(doc(x.file)); return 0
     if x.lenh == 'ma': ma(doc(x.file), x.bpm); return 0
-    if x.lenh == 'so_ban_dung': so_ban_dung(doc(x.file), x.chu); return 0
+    if x.lenh == 'so_ban_dung': return 1 if so_ban_dung(doc(x.file), x.chu) else 0
     cu = [doc(f) for f in sorted(glob.glob(os.path.join(x.cu, '*.kb')))]
     kbs = [doc(f) for f in x.file]; ks = [cham(b, cu) for b in kbs]
     for b, k in zip(kbs, ks): in_cham(b, k, not x.gon)
@@ -400,5 +400,5 @@ def main():
 if __name__ == '__main__':
     try:
         sys.exit(main())
-    except (Loi, OSError, ValueError, KeyError) as e:        # ValueError gồm cả JSON hỏng, chữ lạ, số giây viết sai
-        sys.exit(f'Lỗi: {e}')
+    except (Loi, OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, ZeroDivisionError) as e:   # JSON hỏng hoặc sai kiểu, số giây viết sai, --bpm 0
+        sys.exit(f'Lỗi: {e or type(e).__name__}')

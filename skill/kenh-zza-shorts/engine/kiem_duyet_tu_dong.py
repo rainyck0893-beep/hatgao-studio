@@ -12,6 +12,7 @@
   6. Vùng an toàn Shorts: chữ không nằm dưới nút/giao diện – opencv
   7. Bảng khung mỗi 0,5 giây (ảnh PNG) để Kiểm duyệt xem   – opencv
   8. (ĐX13, --tap) Nhịp truyện và Vật trong khung đọc từ FILE TẬP, chạy được TRƯỚC render (Cổng 2)
+  9. (23/12) Vệt lạ sát mép khung, chỗ cắt cảnh, đoạn kết đứng yên: chỉ cảnh báo, không tính điểm
 
 Cách dùng:
   python3 kiem_duyet_tu_dong.py video.mp4 [--ra thu_muc_bao_cao] [--buoc 0.5] [--tap epNN_ten.py]
@@ -147,6 +148,33 @@ def tim_dung_hinh(chuyen_dong, thoi_luong):
 
 
 # ---------------- 5–6. Chữ bật: tương phản và vùng an toàn ------------------------
+def do_hinh_anh(khung_mau, chuyen_dong, thoi_luong):
+    """(Lớp hình ảnh 23/12, chỉ cảnh báo) vệt màu lạ sát mép khung; chỗ cắt cảnh và đoạn máy dài nhất; đoạn kết có chuyển động so với cả clip."""
+    vet = {}
+    for t, f in khung_mau:
+        g = f.astype(np.int16); h, w = g.shape[:2]; n = 5 * h // 1920 or 1; q = 16 * h // 1920
+        for ten, a, b in (("trên", g[:n], g[q:q + n]), ("dưới", g[-n:], g[-q - n:-q]), ("trái", g[:, :n].swapaxes(0, 1), g[:, q:q + n].swapaxes(0, 1)), ("phải", g[:, -n:].swapaxes(0, 1), g[:, -q - n:-q].swapaxes(0, 1))):
+            if float((np.abs(a.mean(0) - b.mean(0)).max(1) > 60).mean()) > .30:      # hơn 30% chiều dài mép khác hẳn màu ngay phía trong
+                vet.setdefault(ten, []).append(t)
+    vet = {k: v for k, v in vet.items() if len(v) >= max(3, .15 * len(khung_mau))}
+    cd = np.array([v for _, v in chuyen_dong] or [0.0]); tg = [t for t, _ in chuyen_dong] or [0.0]
+    cat = [0.0]
+    for i in range(1, len(cd) - 1):                    # cắt cảnh: một khung đổi vọt, hai khung kề bên thì không
+        if cd[i] > 22 and cd[i] > 2.6 * max(cd[i - 1], cd[i + 1]) and tg[i] - cat[-1] > .2:
+            cat.append(tg[i])
+    dai = max(((b - a, a, b) for a, b in zip(cat, cat[1:] + [thoi_luong])), default=(0, 0, 0))
+    kc = [v for t, v in chuyen_dong if t > thoi_luong - 3]
+    return {"vet_mep": vet, "cat_canh": [round(t, 2) for t in cat[1:]], "doan_may_dai_nhat": [round(x, 2) for x in dai],
+            "chuyen_dong_3s_cuoi": round(float(np.median(kc)) if kc else 0.0, 2), "chuyen_dong_ca_clip": round(float(np.median(cd)), 2)}
+
+
+def cham_hinh_anh(ha):
+    v, (d, a, b) = ha["vet_mep"], ha["doan_may_dai_nhat"]; c3, cc = ha["chuyen_dong_3s_cuoi"], ha["chuyen_dong_ca_clip"]
+    return {"Vệt lạ sát mép khung": (None, "Không thấy" if not v else "CẢNH BÁO: mép " + "; mép ".join(f"{k} ({len(t)} khung mẫu, từ {t[0]}s)" for k, t in v.items()) + " – xem khung nguyên cỡ: viền sáng của vật chạm mép hay lỗi dựng"),
+            "Đổi cỡ cảnh": (None, ("CẢNH BÁO: " if d > 9 else "") + f"{len(ha['cat_canh'])} chỗ cắt; đoạn không cắt dài nhất {d:.1f}s ({a:.1f}–{b:.1f}s)" + (" – thêm cận mặt bằng boi_canh.co_canh / cat" if d > 9 else "")),
+            "Đoạn kết": (None, ("CẢNH BÁO: kết gần đứng yên, " if c3 < .45 * cc else "") + f"3 giây cuối đổi {c3:.1f}% điểm ảnh mỗi khung, cả clip {cc:.1f}%")}
+
+
 def do_sang_tuong_doi(bgr):
     c = np.asarray(bgr, dtype=np.float64)[..., ::-1] / 255.0
     c = np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
@@ -300,6 +328,8 @@ def cham(kq):
         if db["khong_thay_hinh"]:
             ghi += "; không thấy chuyển động mạnh quanh: " + ", ".join(f"{n} {t:.2f}s" for t, n in db["khong_thay_hinh"][:6])
         d["Đồng bộ âm – hình"] = (None, ("CẢNH BÁO: " if db["lech"] else "") + ghi)
+    if kq.get("hinh_anh"):      # Lớp hình ảnh 23/12: chỉ cảnh báo
+        d.update(cham_hinh_anh(kq["hinh_anh"]))
     if kq.get("tap"):           # ĐX13: chỉ cảnh báo
         d.update(cham_tap(kq["tap"]))
     co_diem = [v[0] for v in d.values() if v[0] is not None]
@@ -650,6 +680,7 @@ def kiem_duyet(video, thu_muc, buoc=0.5, file_chu=None, file_tap=None):
     kq["am_thanh"] = do_am_thanh(video, tt["thoi_luong"]) if tt["co_am_thanh"] else \
         {"lufs": None, "dinh_dbtp": None, "lra": None, "khoang_lang": []}
     khung_mau, cdong = doc_khung(video, buoc)
+    kq["hinh_anh"] = do_hinh_anh(khung_mau, cdong, tt["thoi_luong"])
     kq["dung_hinh"] = tim_dung_hinh(cdong, tt["thoi_luong"])
     cd = [v for t, v in cdong if t <= 1.0]
     kq["chuyen_dong_giay_dau"] = round(float(np.mean(cd)) if cd else 0.0, 3)

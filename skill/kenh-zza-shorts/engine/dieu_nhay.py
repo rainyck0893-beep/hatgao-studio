@@ -8,7 +8,7 @@ Trâu ở đây là bản ĐỨNG HAI CHÂN nhìn thẳng: giữ đầu, sừng,
 import math
 import cairocffi as cairo
 from core import rgb, ease, lerp, rrect
-from nang_cap import INK, _el, _chi, _than_gao, mat2, non_la
+from nang_cap import INK, _el, _chi, _than_gao, mat2, non_la, khoi, HINH
 
 # vai: chỗ vai, hông; cao: tâm thân → bàn chân; tay/chan: độ dài chi; day: nét; dinh: đỉnh đầu; tran: (y trán, nửa rộng); mat: (y mắt, ex); co: y cổ
 import nang_cap; nang_cap.BIEU_CAM.setdefault('lo', (1.0, .78, 'lo', 'meo', 1.06))          # lo lắng: mắt mở to, mày chau, miệng méo
@@ -34,10 +34,22 @@ def ben(b, tre=0.0, nhanh=0.42):
 
 def P(**k):
     d = dict(dx=0.0, h=0.0, dy=0.0, rot=0.0, sq=1.0, sk=0.0, chan=((-17, 0), (17, 0)), tay=((-50, 22), (50, 22)), quay=0.0, ndy=0.0, nrot=0.0); d.update(k); return d
+def theo_da(ham, t, manh=1.0):
+    """Chuyển động theo sau cho nón và khăn, tính bằng lò xo từ chính đường đi của nhân vật (không phải hẹn giờ tay).
+    ham(t) → (x, y, p): vị trí chân và tư thế ở giây t. Trả về tư thế p đã thêm độ trễ của nón (nrot, ndy) và đuôi khăn (khan):
+        p = DN.theo_da(lambda q: (x_(q), y_(q), tu_the(q)), T)"""
+    from nang_cap import lo_xo
+    x, y, p = ham(t); p = dict(p); nho = {}
+    def g(q):
+        k = round(q * 6000)
+        if k not in nho: a, b, z = ham(q); nho[k] = (a + 95 * z['rot'] + z['dx'] * 1.6, b - z['h'] * 1.8 + z['dy'] * 1.6)
+        return nho[k]
+    hx = lo_xo(lambda q: g(q)[0], t, 2.6, .20); hy = lo_xo(lambda q: g(q)[1], t, 3.0, .24); K = lambda v, m: m * math.tanh(v / m)
+    p['nrot'] = p['nrot'] + K(hx * .0034 * manh, .30); p['ndy'] = p['ndy'] + K(min(0, hy) * .16 * manh, 26); p['khan'] = p.get('khan', 0) + K((-hy * .010 - hx * .006) * manh, .9); return p
 def tron(p, q, k):
     """Hoà hai tư thế (k: 0 → p, 1 → q)."""
     f = lambda a, b: tuple(f(x, y) for x, y in zip(a, b)) if isinstance(a, tuple) else lerp(a, b, k)
-    return {n: f(p[n], q[n]) for n in p}
+    return {n: f(p[n], q[n]) if n in q else p[n] for n in p}
 
 
 # ------------------------------------------------------------------ động tác (b: phách)
@@ -94,8 +106,8 @@ def tao_dang(k, b=0.0, kieu=0):
 
 # ------------------------------------------------------------------ phụ kiện (vẽ quanh gốc 0,0; đơn vị thân cao 100)
 def ve_non(c, rot=0.0, dy=0.0): non_la(c, rot, dy)
-def ve_khan(c, w=33, t=0.0):
-    """Khăn rằn: dải ca rô ôm trán rộng 2w, nút + đuôi bên phải."""
+def ve_khan(c, w=33, t=0.0, lech=0.0):
+    """Khăn rằn: dải ca rô ôm trán rộng 2w, nút + đuôi bên phải. lech: đuôi khăn văng thêm (radian) theo đà – xem theo_da."""
     c.save(); c.move_to(-w, -7); c.curve_to(-w * .5, -12, w * .5, -12, w, -7); c.line_to(w + 1, 9); c.curve_to(w * .5, 5, -w * .5, 5, -w - 1, 9); c.close_path()
     c.set_source_rgba(.97, .96, .93, 1); c.fill_preserve(); c.save(); c.clip()
     n = int(w / 5.4) + 2
@@ -103,7 +115,7 @@ def ve_khan(c, w=33, t=0.0):
         for j in range(4):
             if (i + j) % 2 == 0: c.rectangle(i * 5.4, -12 + j * 5.7, 5.4, 5.7); c.set_source_rgba(.15, .14, .15, 1); c.fill()
     c.restore(); c.move_to(-w, -7); c.curve_to(-w * .5, -12, w * .5, -12, w, -7); c.line_to(w + 1, 9); c.curve_to(w * .5, 5, -w * .5, 5, -w - 1, 9); c.close_path(); c.set_source_rgba(*INK); c.set_line_width(1.8); c.stroke()
-    bay_ = .22 * math.sin(t * 9)
+    bay_ = .22 * math.sin(t * 9) * (.45 if HINH['bat'] else 1) + lech
     for dy, a in ((6, .55 + bay_), (-1, .1 + bay_ * .6)):
         c.save(); c.translate(w, 0); c.rotate(a); c.move_to(0, -5); c.curve_to(12, -7, 20, -3, 29, -6); c.line_to(29, 5); c.curve_to(20, 8, 12, 4, 0, 5); c.close_path(); c.set_source_rgba(.15, .14, .15, 1); c.fill()
         for q in range(3): c.rectangle(5 + q * 8, -5, 3, 10); c.set_source_rgba(.97, .96, .93, 1); c.fill()
@@ -144,24 +156,24 @@ def _than_giot(c):
 
 def _than(c, loai, t):
     if loai == 'gao':
-        _than_gao(c); _to(c, ((0, '#ffffff'), (.55, '#fefbf5'), (.85, '#f5ebd9'), (1, '#e6d6bf'))); c.fill_preserve(); c.save(); c.clip(); _bong_than(c, .2); _el(c, -17, -20, 5.5, 11); c.set_source_rgba(1, 1, 1, .8); c.fill(); c.restore()
+        _than_gao(c); _to(c, ((0, '#ffffff'), (.55, '#fefbf5'), (.85, '#f5ebd9'), (1, '#e6d6bf'))); c.fill_preserve(); c.save(); c.clip(); _bong_than(c, .2); _el(c, -17, -20, 5.5, 11); c.set_source_rgba(1, 1, 1, .8); c.fill(); khoi(c, 36, 51); c.restore()
         _than_gao(c)
     elif loai == 'nep':
-        _el(c, 0, 0, 41, 46); _to(c, ((0, '#fffdf7'), (.6, '#faf2e0'), (1, '#dbccb0')), -14, -16, 60); c.fill_preserve(); c.save(); c.clip(); _bong_than(c, .2); _el(c, -20, -6, 5, 9); c.set_source_rgba(1, 1, 1, .7); c.fill(); c.restore(); _el(c, 0, 0, 41, 46)
+        _el(c, 0, 0, 41, 46); _to(c, ((0, '#fffdf7'), (.6, '#faf2e0'), (1, '#dbccb0')), -14, -16, 60); c.fill_preserve(); c.save(); c.clip(); _bong_than(c, .2); _el(c, -20, -6, 5, 9); c.set_source_rgba(1, 1, 1, .7); c.fill(); khoi(c, 41, 46, non=False); c.restore(); _el(c, 0, 0, 41, 46)
     elif loai == 'giot':
         c.move_to(0, -58); c.curve_to(2, -74, 20, -80, 22, -68); c.curve_to(23, -60, 12, -60, 13, -66); c.set_source_rgba(*INK); c.set_line_width(8.5); c.stroke_preserve(); c.set_source_rgba(*rgb('#bfe6fb')); c.set_line_width(4.5); c.stroke()
         _than_giot(c); _to(c, ((0, '#ffffff'), (.3, '#cdeeff'), (1, '#4aa6e4')), -12, -4, 62); c.fill_preserve(); c.save(); c.clip(); _bong_than(c, .2); _el(c, -22, -4, 5.5, 12); c.set_source_rgba(1, 1, 1, .9); c.fill(); _el(c, -16, -23, 3, 3.5); c.fill()
-        c.move_to(-28, 32); c.curve_to(-20, 46, 0, 52, 14, 48); c.set_source_rgba(1, 1, 1, .5); c.set_line_width(3); c.stroke(); c.restore(); _than_giot(c)
+        c.move_to(-28, 32); c.curve_to(-20, 46, 0, 52, 14, 48); c.set_source_rgba(1, 1, 1, .5); c.set_line_width(3); c.stroke(); khoi(c, 41, 58, .8, False); c.restore(); _than_giot(c)
     elif loai == 'caphe':
         c.move_to(0, -44); c.curve_to(-2, -54, 2, -58, 0, -62); c.set_source_rgba(*rgb('#3f7a2a')); c.set_line_width(3.5); c.stroke(); lx = 3 * math.sin(t * 5)
         for sd in (1, -1):
             c.move_to(0, -60); c.curve_to(sd * 10, -78 + lx, sd * 32, -76, sd * 35, -66 + lx); c.curve_to(sd * 24, -57, sd * 10, -55, 0, -60); c.set_source_rgba(*rgb('#6fc24a')); c.fill_preserve(); c.set_source_rgba(*rgb('#2f5a1e')); c.set_line_width(2); c.stroke()
         _el(c, 0, 0, 37, 47); _to(c, ((0, '#d99a63'), (.5, '#a4622f'), (1, '#6a3817')), -12, -16, 62); c.fill_preserve(); c.save(); c.clip(); _bong_than(c, .3); _el(c, -18, -20, 5, 10); c.set_source_rgba(1, 1, 1, .55); c.fill()
-        c.move_to(25, -42); c.curve_to(34, -18, 21, 16, 29, 40); c.set_source_rgba(.22, .11, .05, .6); c.set_line_width(3.5); c.stroke(); c.restore(); _el(c, 0, 0, 37, 47)
+        c.move_to(25, -42); c.curve_to(34, -18, 21, 16, 29, 40); c.set_source_rgba(.22, .11, .05, .6); c.set_line_width(3.5); c.stroke(); khoi(c, 37, 47, .7, False); c.restore(); _el(c, 0, 0, 37, 47)
     elif loai == 'trau':
         a = .5 * math.sin(t * 6); c.move_to(48, 28); c.curve_to(78, 34, 74 + 10 * a, 0, 86 + 10 * a, -8); c.set_source_rgba(*rgb('#4a5058')); c.set_line_width(6); c.stroke(); _el(c, 87 + 10 * a, -13, 6, 11); c.set_source_rgba(*rgb('#33363b')); c.fill()
         _el(c, 0, 4, 62, 56); _to(c, ((0, '#8b94a1'), (.55, '#6c7480'), (1, '#474d57')), -20, -26, 82); c.fill_preserve(); c.save(); c.clip(); _bong_than(c, .3); _el(c, 0, 22, 39, 40); c.set_source_rgba(*rgb('#a9b0ba', .9)); c.fill()
-        c.move_to(-4, 34); c.line_to(4, 34); c.set_source_rgba(*rgb('#5a616c')); c.set_line_width(2.5); c.stroke(); c.restore(); _el(c, 0, 4, 62, 56)
+        c.move_to(-4, 34); c.line_to(4, 34); c.set_source_rgba(*rgb('#5a616c')); c.set_line_width(2.5); c.stroke(); khoi(c, 62, 58, .7, False); c.restore(); _el(c, 0, 4, 62, 56)
 
 
 def _dau_trau(c, bc, look, chop, t, nghieng, mat=True):
@@ -173,7 +185,7 @@ def _dau_trau(c, bc, look, chop, t, nghieng, mat=True):
     _el(c, 0, 33, 35, 22); c.set_source_rgba(*rgb('#cdb8b2')); c.fill_preserve(); c.set_source_rgba(*v, 1); c.set_line_width(2.8); c.stroke()
     for sd in (-1, 1): _el(c, sd * 13, 23, 4.2, 5); c.set_source_rgba(.3, .2, .2, 1); c.fill()
     if not mat: c.restore(); return
-    c.save(); c.translate(0, -4); c.scale(1.45, 1.45); mat2(c, bc, look, chop, ex=15, ey=-4, my=28.5, t=t); c.restore()
+    c.save(); c.translate(0, -4); c.scale(1.45, 1.45); mat2(c, bc, look, chop, ex=15, ey=-4, my=28.5, t=t, quay=.45); c.restore()
     c.new_sub_path(); c.arc(0, 19, 7, .25, math.pi - .25); c.set_source_rgba(*rgb('#b23a28')); c.set_line_width(3.2); c.stroke(); c.restore()
 
 
@@ -231,7 +243,7 @@ def ve(c, loai, x, y, s, p, bc='vui', look=(0.0, 0.0), chop=0.0, pk=(), t=0.0, n
     elif mat and (cq > 0 or not qa):
         c.save()
         if qa: _than_giot(c) if loai == 'giot' else _el(c, 0, 0, 36, 48); c.clip(); c.translate(30 * math.sin(qa), 0); c.scale(max(.2, cq), 1)
-        my, ex, ks = L['mat']; c.translate(0, my); c.scale(ks, ks); mat2(c, bc, look, chop, ex=ex / ks, ey=0, my=18, t=t); c.restore()
+        my, ex, ks = L['mat']; c.translate(0, my); c.scale(ks, ks); mat2(c, bc, look, chop, ex=ex / ks, ey=0, my=18, t=t, quay=.5 if loai == 'muoi' else 1.0, tran=((L['non'][1] - 16.5 - my) / ks if 'non' in pk else (L['tran'][0] + 7 - my) / ks if 'khan' in pk else None)); c.restore()
     if trau_: c.translate(0, -88); c.rotate(nghieng - p['rot'] * .35); c.translate(0, 88)
     for ten in ('chuong', 'khan', 'kinh', 'kinh_tran', 'non'):
         if ten not in pk or (ten == 'chuong' and trau_): continue
@@ -239,7 +251,7 @@ def ve(c, loai, x, y, s, p, bc='vui', look=(0.0, 0.0), chop=0.0, pk=(), t=0.0, n
         if ten == 'non': c.translate(0, L['non'][1]); c.scale(kk, kk); ve_non(c, p['nrot'], p['ndy'])
         else:
             c.translate(ax, ay); c.scale(kk, kk)
-            if ten == 'khan': ve_khan(c, 33, t)
+            if ten == 'khan': ve_khan(c, 33, t, p.get('khan', 0.0))
             elif ten in ('kinh', 'kinh_tran'): ve_kinh(c, L['mat'][1] / L['mat'][2] if not trau_ else 15)
             else: ve_chuong(c, 20, .3 * math.sin(t * 13))
         c.restore()
