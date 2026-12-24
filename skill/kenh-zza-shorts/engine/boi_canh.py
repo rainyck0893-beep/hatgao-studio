@@ -262,7 +262,7 @@ def _them_vuon(k):
             bui_co(c, x, y, h, r.randint(0, 999), 18)
 
     def la_gan(c):
-        bui_co(c, -40, 1960, 420, 5, 16, ('#143a1e', '#1f5528', '#357a34')); bui_co(c, 1130, 1970, 380, 9, 16, ('#143a1e', '#1f5528', '#357a34'))
+        if not k.hm.get('nen_ro'): bui_co(c, -40, 1960, 420, 5, 16, ('#143a1e', '#1f5528', '#357a34')); bui_co(c, 1130, 1970, 380, 9, 16, ('#143a1e', '#1f5528', '#357a34'))
         tan_la(c, [(-120, 40, 230), (30, -60, 170), (1190, 10, 210)], hg, 12, .5, 78, ('#0f2f19', '#17482a', '#25682f', '#3f8f3a', '#7cbc4c'))
     k.lop += [AS.Lop(dat_chi_tiet, z=1.0, mo=0), AS.Lop(co_ranh, z=1.0, mo=0), AS.Lop(co_san, z=1.0, mo=0)]; k.lop.sort(key=lambda l: -l.z); k.truoc = [AS.Lop(la_gan, z=0.55, mo=9.0)]
 
@@ -330,6 +330,80 @@ def chuan_moi():
     Gồm: hết vệt viền nắng thẳng khi nhân vật bị mép khung cắt (anh_sang.MEP_LIEN); miệng nhe răng có viền (nang_cap.VIEN_MIENG)."""
     import nang_cap
     AS.MEP_LIEN = True; nang_cap.VIEN_MIENG = True
+
+
+# ------------------------------------------------------------------ tiền cảnh lấp dải trống đáy khung (Xưởng 24/12)
+_TC = {}
+MAU_TC = {'co_hoa': ('#17392a', '#275c37', '#4a8143', '#86ad58'), 'co_chieu': ('#231f33', '#4a4a2e', '#8f7a30', '#e0a84a'), 'lua': ('#5b4a16', '#9a7a22', '#d8b23c', '#f7dd77')}
+
+
+def _tam_co(kieu, seed):
+    """Một dải cỏ hoa 1500×460 (BGRA nhân sẵn alpha), gốc ở đáy. seed khác nhau cho lớp sau và lớp trước."""
+    from core import rgb
+    M = MAU_TC[kieu]; r = random.Random(400 + seed)
+    def ve(c):
+        for lop in range(3):                                     # tối trước, sáng sau
+            for _ in range(150):
+                x = r.uniform(-40, 1540); L = r.uniform(120, 250 + 60 * lop) * (1 + .35 * abs(x - 750) / 750); a = r.gauss(0, .30); w = r.uniform(7, 15); bx, by = x, 470; ex, ey = x + L * math.sin(a) * 1.2, by - L * math.cos(a); mx, my = x + L * .2 * math.sin(a), by - L * .6
+                c.move_to(bx - w / 2, by); c.curve_to(mx - w * .6, my, mx - w * .5, my, ex, ey); c.curve_to(mx + w * .7, my, mx + w * .6, my, bx + w / 2, by); c.close_path(); c.set_source_rgba(*rgb(M[min(3, lop + (r.random() < .25))])); c.fill()
+        if kieu == 'lua':
+            for _ in range(34):
+                x, h = r.uniform(0, 1500), r.uniform(190, 330); a = r.uniform(-.5, .5); c.move_to(x, 470); c.curve_to(x, 470 - h * .7, x + a * 30, 470 - h, x + a * 110, 470 - h * .82); c.set_source_rgba(*rgb(M[2])); c.set_line_width(5); c.stroke()
+                for k in range(9): q = k / 9; c.save(); c.translate(x + a * (25 + 85 * q), 470 - h * (.97 - .15 * q * q) + 9 * (k % 2)); c.rotate(.9 * a); c.scale(8, 14); c.arc(0, 0, 1, 0, 7); c.restore(); c.set_source_rgba(*rgb(M[3])); c.fill()
+        else:
+            hoa = ('#ffffff', '#ffd23f', '#ff7aa8', '#ffffff', '#ff9d3c') if kieu == 'co_hoa' else ('#ffd9a0', '#ff9a5c', '#ffcf6b')
+            for _ in range(11):
+                x = r.uniform(20, 1480); h = r.uniform(130, 255) * (1 + .3 * abs(x - 750) / 750); m = r.choice(hoa); R = r.uniform(17, 29); a = r.uniform(-30, 30); c.move_to(x, 470); c.curve_to(x, 470 - h * .5, x + a, 470 - h * .8, x + a, 470 - h); c.set_source_rgba(*rgb(M[2])); c.set_line_width(6); c.stroke()
+                for k in range(6): q = k * math.pi / 3 + x; c.save(); c.translate(x + a + R * .72 * math.cos(q), 470 - h + R * .66 * math.sin(q)); c.rotate(q); c.scale(R * .56, R * .36); c.arc(0, 0, 1, 0, 7); c.restore(); c.set_source_rgba(*rgb(m)); c.fill()
+                c.arc(x + a, 470 - h, R * .34, 0, 7); c.set_source_rgba(*rgb('#f5a81c' if m != '#ffd23f' else '#a8591a')); c.fill()
+    return AS._ve_cairo(ve, 1500, 460, 0)
+
+
+def tien_canh(img, cam, t, kieu='co_hoa', cao=170, mo=2.2, gio=1.0, nhay=0.0):
+    """Lấp dải trống ở đáy khung bằng tiền cảnh gần máy: cỏ hoa đung đưa hai lớp, trượt nhanh hơn cảnh khi máy lia (thị sai). Dải này nằm dưới nút YouTube nên không che truyện.
+        img = CANH().ve(...); img = BC.tien_canh(img, cam, T); img = cham(hau_ky(img, ...))        # trước hậu kỳ, trước chữ
+    kieu: 'co_hoa' (trưa) | 'co_chieu' | 'lua' (lúa chín) | 'khan_gia' (khán giả hạt gạo, gà con nhìn từ sau lưng, nhún theo nhịp; cho cảnh sân khấu, thi thố).
+    nhay (0..1, riêng khán giả): nhảy cẫng, tung nón; đặt theo cú cười, ví dụ nhay=max(0, 1 - (T - t_cu) / .8). Khán giả nên đặt cao=250.
+    cao: chiều cao dải ở giữa khung (px, hai mép cao hơn). Đặt dưới 330 để không chạm nhân vật. Mỗi tập chỉ 2–4 cảnh rộng, và các cảnh cùng góc thì cùng có hoặc cùng không. Tốn khoảng 15 mili giây mỗi khung."""
+    import cv2, numpy as np
+    from core import W, H
+    if kieu == 'khan_gia': return _khan_gia(img, cam, t, cao, mo, nhay)
+    img = np.ascontiguousarray(img).copy(); Z = cam['zoom']; dx = cam['may_x'] * 1.5 * (1 + .3 * (Z - 1)); k = cao / 400 * (1 + .18 * min(1.0, Z - 1))
+    for i, (sd, tl, day, them) in enumerate(((1, 1.12, 0, 0), (2, 1.0, 1, 34))):
+        khoa = (kieu, sd, round(mo, 1), round(k, 2))
+        if khoa not in _TC:
+            a = _tam_co(kieu, sd); a = cv2.resize(a, None, fx=max(.86, k * tl), fy=k * tl * 1.12, interpolation=cv2.INTER_AREA); a = cv2.GaussianBlur(a, (0, 0), max(.4, mo * (.6 + .8 * i)))
+            if not i: a[:, :, :3] = (a[:, :, :3] * .62).astype(np.uint8)
+            _TC[khoa] = a
+        a = _TC[khoa]; h, w = a.shape[:2]; y0 = H - h + int(them * k); lac = gio * (9 * math.sin(t * 1.5 + i * 1.3) + 4 * math.sin(t * 3.7 + i)) * k
+        M = np.float32([[1, -lac / h, lac - (w - W) / 2 - np.clip(dx * (1 + .35 * i), -(w - W) / 2 + 30, (w - W) / 2 - 30)], [0, 1, 0]]); b = cv2.warpAffine(a, M, (W, h), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0)); vung = np.ascontiguousarray(img[y0:H]); AS._ghep(vung, b[:H - y0]); img[y0:H] = vung
+    return img
+
+
+def _khan_gia(img, cam, t, cao, mo, nhay=0.0):
+    """Hàng khán giả nhìn từ sau lưng, sẫm và hơi nhoè để không tranh với sân khấu."""
+    import cv2, numpy as np, cairocffi as cairo
+    from core import W, H, rgb
+    from nang_cap import non_la
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, 520); c = cairo.Context(s); r = random.Random(77); dx = cam['may_x'] * 1.4; ds = []
+    for hang in (0, 1):
+        for i in range(8): ds.append((hang, -60 + i * 168 + 84 * hang + r.uniform(-22, 22), ('non', 'nep', 'non', 'ga', 'gao', 'non', 'caphe')[(i * 3 + hang * 2) % 7], r.uniform(.88, 1.12), r.uniform(0, 6.28)))
+    for hang, x, loai, co, pha in ds:
+        x = (x - dx * (1 + .3 * hang) + 150) % (W + 300) - 150; k = cao / 100 * (.62 + .18 * hang) * co; nhun = abs(math.sin(t * math.pi * 2 + pha * .25)) * 12 * k / 2 + nhay * 58 * abs(math.sin(t * math.pi * 2 * 1.5 + pha)); toi = .50 + .10 * hang
+        c.save(); c.translate(x, 520 - cao * (.56 - .44 * hang) - nhun); c.rotate((.05 + .10 * nhay) * math.sin(t * math.pi * (1 + 2 * (nhay > 0)) + pha)); c.scale(k, k)
+        m = {'gao': '#f3ead8', 'non': '#f3ead8', 'nep': '#efe2c4', 'ga': '#d9ae45', 'caphe': '#8a5128'}[loai]; q = rgb(m)
+        c.save(); c.scale(38 if loai != 'ga' else 44, 50 if loai != 'ga' else 46); c.arc(0, .3, 1, 0, 7); c.restore(); g = cairo.LinearGradient(0, -45, 0, 70); g.add_color_stop_rgba(0, *(min(1, v * (toi + .30) * w) for v, w in zip(q[:3], (1.08, .92, .78))), 1); g.add_color_stop_rgba(1, *(v * toi * .60 * w for v, w in zip(q[:3], (1.0, .78, .80))), 1); c.set_source(g); c.fill_preserve(); c.set_source_rgba(.13, .08, .07, 1); c.set_line_width(3); c.stroke()
+        c.save(); c.scale(38 if loai != 'ga' else 44, 50 if loai != 'ga' else 46); c.arc(0, .3, .93, -2.6, -.54); c.restore(); c.set_source_rgba(1, .86, .55, .75); c.set_line_width(3.2); c.stroke()      # viền đèn sân khấu
+        if loai == 'ga':
+            for a in (-.4, 0, .4): c.save(); c.translate(0, -30); c.rotate(a); c.scale(7, 17); c.arc(0, -1, 1, 0, 7); c.restore(); c.set_source_rgba(.50 * (toi + .3), .12, .10, 1); c.fill()
+        elif loai == 'nep':
+            for j in range(3):
+                for i in range(-5, 5): c.rectangle(i * 6.6, -30 + j * 6.6, 6.6, 6.6); v = (.75 if (i + j) % 2 else .14) * (toi + .25); c.set_source_rgba(v, v, v, 1); c.fill()
+        elif loai == 'caphe':
+            for sd in (-1, 1): c.move_to(0, -36); c.curve_to(sd * 10, -58, sd * 30, -56, sd * 34, -46); c.curve_to(sd * 22, -36, sd * 8, -34, 0, -36); c.set_source_rgba(.25, .48 * (toi + .3), .16, 1); c.fill()
+        elif loai == 'non': c.push_group(); c.translate(0, 6 - 26 * nhay * abs(math.sin(t * math.pi * 3 + pha - .5))); non_la(c, .04 * math.sin(t * 6 + pha)); p = c.pop_group(); c.set_source(p); c.paint(); c.push_group(); c.translate(0, 6 - 26 * nhay * abs(math.sin(t * math.pi * 3 + pha - .5))); non_la(c, .04 * math.sin(t * 6 + pha)); p = c.pop_group(); c.set_source_rgba(.16, .07, .10, .34 - .08 * hang); c.mask(p)
+        c.restore()
+    s.flush(); a = np.frombuffer(s.get_data(), np.uint8).reshape(520, W, 4).copy(); a = cv2.GaussianBlur(a, (0, 0), max(.3, mo * .7)); img = np.ascontiguousarray(img).copy(); v = np.ascontiguousarray(img[H - 520:]); AS._ghep(v, a); img[H - 520:] = v; return img
 
 
 CO_CANH = {'toan': .17, 'vua': .27, 'trung': .38, 'can': .56, 'dac_ta': .80}      # chiều cao nhân vật (cả nón) so với chiều cao khung
@@ -403,12 +477,100 @@ def nhay(t, t0, cao=220, da=0.25, bay=0.6, dap=0.35):
 
 
 # ------------------------------------------------------------------ sân vườn miền Tây (Tập 5): nhà lá, hàng rào tre, cây gòn
+def _vuon_xa(chieu=False):
+    """Hậu cảnh RÕ cho sân vườn (Xưởng 24/12): thay dải cây trắng nhoà. Ba tầng đậm nhạt theo khoảng cách: rặng cây xa xanh lơ, ruộng lúa có bờ và luống,
+    rồi hàng dừa, chuối, tre sẫm sau hàng rào. Mọi tầng tối hơn thân nhân vật, để nhân vật trắng luôn nổi."""
+    import cairocffi as cairo
+    from core import rgb
+    from dao_cu import tan_la
+    hg = (-0.6, -0.7) if chieu else (0.5, -0.85)
+    XA = ('#5a6b9c', '#7d7fae', '#a48fb0') if chieu else ('#4e8f9c', '#6aa8a8', '#8cc0b0')
+    LA = ('#3a3a52', '#525650', '#77714d', '#a2844f', '#cba062') if chieu else ('#24513f', '#35704f', '#54905a', '#7fac68', '#b9d08a')
+    LUA = ('#a98a52', '#cfa55c', '#857548') if chieu else ('#8cb865', '#b4d07e', '#74a05a')
+
+    def rang_xa(c):
+        r = random.Random(171)
+        for y0, m, cao, n in ((1000, XA[2], 150, 26), (1018, XA[1], 118, 30), (1030, XA[0], 92, 34)):
+            for i in range(n):
+                x = -200 + 1480 * i / (n - 1) + r.uniform(-20, 20); R = cao * r.uniform(.35, .72); c.save(); c.translate(x, y0 - R * .45); c.scale(R * 1.15, R); c.arc(0, 0, 1, 0, 7); c.restore(); c.set_source_rgba(*rgb(m)); c.fill()
+            for _ in range(7):                                    # dừa nhô lên khỏi rặng cây
+                x, h = r.uniform(-160, 1240), cao * r.uniform(1.1, 1.75); _dua(c, x, y0, h, m, m, r, 4.0)
+            c.rectangle(-200, y0 - 20, 1500, 60); c.set_source_rgba(*rgb(m)); c.fill()
+
+    def ruong(c):
+        r = random.Random(172); g = cairo.LinearGradient(0, 1015, 0, 1250); g.add_color_stop_rgba(0, *rgb(LUA[1])); g.add_color_stop_rgba(.35, *rgb(LUA[0])); g.add_color_stop_rgba(1, *rgb(LUA[2])); c.rectangle(-200, 1015, 1500, 260); c.set_source(g); c.fill()
+        for i in range(-14, 15):                                 # luống lúa tụ về một điểm
+            c.move_to(540 + i * 24, 1015); c.line_to(540 + i * 150, 1270); c.set_source_rgba(*rgb(LUA[2], .55)); c.set_line_width(5); c.stroke()
+        for y, w in ((1040, 5), (1082, 9)): c.move_to(-200, y); c.curve_to(300, y - 6, 800, y + 8, 1300, y); c.set_source_rgba(*rgb('#8a6a3a' if chieu else '#c8b46a')); c.set_line_width(w); c.stroke()
+        for _ in range(420):
+            y = 1022 + 230 * r.random() ** .8; k = .4 + (y - 1015) / 180; x = r.uniform(-200, 1300); c.move_to(x, y); c.line_to(x + r.uniform(-4, 4) * k, y - 13 * k); c.set_source_rgba(*rgb(r.choice(LUA), .8)); c.set_line_width(2.4 * k); c.stroke()
+
+    def vuon(c):
+        r = random.Random(173)
+        for x, h in ((-70, 560), (1010, 640), (1165, 470), (120, 400)): _dua(c, x, 1262, h, LA[2], LA[1], r, 13, LA[3])
+        tan_la(c, [(-150, 1180, 120), (-30, 1205, 95), (70, 1215, 74), (1230, 1165, 135), (1120, 1200, 100), (1020, 1218, 72), (925, 1228, 52), (165, 1230, 50)], hg, 21, .55, 34, LA)
+        for x, h, sg in ((598, 205, 1), (838, 262, -1)): _chuoi(c, x, 1262, h, LA, r)
+    ss = [AS.Lop(rang_xa, z=8, suong=0.0, mo=2.2), AS.Lop(ruong, z=4, suong=0.0, mo=2.0), AS.Lop(vuon, z=2.0, suong=0.0, mo=2.6)]      # mờ nhẹ sau hàng rào: nhân vật nét hơn nền
+    return ss
+
+
+def _dua(c, x, y, h, mau, than, r, day=8.0, sang=None):
+    """Cây dừa bóng gọn: thân cong thon, tàu lá rủ có răng lá."""
+    from core import rgb
+    ng = r.uniform(-.22, .22); tx, ty = x + ng * h, y - h
+    c.move_to(x - day * .8, y); c.curve_to(x - day * .6 + ng * h * .2, y - h * .5, tx - day * .4, ty + h * .2, tx - day * .3, ty); c.line_to(tx + day * .3, ty); c.curve_to(tx + day * .4, ty + h * .2, x + day * .6 + ng * h * .2, y - h * .5, x + day * .8, y); c.close_path(); c.set_source_rgba(*rgb(than)); c.fill()
+    L = h * .40 + 22
+    for i in range(11):
+        a = -math.pi / 2 + (i - 5) * .47 + r.uniform(-.10, .10); l_ = L * r.uniform(.85, 1.1); ex, ey = tx + l_ * math.cos(a), ty + l_ * math.sin(a) * .62 + l_ * .34 * abs(math.cos(a)); mx, my = tx + l_ * .55 * math.cos(a), ty + l_ * .62 * math.sin(a) - l_ * .10
+        m = sang if sang and math.cos(a) * .5 - math.sin(a) > .62 else mau
+        q = lambda u: ((1 - u) ** 2 * tx + 2 * u * (1 - u) * mx + u * u * ex, (1 - u) ** 2 * ty + 2 * u * (1 - u) * my + u * u * ey)
+        c.move_to(tx, ty)                                        # tàu lá: phiến liền, mép dưới xẻ thành từng lá nhọn
+        for k in range(1, 9): c.line_to(*q(k / 8))
+        for k in range(16, 0, -1):
+            u = k / 16; px, py = q(u); d = l_ * .27 * math.sin(math.pi * min(1, u * .80 + .16)) * (1.0 if k % 2 else .50); c.line_to(px + d * .28 * math.cos(a), py + d)
+        c.close_path(); c.set_source_rgba(*rgb(m)); c.fill()
+        c.move_to(tx, ty); c.curve_to(mx, my, mx, my, ex, ey); c.set_source_rgba(*rgb(m)); c.set_line_width(max(2.0, l_ * .035)); c.stroke()
+
+
+def _chuoi(c, x, y, h, LA, r):
+    """Cây chuối: thân bẹ, tàu lá to có gân sáng."""
+    from core import rgb
+    c.rectangle(x - h * .05, y - h * .6, h * .10, h * .6); c.set_source_rgba(*rgb(LA[3])); c.fill()
+    for i in range(6):
+        a = -math.pi / 2 + (i - 2.5) * .46 + r.uniform(-.08, .08); L = h * r.uniform(.62, .80); c.save(); c.translate(x, y - h * .58); c.rotate(a); c.move_to(0, 0); c.curve_to(L * .3, -L * .20, L * .8, -L * .16, L, 0); c.curve_to(L * .8, L * .16, L * .3, L * .20, 0, 0)
+        c.set_source_rgba(*rgb(LA[2] if i % 2 else LA[3])); c.fill_preserve(); c.set_source_rgba(*rgb(LA[0], .7)); c.set_line_width(2.5); c.stroke(); c.move_to(0, 0); c.line_to(L * .96, 0); c.set_source_rgba(*rgb(LA[4])); c.set_line_width(3.5); c.stroke()
+        for k in range(3, 9): c.move_to(L * k / 10, 0); c.line_to(L * (k + .8) / 10, (-1) ** k * L * .13); c.set_source_rgba(*rgb(LA[0], .35)); c.set_line_width(2); c.stroke()
+        c.restore()
+
+
+def _san_co(c, chieu=False):
+    """Mặt sân có lối đi đất sáng giữa hai mảng cỏ, theo phối cảnh (thay cho đất nâu loang lổ phủ kín 1/3 dưới khung)."""
+    import cairocffi as cairo
+    from core import rgb, H
+    r = random.Random(174); D0 = 1240; CO = ('#86783f', '#6b6838', '#434b32') if chieu else ('#93bd62', '#6b9f4e', '#437a45'); DAT = ('#e6b07a', '#b9764c') if chieu else ('#f0d19a', '#cf9a62')
+    g = cairo.LinearGradient(0, D0, 0, H)
+    for k, m in zip((0, .35, 1), CO): g.add_color_stop_rgba(k, *rgb(m))
+    c.rectangle(-200, D0, 1500, H - D0); c.set_source(g); c.fill()
+    for _ in range(1500):                                        # thảm cỏ: vệt ngắn, càng gần càng to
+        y = D0 + 4 + (H - D0) * r.random() ** 1.15; k = .35 + (y - D0) / 330; x = r.uniform(-200, 1300); a = r.gauss(0, .35); m = r.choice(CO[:2] if y < 1600 else CO)
+        c.move_to(x, y); c.line_to(x + 15 * k * math.sin(a), y - 15 * k * math.cos(a)); c.set_source_rgba(*rgb(m, .75)); c.set_line_width(3.0 * k); c.set_line_cap(1); c.stroke()
+    def loi(them=0.0):
+        c.move_to(372 - them, D0); c.curve_to(250 - them, 1330, 40 - them, 1480, 20 - them, 1640); c.curve_to(0 - them, 1760, -90 - them, 1850, -160, H + 20); c.line_to(1250, H + 20); c.curve_to(1190 + them, 1850, 1100 + them, 1760, 1080 + them, 1640); c.curve_to(1050 + them, 1480, 820 + them, 1330, 700 + them, D0); c.close_path()
+    loi(16); c.set_source_rgba(*rgb(CO[2], .45)); c.fill(); loi(); g = cairo.LinearGradient(0, D0, 0, H); g.add_color_stop_rgba(0, *rgb(DAT[0])); g.add_color_stop_rgba(1, *rgb(DAT[1])); c.set_source(g); c.fill()
+    B = lambda p, u: tuple((1 - u) ** 3 * a + 3 * u * (1 - u) ** 2 * b + 3 * u * u * (1 - u) * d + u ** 3 * e for a, b, d, e in zip(*p)); doan = (((372, D0), (250, 1330), (40, 1480), (20, 1640)), ((20, 1640), (0, 1760), (-90, 1850), (-160, H)))
+    for q in doan:                                               # mép lối đi: cỏ mọc lấn vào, bám đúng đường cong
+        for n in range(150):
+            x0, y = B(q, n / 150); k = .55 + (y - D0) / 330
+            for sd in (-1, 1): x = (x0 if sd < 0 else 1072 - x0) + r.gauss(-4 * sd, 5 * k) * 1.0; a = r.gauss(-.3 * sd, .45); c.move_to(x, y + 6 * k); c.line_to(x + 16 * k * math.sin(a), y + 6 * k - 17 * k * math.cos(a)); c.set_source_rgba(*rgb(r.choice(CO))); c.set_line_width(3.0 * k); c.stroke()
+
+
 def _san_vuon(bang_mau='trua', co_gon=True):
     import cairocffi as cairo
     from core import rgb, ellipse, H
     from dao_cu import nha_la, hang_rao_tre, cay_gon, day_den
     CT, DAT = 1020, 1240
     sun = (700, 300) if bang_mau == 'trua' else (230, 820)
+    ro = bool(AS._HM and AS._HM.get('nen_ro')); chieu = bang_mau != 'trua'      # nền rõ (Xưởng 24/12): xem _vuon_xa, _san_co
 
     def cay_xa(c):
         rng = random.Random(71); c.save(); c.scale(0.5, 0.5); N.hang_cay(c, -380, 2500, CT * 2, rng, cao=(220, 360)); c.restore()
@@ -417,11 +579,12 @@ def _san_vuon(bang_mau='trua', co_gon=True):
         nha_la(c, 40, 1185, 470, 330, random.Random(72))
 
     def rao(c):
-        c.rectangle(-170, DAT - 6, 1420, 140); c.set_source_rgba(*rgb('#cfae7c')); c.fill()   # dải đất liền rào: che khe khi máy quay lia dọc
+        if not ro: c.rectangle(-170, DAT - 6, 1420, 140); c.set_source_rgba(*rgb('#cfae7c')); c.fill()   # dải đất liền rào: che khe khi máy quay lia dọc
         rng = random.Random(73); hang_rao_tre(c, -170, 1250, 1255, rng)
         day_den(c, -170, 560, 1150, 0.0, vong=30, so=12, nhay=False)
 
     def dat(c):
+        if ro: return _san_co(c, chieu)
         c.rectangle(-170, DAT, 1420, H - DAT)
         g = cairo.LinearGradient(0, DAT, 0, H); g.add_color_stop_rgba(0, *rgb('#cfae7c')); g.add_color_stop_rgba(1, *rgb('#a7804f'))
         c.set_source(g); c.fill()
@@ -446,10 +609,10 @@ def _san_vuon(bang_mau='trua', co_gon=True):
                 c.move_to(x, 1960); c.curve_to(x + a * 30, 1960 - L * 0.5, x + a * L * 0.6, 1960 - L * 0.8, x + a * L, 1960 - L)
                 c.set_source_rgba(*rgb(rng.choice(['#5f8f3a', '#6fa045', '#557f32']))); c.set_line_width(9); c.stroke()
 
-    return AS.Canh(AS.troi(mat_troi=sun, chan_troi=CT, bang_mau=bang_mau, seed=7),
-                   lop=[AS.Lop(cay_xa, z=6, chat_lieu=0.4), AS.Lop(nha, z=2.4, chat_lieu=0.9), AS.Lop(rao, z=1.6, chat_lieu=0.6),
+    return AS.Canh(AS.troi(mat_troi=sun, chan_troi=CT, bang_mau=bang_mau if not ro else ('chieu_tim' if chieu else 'trua_xanh'), seed=7),
+                   lop=(_vuon_xa(chieu) if ro else [AS.Lop(cay_xa, z=6, chat_lieu=0.4)]) + [AS.Lop(nha, z=2.4, chat_lieu=0.9), AS.Lop(rao, z=1.6, chat_lieu=0.6),
                         AS.Lop(dat, z=1.0, mo=0, chat_lieu=0.7)] + ([AS.Lop(gon, z=1.15, mo=0, chat_lieu=0.5)] if co_gon else []),
-                   truoc=[AS.Lop(co_gan, z=0.6)], chan_troi=CT, mat_troi=sun, nuoc=False, hao_quang=0.3)
+                   truoc=[] if ro else [AS.Lop(co_gan, z=0.6)], chan_troi=CT, mat_troi=sun, nuoc=False, hao_quang=0.3)
 
 
 THONG_TIN['san_vuon'] = dict(chan_troi=1020, dat_y=1240, chan_nv=1560, gon=(905, 1290, 1145), mat_troi=(700, 300), huong_nang=(0.5, -0.85),

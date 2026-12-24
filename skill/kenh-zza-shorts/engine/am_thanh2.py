@@ -343,6 +343,83 @@ def nen_bep(dur):
 NEN = dict(cho_noi=nen_cho_noi, dong_que=nen_dong_que, mua=nen_mua, bep=nen_bep)
 
 
+# ---------------------------------------------------------------- không gian hai kênh, nhiều lớp gần xa (Xưởng 24/12, SKILL.md 3p)
+# Dùng: NN.phoi_cuoi(m, canh='vuon'). Nguồn ngẫu nhiên riêng nên không làm lệch tiếng của tập cũ.
+def _khong_gian(dur, seed):
+    """Trả về (n, t, r, dat): dat(x, giây, to, trái phải -1..1, xa 0..1) đặt một tiếng vào cảnh; xa thì mờ dải cao và có vang."""
+    n = int(dur * SR); t = np.arange(n) / SR; r = np.random.default_rng(seed); O = np.zeros((2, n + SR)); V = np.zeros((2, n + SR))
+    def dat(x, t0, to=1.0, pan=0.0, xa=0.0):
+        i = int(t0 * SR); x = _loc(x, None, 9000 - 6200 * xa) if xa > .05 else x; m = min(len(x), n + SR - i)
+        if m > 0 and i >= 0:
+            g = to * np.array([[min(1, 1 - pan)], [min(1, 1 + pan)]]); O[:, i:i + m] += g * x[:m] * (1 - .5 * xa); V[:, i:i + m] += g * x[:m] * xa
+    return n, t, r, dat, O, V
+def _dong_kg(n, r, O, V):
+    ir = np.stack([_loc(np.random.default_rng(q).normal(0, 1, int(.9 * SR)), 300, 4200) * np.exp(-np.arange(int(.9 * SR)) / SR * 6.5) for q in (31, 32)]); ir /= np.sqrt((ir ** 2).sum(1, keepdims=True))
+    import scipy.signal as sg
+    o = O + .55 * np.stack([sg.fftconvolve(V[c], ir[c])[:V.shape[1]] for c in (0, 1)]); o = o[:, :n]; k = min(n, int(.05 * SR)); o[:, :k] *= np.linspace(0, 1, k); o[:, -k:] *= np.linspace(1, 0, k)
+    return o / (np.sqrt((o ** 2).mean()) + 1e-9) * .04
+def _gio(n, r, lo, hi, hz=.35, sau=.6):
+    """Gió hai kênh: nhiễu phồng xẹp không đều, hai tai khác nhau."""
+    k = max(6, int(n / SR * hz * 3) + 5); e = np.interp(np.arange(n), np.linspace(0, n, k), r.uniform(1 - sau, 1, k)) ** 1.6
+    return np.stack([_loc(r.normal(0, 1, n), lo, hi) * np.roll(e, int(q * .22 * SR)) for q in (0, 1)])
+def _hot(r, not_, dt=.11, tru=.03):
+    """Một câu chim: not_ = [(Hz đầu, Hz cuối, giây)], có hoạ âm nhẹ và cách quãng."""
+    o = []
+    for a, b, d in not_:
+        u = _t(d); f = a + (b - a) * (u / d) ** .8 + 60 * np.sin(2 * np.pi * 28 * u); ph = 2 * np.pi * np.cumsum(f) / SR; o += [(np.sin(ph) + .18 * np.sin(2 * ph)) * np.sin(np.pi * u / d) ** .7, np.zeros(int(max(.01, r.normal(dt, tru)) * SR))]
+    return np.concatenate(o)
+def _chim_vuon(r):
+    k = r.integers(4); c = r.uniform(.92, 1.1)
+    if k == 0: return _hot(r, [(2100 * c, 2700 * c, .09), (2750 * c, 2300 * c, .10), (2450 * c, 3050 * c, .13), (2900 * c, 2050 * c, .16)], .05)       # chào mào: bốn tiếng lên xuống
+    if k == 1: return _hot(r, [(3600 * c, 4300 * c, .035)] * int(r.integers(3, 6)), .085, .02)                                                        # sẻ ríu rít
+    if k == 2: return _hot(r, [(1750 * c, 1900 * c, .12), (1900 * c, 2500 * c, .20)], .06)                                                               # tu hú non: hai tiếng hỏi
+    return _hot(r, [(4800 * c, 3900 * c, .05), (4700 * c, 3700 * c, .05), (4600 * c, 3300 * c, .11)], .035)
+def _cu_gay(r):
+    c = r.uniform(.95, 1.05); return _hot(r, [(520 * c, 500 * c, .16), (610 * c, 560 * c, .30), (520 * c, 490 * c, .22)], .07, .01)
+def _ga_xa(r):
+    u = _t(1.25); f = np.interp(u, (0, .12, .25, .34, .55, .95, 1.25), (520, 760, 640, 700, 1050, 980, 620)) * (1 + .012 * np.sin(2 * np.pi * 17 * u)); e = np.interp(u, (0, .03, .14, .17, .28, .32, .5, 1.0, 1.25), (0, .8, .7, .1, .7, .15, 1, .8, 0)); ph = 2 * np.pi * np.cumsum(f) / SR
+    return _loc(sum(np.sin(k * ph) / k ** .8 for k in range(1, 7)), 500, 5000) * e / 2
+def _noi_xa(r, d):
+    """Một người nói ở xa: chuỗi âm tiết nguyên âm, không ra chữ."""
+    o = np.zeros(int(d * SR)); i = 0; f0 = r.uniform(130, 330); A = ((750, 1250), (520, 1850), (330, 2200), (480, 900), (620, 1500))
+    while i < len(o) - 2000:
+        L = r.uniform(.09, .26); u = _t(L); f = f0 * r.uniform(.85, 1.25) * (1 + r.uniform(-.2, .15) * u / L); s = 2 * ((np.cumsum(f) / SR) % 1) - 1; a, b = A[r.integers(5)]; x = _loc(s, a * .75, a * 1.3) + .6 * _loc(s, b * .85, b * 1.18); x *= np.sin(np.pi * u / L) ** .6 * r.uniform(.5, 1)
+        m = min(len(x), len(o) - i); o[i:i + m] += x[:m]; i += int((L + (r.uniform(.25, .9) if r.random() < .16 else r.uniform(0, .04))) * SR)
+    return o
+def canh(kieu, dur, seed=2412):
+    """Không gian của bối cảnh, mảng (2, n) mức chuẩn 0,04 RMS. kieu:
+    'vuon' sân vườn trưa: gió qua lá, chim nhiều loài gần xa, gà gáy xa | 'ruong' đồng lúa: gió dài, cu gáy, côn trùng
+    'bien' sóng xô rồi rút, hải âu | 'bep' lửa củi, nồi sôi lục bục | 'san_khau' đám đông làng rì rầm, tiếng hắng, gà cục tác | 'dem' dế, ếch, gió nhẹ."""
+    n, t, r, dat, O, V = _khong_gian(dur, seed + sum(map(ord, kieu))); them = lambda x, a: O.__setitem__((slice(None), slice(0, n)), O[:, :n] + a * x / (np.sqrt((x ** 2).mean()) + 1e-9))
+    rai = lambda tb: np.sort(r.uniform(0, max(.05, dur - .3), r.poisson(dur / tb) + 1))
+    if kieu == 'vuon':
+        them(_gio(n, r, 350, 2600), .020); them(_gio(n, r, 2800, 8000, .6, .9), .012)
+        [dat(_chim_vuon(r), a, r.uniform(.03, .10), r.uniform(-.9, .9), r.uniform(.15, .9)) for a in rai(.85)]; dat(_ga_xa(r), r.uniform(.3, max(.4, min(6, dur * .4))), .07, -.7, .95)
+    elif kieu == 'ruong':
+        them(_gio(n, r, 220, 1500, .22, .8), .030); them(_gio(n, r, 2200, 6500, .3, .9), .012); them(np.stack([np.sin(2 * np.pi * f * t) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 21 * t + f))) * (.6 + .4 * np.sin(2 * np.pi * .31 * t + f)) for f in (5200, 5480)]), .004)
+        [dat(_cu_gay(r), a, .10, r.uniform(-.8, .8), r.uniform(.5, .95)) for a in rai(3.2)]; [dat(_chim_vuon(r), a, r.uniform(.02, .06), r.uniform(-.9, .9), r.uniform(.4, .95)) for a in rai(2.2)]
+    elif kieu == 'bien':
+        q = np.zeros((2, n)); a = -1.5
+        while a < dur:
+            L = r.uniform(3.4, 5.2); u = np.clip((t - a) / L, 0, 1); e = np.where(u < .32, (u / .32) ** 2.2, np.exp(-(u - .32) * 4.6)) * (u > 0) * (u < 1); p = r.uniform(-.4, .4)
+            for c in (0, 1): z = r.normal(0, 1, n); q[c] += e * (1 + p * (2 * c - 1)) * (_loc(z, 180, 1100) * 1.3 + _loc(z, 1500, 7000) * np.clip(u * 3, 0, 1) * .8)
+            a += L * r.uniform(.55, .8)
+        them(q, .038); them(_gio(n, r, 120, 600), .008); [dat(_hot(r, [(1500, 2100, .14), (2050, 1350, .34)] + [(1900, 1300, .22)] * int(r.integers(1, 4)), .08), a, .05, r.uniform(-.9, .9), .8) for a in rai(5)]
+    elif kieu == 'bep':
+        them(_gio(n, r, 120, 900, .8, .5), .014)
+        for _ in range(int(dur * 11)): L = r.uniform(.002, .010); u = _t(L * 4); dat(r.normal(0, 1, len(u)) * np.exp(-u / L), r.uniform(0, dur), .16 * r.random() ** 2.5, r.uniform(-.6, .2), .1)
+        for _ in range(int(dur * 9)): u = _t(.05); f = r.uniform(260, 620); dat(np.sin(2 * np.pi * np.cumsum(f * (1 + 1.1 * u / .05)) / SR) * np.exp(-u * 70), r.uniform(0, dur), .05 * r.uniform(.3, 1), r.uniform(0, .6), .1)
+    elif kieu == 'san_khau':
+        for q in range(13): dat(_noi_xa(r, dur), 0, .05 * r.uniform(.4, 1), r.uniform(-1, 1), r.uniform(.45, 1))
+        them(_gio(n, r, 200, 900, .4, .4), .006); [dat(_hot(r, [(900, 700, .06), (1150, 700, .09)][:int(r.integers(1, 3))], .05), a, .05, r.uniform(-.8, .8), .5) for a in rai(1.6)]                              # gà cục tác
+        for a in rai(4.5): u = _t(.11); dat(_loc(r.normal(0, 1, len(u)), 500, 2200) * np.exp(-u * 34), a, .05, r.uniform(-.8, .8), .6)                                                                           # tiếng hắng, ghế kéo
+    elif kieu == 'dem':
+        them(np.stack([np.sin(2 * np.pi * f * t) * (np.sin(2 * np.pi * 27 * t + f) > 0) * np.clip(4 * np.sin(2 * np.pi * h * t + f), 0, 1) for f, h in ((4350, 1.35), (4020, 1.1))]), .012); them(_gio(n, r, 150, 800, .25, .7), .012)
+        for a in rai(1.5): u = _t(.22); dat(sum(np.sin(2 * np.pi * f * u) for f in (310, 620, 930)) * (.5 + .5 * np.sin(2 * np.pi * 38 * u)) * np.sin(np.pi * u / .22), a, .035, r.uniform(-.9, .9), .7)
+    else: raise ValueError(f'canh: chưa có không gian {kieu!r}, chọn vuon, ruong, bien, bep, san_khau, dem')
+    return _dong_kg(n, r, O, V)
+
+
 def _doc(p):
     with wave.open(p, 'rb') as w:
         ch, n = w.getnchannels(), w.getnframes()

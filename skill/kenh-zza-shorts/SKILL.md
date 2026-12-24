@@ -498,6 +498,29 @@ q = CQ.doi_toc(t, [(0, 0), (.4, .6), (.85, .72), (1, 1)])                   # nh
 - **Giờ:** phần lớn thêm 5–100 mili giây mỗi khung; `xe` khoảng 0,45 giây; `chia_o` tốn gấp số ô vì vẽ từng ô.
 - **Mẫu:** `thu_nghiem/cach_quay/` (`mau_cu.py`, `mau_moi.py` cùng truyện "Trộm xoài" 14 giây, `tieng_trom_xoai.py`). Clip mẫu cố ý dùng 15 kiểu để trưng bày; tập thật chỉ 3–5. Bốn người chấm mù, hai vòng, không biết bản nào mới: cách mới 57, 57, 55, 56; cách cũ 38,5, 38, 41, 38 (thang 80), cả bốn chọn đăng bản mới. Cách cũ chỉ hơn hoặc bằng ở mục dễ hiểu: đổi góc nhiều thì phải cho thấy ai đứng đâu trước. Hay nhất: ba ô truyện tranh, nón lăn che lúc tráo xoài, quất máy sang người ôm xoài.
 
+## 3p. Bàn tay có ngón, nền có màu, tiền cảnh, giữ dáng sống, không gian và giai điệu nổi (Xưởng 24/12)
+Tất cả mặc định TẮT, tập cũ không đổi một điểm ảnh. Tập mới bật ở đầu file:
+```python
+BC.chuan_moi(); NC.bat_hinh_moi(HN); NC.bat_ban_tay()              # tay có ngón, bàn chân, nét mảnh lại khi cận mặt
+CANH = lambda: BC.lay('san_vuon', hinh_moi=True, nen_ro=True)      # sân vườn, sân vườn chiều, vườn xoài; tập có nhà riêng: do_ve_tap12.san(hinh_moi=True, nen_ro=True)
+img = CANH().ve(...); img = BC.tien_canh(img, cam, T, 'co_hoa')    # trước hau_ky, trước chữ
+p = D.song(p, T, hat=0, giat=T - t_doi)                            # đứng yên trên 0,6 giây, nhất là cận mặt
+o = NN.phoi_cuoi(m, canh='vuon')                                   # không gian; bè chính: m.them('giai', ...)
+```
+**Hình**
+- **Bàn tay** (`NC.bat_ban_tay`): tự chọn dáng theo nét mặt và hướng tay. Muốn đặt tay: `p['bt'] = (trái, phải)`, hoặc `gao2(..., ban_tay=...)`, mỗi bên là `None` (tự chọn) | `'nam'` nắm | `('chi', None)` chỉ | `'an'` giấu vì tay đó vẽ riêng. Vẽ rời: `NC.ban_tay(c, x, y, r, góc, 'xoe'|'mem'|'nam'|'cam'|'chi')`. Tay cầm đồ thì vẽ tay SAU món đồ và đừng để cánh tay hay món đồ đi ngang mắt, miệng.
+- **Nền rõ** (`nen_ro=True`): trời có màu, rặng cây xa, ruộng, dừa và chuối mờ nhẹ sau hàng rào, lối đất sáng giữa hai mảng cỏ. Thay dải trắng xoá sau lưng nhân vật.
+- **Tiền cảnh** (`BC.tien_canh`): `'co_hoa'` | `'co_chieu'` | `'lua'` | `'khan_gia'`. Dùng 2–4 cảnh rộng mỗi tập, các cảnh cùng góc thì cùng có hoặc cùng không, cận cảnh thì bỏ. Khán giả: `cao=250`, và cho nhảy đúng cú cười bằng `nhay=max(0, 1 - (T - t_cu) / .8)`.
+- **Giữ dáng sống** (`D.song`): thở, nghiêng đầu, hai tay lệch nhau; `giat` làm cả thân giật theo lúc đổi nét mặt. Một nét mặt đừng giữ quá 1,3 giây.
+
+**Tiếng**
+- **Không gian** (`phoi_cuoi(canh=...)`): `'vuon'` | `'ruong'` | `'bien'` | `'bep'` | `'san_khau'` (khán giả rì rầm) | `'dem'`. Tự lớn lên lúc nhạc tắt, nên khoảng lặng vẫn có tiếng chim, tiếng người. Muốn im tuyệt đối thì đừng dùng cho tập đó. Mức: `canh_muc` (mặc định nhỏ hơn nhạc 17 LU).
+- **Giai điệu nổi**: đưa bè chính vào kênh `'giai'` thay cho `'nhac'`, phần đệm tự nhường dải giữa lúc bè chính kêu (`giai_noi=7`). Bài "Lắc Lư" phối dày: phần giai điệu từ 76% lên 83%. `bao=True` in số trước và sau.
+- **Kèn** `NN.dong(câu, 'ken_that'|'tram_bong', so=3, tru=0)`: dàn 3 người thổi lệch nhau, trả về hai kênh; `tru=5` cho nốt cuối rơi xuống kiểu xìu. **Đàn xếp** `NN.xep(..., that=True)`.
+
+Mẫu và so sánh: `thu_nghiem/xuong_24_12b/` (`so_ep12.py`, `mau_san_khau.py`). Mỗi khung chậm thêm khoảng 0,01–0,07 giây.
+Chưa chắc: chưa ai nghe tiếng mới bằng tai, chỉ đo bằng số; bàn tay ở bên trong file tập cũ tự vẽ (`_chi` riêng) thì không đổi theo.
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.

@@ -146,9 +146,10 @@ def ket_cua(c, x, y, w, h, t=0.0, lot=0.0):
         for i in range(3): c.move_to(x + sd * (cw * .42 - i * 16), by - bh * (.97 - .03 * i)); c.curve_to(x + sd * (cw * .5 - i * 12), by - bh * .8, x + sd * (cw * .55 - i * 14 + 20 * k), by - bh * .7, x + sd * (cw * .56 - i * 16 + 34 * k), by - bh * (.58 - .05 * i)); c.set_source_rgba(.6, .42, .26, .75); c.set_line_width(5); c.set_line_cap(1); c.stroke()
 
 
-def san(hinh_moi=False, la_gan=False):
+def san(hinh_moi=False, la_gan=False, **k):
     """Sân vườn của kênh, BỎ căn nhà lá phía xa. Gọi một lần, giữ lại dùng.
     hinh_moi=True: nền nét cọ, bóng đổ, nắng lọt lá như BC.lay('san_vuon', hinh_moi=True) (SKILL.md 3m), nhớ trên đĩa tạm.
+    **k: công tắc thêm của AS.hinh_moi, ví dụ nen_ro=True (nền xa rõ màu, đất có cỏ, SKILL.md 3p).
     la_gan=True: giữ cành lá và cỏ nhoè ở tiền cảnh (đẹp, nhưng che nhân vật đứng sát mép trái, phải)."""
     import anh_sang as AS, boi_canh as BC, dao_cu as DC
 
@@ -159,10 +160,10 @@ def san(hinh_moi=False, la_gan=False):
     if not hinh_moi: return dung()
 
     def dung_moi():
-        with AS.hinh_moi(**{'huong': BC.THONG_TIN['san_vuon']['huong_nang'], **BC.HINH_MOI['san_vuon']}): k = dung(); BC._them_vuon(k)
-        if not la_gan: k.truoc = []
-        return k
-    return AS.nho_dia('san_khong_nha', f'v2 {la_gan}', dung_moi)
+        with AS.hinh_moi(**{'huong': BC.THONG_TIN['san_vuon']['huong_nang'], **BC.HINH_MOI['san_vuon'], **k}): n = dung(); BC._them_vuon(n)
+        if not la_gan: n.truoc = []
+        return n
+    return AS.nho_dia('san_khong_nha', f'v2 {la_gan}' + (f' {sorted(k.items())}' if k else ''), dung_moi)
 
 
 def khoi(c, x, y, t, n=5, r=26, cao=230):
