@@ -1,0 +1,48 @@
+# Tập 12: NGÔI NHÀ BÁNH MÌ (bản 8, đã sửa theo Kiểm duyệt vòng 1 tới 7)
+tap: 12
+ten: Tập 12 – Ngôi nhà bánh mì
+dai: 32
+muon: Hạt Gạo đói, muốn có bánh mì LIỀN, không chịu chờ bột nghỉ
+dang_le: nhốt bột vô nhà thì bột hết nở
+nhung: ngôi nhà thành cái khuôn, bếp lửa nướng ra một ổ bánh mì hình ngôi nhà
+vat_quen: ngôi nhà lá miền Tây
+la: bột trắng phình ra từ cửa cái, cửa sổ, khe mái; mái lá phập phồng như đang thở
+can_tap_truoc: khong
+kieu_moc: chop_truoc_tua_lai
+kieu_dinh: vo_sap
+kieu_chot: hau_qua
+moi_ve: cục bột đổi hình (nón, lu, nhà), hũ men, lu nước, nhà lá động (vách, mái, cửa, lò gạch, ống khói), bánh mì hình nhà
+noi_truoc: Cả nhóm mới từ biển về, đói bụng (cuối Tập 11 hẹn "tập sau có BÁNH MÌ")
+giong_thu: a_a_a, hum, de_tui, ua, lan_nay_chac_an, troi_dat_oi, a_a_a
+noi_sau: Ăn hết nhà nên sân thành bãi trống
+---
+# giây | loại | ai | hình (thấy gì) | chữ | tiếng | nối | thuộc tính
+0 | MOC | Gạo | Nhà lá căng phồng, bột trắng đùn ra cửa cái, hai cửa sổ và khe mái, Nếp ngủ trên nóc. Gạo lấy lưng chặn cửa, chân cày đất, mặt hoảng | BỘT ơi, ĐỪNG NỞ! | hoảng của Gạo, căng da trống | | may=trung; muc=3; co_che=bien_dang; khong_chu=1; den=1.25; en=Stop rising, dough!
+0.75 | HAU | Bột | Một cục bột bật ra đẩy Gạo trượt nửa gang, mái lá nảy lên một cái | | bụp trầm | VÌ VẬY | may=trung; muc=2
+1.25 | TUA | | Bột tụt ngược khỏi nhà về cái THAU bé tẹo giữa sân, sọc tua chạy ngang | TUA LẠI… | tua ngược | | den=2; en=Rewind…
+2 | MUON | Gạo | Cận Gạo ôm bụng, bụng réo rung cả thân, nón nhảy trên đầu | Đói! BÁNH MÌ! | cm_hum, bụng réo | | may=can; den=3; en=Starving! Bread!
+3 | CAI | Nếp | Lùi ra sân, Gạo ở ngoài khung: cục bột chỉ bằng NẮM TAY nhô vừa khỏi miệng thau, Nếp gối đầu lên vành thau ngủ khò, Muối ôm hũ men, cái LU đứng sẵn một bên. Cửa nhà mở toang, bên trong là cái LÒ GẠCH đỏ lửa, cửa sổ tối, ống khói nhả khói | | ngáy, lửa tí tách | NHƯNG | may=trung; cai=bep_lua,nep_ngu
+4 | CAI | Muối | Cận hũ men trên tay Muối, nền trơn, nhãn "1 MUỖNG THÔI!" to nửa khung, dưới có dòng nhỏ "Only 1 spoon!" (kịp thì vẽ thêm cái muỗng); nhãn đứng yên 1,25 giây, giây 4,75 Gạo ló vô mép phải, không che chữ | | ting | VÌ VẬY | may=can; cai=mot_muong
+5.25 | HAU | Gạo | Căn nhà phía sau. Mở cảnh là hũ đã mở nắp và ĐANG ĐỔ: Gạo dốc ngược CẢ HŨ vô thau, nhãn quay khỏi máy; Nếp vẫn ngủ bên vành thau, Muối ôm đầu | Để tui! | cm_de_tui, rắc rắc | NHƯNG | may=trung; muc=1; tu_gay=1; co_che=biet_truoc; den=6; en=I got this!
+6 | THU1 | Gạo | Cục bột nắm tay phồng BỤP đầy ụ thau. Gạo úp luôn nón lá lên, ngồi phịch đè xuống (khung hẹp, không thấy Nếp) | ĐÈ nó xuống! | bụp, bẹp | VÌ VẬY | may=trung; cach=úp nón lá; muc=2; co_che=bien_dang; den=7.5; en=Hold it down!
+7.5 | HAU | Bột | Căn nhà vẫn ở phía sau. Cái nón thật bật TUNG lên khoảng trời trống ngay trong khung, Gạo văng ra đầu trần. Lộ cục bột ĐÚNG HÌNH CÁI NÓN còn rung rinh trong thau, viền tròn mập, cùng màu cục bột, chỉ vài vân lá mờ. Gạo nhìn nón thật rơi xuống, nhìn nón bột | Ủa? | boing, ting, cm_ua | NHƯNG | may=trung; muc=2; phan=1; cai=khuon_nao_ra_hinh_do; co_che=vat_phan_chu,mat_tinh_bo; khong_chu=1; den=8.5; en=Huh?
+8.5 | THU2 | Gạo | Gạo nhét nốt cục bột vô lu (0,5 giây) rồi ngồi phịch lên nắp, lu rung bần bật | | rột rột | VÌ VẬY | may=trung; cach=nhét vô lu; muc=1; co_che=dung_nham
+9.5 | HAU | Bột | Căn nhà vẫn ở phía sau. Nắp lu hất Gạo bay vút khỏi khung. Bột vọt ra HÌNH CÁI LU, to gấp ba Gạo, xúc luôn Nếp lên nóc, Nếp vẫn ngủ | | boing lớn, ngáy | NHƯNG | may=toan; muc=3; co_che=vat_phan_chu,kich_co; khong_chu=1; cai=nep_tren_noc
+10.5 | PHAN | Gạo | Gạo rơi bịch xuống, mặt lấm bột, chụp lại cái nón. Gạo một bên khung, bên kia là cửa nhà mở với lò gạch đỏ lửa. Mắt liếc sang đó. Cười tự tin | Lần này chắc ăn nè! | bịch, cm_lan_nay_chac_an | VÌ VẬY | may=trung; co_che=nga_va,biet_truoc; cai=nha_la_cai_lo; den=12; en=This time for sure!
+12 | THU3 | Gạo | Mở cảnh là cục bột HÌNH LU, vẫn to gấp ba Gạo, ĐÃ KẸT giữa khung cửa: bột đầy ô cửa, thắt eo ngay mép khung, phần ngoài phình ra như cái bụng, còn gờ của cái lu, Nếp nằm ngủ trên đó. Gạo đứng một bên, tì lưng đẩy: bột thắt lại, PÓC lọt vô, cửa tự sập lại | | ép, póc, sập | VÌ VẬY | may=toan; cach=nhốt vô nhà; muc=2; tu_gay=1; co_che=phan_tac_dung,kich_co
+13.5 | LANG | Gạo | Gạo phủi tay, dựa cửa đắc ý, nhạc im. Sau lưng mái nhà từ từ nhô lên, Nếp trồi qua mái lá, vẫn nằm ngáy | | im, chỉ còn căng da trống và tiếng ngáy | NHƯNG | may=trung; co_che=biet_truoc
+14.5 | HAU | Bột | Nhà phồng BỤP như khung đầu phim: bột TRẮNG đùn ra cửa cái, hai cửa sổ và khe mái, đẩy bẹp Gạo ra phía trước | | bụp, bụp | VÌ VẬY | may=toan; muc=3; phan=1; tra=mot_muong; co_che=goi_lai
+15.5 | HAU | Bột | Ngừng phồng. Chính mấy cục bột đùn ra đó chuyển từ trắng sang NÂU VÀNG, nứt vỏ giòn, bốc khói. Vách lá giữ nguyên màu | | xèo, tách tách | VÌ VẬY | may=trung; tra=bep_lua,nha_la_cai_lo; co_che=bien_dang; khong_chu=1
+16.25 | LANG | Gạo | Đứng hình. Một cọng lá mái rơi xuống mũi Gạo. Gạo hé một mắt nhìn lên | | im 0,75 giây | NHƯNG | may=can
+17 | DINH | Nhà | Vách trái, vách phải, vách trước đổ ra ba phía như mở hộp quà rồi nằm luôn dưới đất, mái lá bay vút khỏi khung, Nếp nảy lên theo, khung rung. Vách trước đổ trùm lên Gạo nhưng Gạo lọt đúng Ô CỬA, đứng ngơ ngác. Bụi sau lưng Gạo che hết ruột nhà, tới giây 17,5 mới bùng lên kín hình | ẦM!!! | ba cú đổ theo nửa phách, cú ẦM kèm tiếng giòn rụm | VÌ VẬY | may=toan; muc=5; tu_gay=1; den=17.75; en=BOOM!!!
+17.75 | LAT | Bánh Mì | Bụi tan mới thấy: sừng sững một Ổ BÁNH MÌ HÌNH NGÔI NHÀ, có cửa cái, cửa sổ, vỏ nâu vàng rạch lộ ruột trắng, bốc khói. Muối chạy lại nhìn. Nếp rơi xuống mái bánh, không tỉnh | | hợp âm mở, ting | VÌ VẬY | may=toan; tra=khuon_nao_ra_hinh_do; khong_chu=1; co_che=kich_co
+19 | PHAN | Gạo | Cận Gạo há miệng, nón sụp che mắt rồi hất lên, mắt lấp lánh | Nhà… ĂN ĐƯỢC?! | oa | VÌ VẬY | may=can; den=20; en=The house is… FOOD?!
+20 | HAU | Cả nhóm | Gạo bẻ cánh cửa cắn, Muối gặm khung cửa sổ, vụn bay, nhún theo nhạc | | rộp rộp theo phách | VÌ VẬY | may=trung; co_che=dung_nham
+20.25 | HOI | | | Bạn ăn CỬA hay MÁI trước? | | | den=22.25; en=Door or roof first?
+22.25 | HAU | Nếp | Cận Nếp trên mái bánh: hé mắt lim dim, bẻ miếng mái đang gối đầu, nhai, nhắm mắt lại | Ủa… giường ăn được hả? | rộp nhỏ, ngáy | VÌ VẬY | may=can; tra=nep_ngu,nep_tren_noc; co_che=mat_tinh_bo; den=24; en=Wait… my bed is edible?
+24 | HAU | Cả nhóm | Máy đứng yên, ba cú theo phách: nhà bánh mất một phần ba, hai phần ba, chỉ còn ĐỐNG VỤN NÂU lẫn vài viên gạch của cái lò giữa sân. Giây 25,25 Nếp rơi bịch xuống đất, vẫn ngủ | | rộp, rộp, rộp, bịch | VÌ VẬY | may=toan; muc=2; co_che=nga_va,may_moc
+25.75 | CHOT | Gạo | Cả nhóm bụng tròn vo. Quanh họ chỉ còn đống vụn nâu, hũ men nằm lăn cạnh đó và ba tấm vách bẹp dưới đất, không còn căn nhà nào. Gạo ngó quanh, giây 27,25 liếc thấy hũ men thì sáng mắt, chụp lấy | Ăn hết nhà… tối nay NGỦ ĐÂU?! | nhạc hẫng, dế kêu | VÌ VẬY | may=trung; co_che=phan_tac_dung; den=28; en=We ate the house… now where do we sleep?!
+28 | DUOI | Gạo | Cận hũ men mở nắp, RỖNG, nhãn MEN quay về máy, lắc hai cái, rớt đúng MỘT hạt men cuối cùng, to và sáng, rơi thẳng xuống đống vụn bánh. Không chữ | | cm_hihi, lắc hũ rỗng, một tiếng tí | VÌ VẬY | may=can; co_che=may_moc,biet_truoc; khong_chu=1
+29 | HAU | Bột | Vụn bánh phồng BỤP thành HÌNH CĂN NHÀ bằng bột trắng, đội Nếp lên. Ba vách đang nằm dưới đất bật dựng lên theo cú phồng, mái lá rơi úp lại, Nếp trồi qua mái: nguyên căn nhà cũ, bên trong đầy bột | | bụp, phập, phập, phập | VÌ VẬY | may=toan; muc=3; phan=1; co_che=goi_lai,vat_phan_chu
+30 | HAU | Gạo | Gạo cuống cuồng chạy tới lấy lưng chặn cửa, Muối ôm đầu chạy khỏi khung | Theo dõi nha! | cm_a_a_a | VÌ VẬY | may=trung; den=31; en=Follow for more!
+31 | VONG | Gạo | Bột trắng đùn ra cửa cái, hai cửa sổ và khe mái, đúng khung đầu phim | | bụp trầm | VÌ VẬY | may=trung; muc=3; phan=1; co_che=goi_lai

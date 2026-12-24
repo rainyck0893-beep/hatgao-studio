@@ -74,7 +74,7 @@ Minh (Nguyễn Minh Phụng) giao kênh cho Claude: Claude lên chiến lược,
 - Dùng bộ hiệu ứng `engine/fx.py`: `Cam` + `punch` + `shake_at` (máy quay), `pop_text` (chữ bật, nên dùng chữ trắng viền nâu đậm `#6b3410` trên nền nổ), `caption_pop` (caption nảy, có thể ngắt dòng bằng `\n`), `confetti`, `speed_lines`, `trail`, `dust`, `zzz`, `sweat`, `back`/`elastic`.
 - Âm thanh: trong file tập đặt `MOOD = 'vui'` (nhạc nhanh có trống gõ) và `SFX = [(giây, 'tên'), ...]` khớp từng khoảnh khắc. Âm có sẵn trong `engine/sfx.py`: pop, boing, whoosh, click, crack, plink, clink, ding, fanfare, sizzle, snore, slide, thud, cheer.
 - Caption câu chuyện phải hiện suốt cảnh. Chữ bật không được che mặt nhân vật hoặc caption.
-- Kết video bằng một câu hỏi để khán giả bình luận, kèm "Theo dõi để xem tập sau!".
+- Kết video có cớ để khán giả bình luận, nhưng ĐỔI KIỂU mỗi tập: không lặp "Bạn … A hay B?" và "Theo dõi để xem tập sau!" (mục 3l-2, từ 24/12).
 - Mẫu đầy đủ của chuẩn này: `engine/ep02_caphe.py`.
 
 **Tiêu đề và mô tả:**
@@ -349,7 +349,7 @@ Giữ nguyên lõi 7 nốt (nhận diện series), chỉ đổi "áo" quanh ch�
 - **FILE GIỌNG KHÔNG CÓ TRONG KHO.** Kho công khai, anh Minh chọn giữ giọng lại (23/12). Cấm commit bản thu, WAV gốc hay đã đổi giọng, bản nhạc có giọng (`.gitignore` và kiểm tra nhanh chặn file tiếng). Giọng ở `/mnt/project-files/hatgao/giong/cua_mieng/`, module tự tìm; chỗ khác thì đặt `HATGAO_GIONG=<thư mục>`.
 - Lần chạy không có thư mục đó: không cần sửa gì, mỗi câu tự thay bằng tiếng tổng hợp gần nghĩa và in một dòng báo. Ghi vào Nhật ký tập là tập dùng giọng tổng hợp.
 - Dùng trong file tập: `import am_thanh2 as A2, giong_cua_mieng as GC; GC.dang_ky(A2); A2.GIONG_NV.update(gao=1.10, nep=1.02)`, rồi `SU_KIEN = [(giây, 'cm_troi_dat_oi', 0.9), …]`, nhạc tự né. Độ dài câu: `GC.dai('troi_dat_oi')`.
-- Tên câu: cm_ua, cm_hat_gao_ne, cm_troi_dat_oi, cm_de_tui, cm_lan_nay_chac_an, cm_ui_da, cm_ha_sao_ky_vay, cm_e_cua_tui, cm_hihi, cm_ha_ha_ha, cm_a_a_a, cm_hum. Câu 7–10 chưa được anh Minh xác nhận đúng thứ tự: ưu tiên 8 câu còn lại. Mỗi tập 1–3 câu ở điểm nhấn.
+- Tên câu: cm_ua, cm_hat_gao_ne, cm_troi_dat_oi, cm_de_tui, cm_lan_nay_chac_an, cm_ui_da, cm_ha_sao_ky_vay, cm_e_cua_tui, cm_hihi, cm_ha_ha_ha, cm_a_a_a, cm_hum. Câu 7–10 chưa được anh Minh xác nhận đúng thứ tự: ưu tiên 8 câu còn lại. Mỗi tập **0–2 câu**, và không phát lại câu đã phát từ 2 lần trong 4 tập gần nhất (mục 3l-2); chỗ đó dùng tiếng ê a tổng hợp, để chữ nói.
 - Làm lại thư viện câu (hiếm): `thu_nghiem/giong/cat_cau_mieng.py` cắt bản thu, `engine/giong_em_be.py` đổi giọng (cần pyworld, scipy). Thư mục vào, ra để ngoài kho.
 
 ## 3g. Nhân vật cận cảnh v2, hiệu ứng nước, hậu kỳ và render song song (Duet viết 19–20/12, Xưởng đưa vào kho 21/12) – `engine/nang_cap.py`, `engine/render_song_song.py`
@@ -430,6 +430,26 @@ python3 cham_kich_ban.py giu_chan 8 --du_lieu <file.json>         # 6. có số 
 - Kho là kho công khai: KHÔNG để kịch bản tập CHƯA ĐĂNG và số liệu kênh ở đây, chúng nằm trong `/mnt/project-files/hatgao/lop_hoc_23-12/kich_ban/`. Tập đăng xong mới thêm `.kb` của tập đó vào `kich_ban/tap_cu/`, để mục "Mới so với 3 tập trước" còn đúng.
 - **Đồ vẽ Tập 12** (`import do_ve_tap12 as V`, 2–35 mili giây mỗi lần gọi, tham số ở đầu file): `san` (sân không có nhà phía xa; `san(hinh_moi=True)` là bản hình mới 3m), `bot` (cục bột biến hình cục, nón, lu, nhà, có độ chín), `nha` (nhà lá có lò gạch: `phong` căng phồng, `dun` bột đùn, `do` vách đổ, `mai` mái bay), `nha_xa` (nhà làm hậu cảnh), `ket_cua` (bột kẹt khung cửa, gọi sau `nha`), `vach_nam`, `banh` (ổ bánh hình nhà, `con` ăn dần), `hu_men`, `lu`, `thau`, `vun`, `khoi`. Khi vách đổ, vẽ `banh` TRƯỚC `nha`.
 - **Mẫu 7 giây:** `thu_nghiem/xuong_24_12/mau_banh_mi.py` dùng chung cả ba lớp 3k, 3l, 3m: nhà phồng, bột hình nón, bột kẹt cửa, vách đổ, ổ bánh, cận mặt.
+
+### 3l-2. Lời thoại không lặp (Lớp lời thoại 24/12, anh Minh: "lặp lại hoài cũng tạo nhàm chán") – `kich_ban/cham_kich_ban.py loi_thoai`, `kich_ban/kho_loi_thoai.txt`
+
+Đếm 15 tập đã đăng: "Theo dõi…" 14 tập, TUA LẠI 11, HẢ?! 7, mở câu bằng "Ủa" 7, "Bạn …?" 7, LẦN 1-2-3 ở 6 tập; năm tập có giọng thật thì đều phát cm_a_a_a và cm_troi_dat_oi. Từ Tập 6, chỉ khoảng 30–45% câu của mỗi tập là câu chưa từng nói (trừ Tiệc âm nhạc).
+```
+python3 cham_kich_ban.py goi_y Nếp hoảng                 # tên có dấu cách thì để ngoặc kép: goi_y "Cà Phê" thất bại
+                                                         # lúc viết: câu trong kho theo nhân vật, tình huống, đã bỏ câu dùng rồi
+python3 cham_kich_ban.py loi_thoai /tmp/tap14.kb         # BẮT BUỘC trước khi dựng: ⛔ phải đổi (mã thoát 1), ⚠ nên xem
+python3 cham_kich_ban.py loi_thoai                       # bảng đếm câu, khuôn, giọng thu sẵn của mọi tập, dùng ở họp tuần
+```
+- **Dựng khi hết ⛔ và từ 80% câu mới.** `cham` cũng in một dòng tóm tắt, không tính vào điểm.
+- **Công cụ bắt 18 khuôn câu, không chỉ câu y hệt** (đổi chữ mà giữ khuôn vẫn là lặp): khuôn có ở 2 trong 3 tập gần nhất thì phải đổi; TUA LẠI và TRỪ TUI nghỉ 5 tập. Nhóm nghĩ ra khuôn mới dùng lần thứ hai thì thêm một dòng vào `KHUON`.
+- **Cố ý lặp** để lật nghĩa hoặc gọi lại: ghi `co_y=lý do` ở thuộc tính của mốc. Tối đa một chỗ mỗi tập, lần sau phải khác nghĩa lần trước, và từ lần ba người xem đoán trước được.
+- **Trò lặp của series là TÍNH, không phải CÂU:** Gạo lúc nào cũng khoe rồi đổ thừa, nhưng mỗi tập khoe một câu khác, đổ thừa một thứ khác.
+- **Mỗi nhân vật một kiểu nói,** che tên vẫn đoán ra ai (đầu file kho). Gạo khoe, đổ thừa, xưng "tui". Nếp ngái ngủ, trả lời lệch chuyện, tự gọi "Nếp". Trâu 1–5 tiếng, trễ một nhịp. Muối chảnh, chê "lạt", gọi "cưng", tự gọi "đây". Cà Phê nói như cục pin, cạn thì cụt, đầy thì hối. Giọt Mưa vừa tới đã đi, hỏi hoài, xưng "mình".
+- **Lần thử 1-2-3 không cần nhãn:** cho nhân vật nói một câu của riêng mình. Câu bị ngắt giữa chừng rồi để HÌNH hoặc cú va nói nốt thì hay hơn "Trời đất ơi!".
+- **Cuối phim đổi kiểu:** tìm trong hình, đặt tên giùm, phân xử, tiếng địa phương, nhân vật tự xin phiếu…, có tập khỏi hỏi. Câu hỏi phải trả lời được bằng một hai chữ. Lời mời theo dõi: nhân vật mời bằng việc của tập, vẽ lên đồ vật, hoặc chỉ để trong mô tả.
+- Kho là điểm xuất phát: sửa cho dính vào vật của tập, mỗi câu dùng một lần, hết thì viết thêm. Không chép câu có chủ. KHÔNG ghi vào kho câu của tập chưa đăng.
+- **Đăng xong:** thêm `.kb` của tập vào `tap_cu/`, kèm dòng `giong_thu: a_a_a, ua` ở phần đầu theo mã đã dựng. Tập chưa ghi đủ hình thì để ở `tap_cu/chi_chu/` (chỉ dùng để đếm chữ).
+- Công cụ so chữ, không biết câu có hay không: vẫn cần người chấm mới đọc mù. Nó cũng không nghe được giọng ê a tổng hợp có lặp hay không.
 
 ## 3m. Hình mới (Lớp hình ảnh 23/12, bật tay từng tập) – `anh_sang.py`, `boi_canh.py`, `nang_cap.py`, `dieu_nhay.py`, `dao_cu.py`
 
