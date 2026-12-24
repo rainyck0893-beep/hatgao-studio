@@ -1,0 +1,185 @@
+# KHO LỜI THOẠI (lớp Lời thoại 24/12/2026). Mỗi dòng: nhân vật | tình huống | câu | phụ đề Anh | ghi chú
+# Gọi: python3 -I cham_kich_ban.py goi_y Nếp hoảng      (tự bỏ câu đã dùng ở tập cũ)
+# Câu trong kho là ĐIỂM XUẤT PHÁT: sửa cho dính vào vật và việc của tập rồi hãy dùng. Mỗi câu dùng một lần. Hết thì viết thêm.
+# MỖI NHÂN VẬT MỘT KIỂU NÓI (che tên vẫn đoán ra ai):
+#   Người chấm mới đoán đúng chủ 35/42 câu khi che tên (24/12).
+#   Gạo      khoe trước, hỏng sau, mỗi lần đổ thừa một thứ khác. Xưng "tui". Câu chắc nịch.
+#   Nếp      đang ngủ, trả lời lệch chuyện, chỉ nghĩ tới ngủ và phần ăn. Tự gọi tên "Nếp". Không bao giờ la.
+#   Trâu     1 tới 5 tiếng, trễ một nhịp, hiền, nói nhẹ mà việc thì nặng. Không xưng.
+#   Muối     chảnh, chê "lạt", gọi người ta là "cưng", tự gọi là "đây". Sợ nước.
+#   Cà Phê   nói như cục pin: cạn thì nói cụt rồi ngủ, đầy thì hối và ra lệnh.
+#   Giọt Mưa vừa tới đã đi, hỏi hoài, gặp gì cũng thấy mới. Xưng "mình".
+
+Gạo | mở | Đừng có nhúc nhích! | Don't move! |
+Gạo | mở | Ai xô tui đó?! | Who pushed me?! |
+Gạo | mở | Tui hổng có làm nha! | I didn't do it! | vật hỏng đã ở ngay sau lưng
+Gạo | mở | Suỵt! Nó nghe đó. | Shh! It can hear us. |
+Gạo | mở | Thấy nó chưa? THẤY CHƯA? | See it? SEE IT? |
+Gạo | thèm | Thèm muốn xỉu! | I want it SO bad! | thay cho "Hạt Gạo muốn…"
+Gạo | thèm | Một miếng thôi. Thiệt đó! | Just one bite. Promise! | hứa rồi ăn hết
+Gạo | thèm | Đổi cái nón lấy nó nha? | Trade you my hat? |
+Gạo | thèm | Nó nhìn tui trước mà! | It looked at me first! |
+Gạo | khoe | Dễ ẹc, coi nè! | Easy. Watch! |
+Gạo | khoe | Nhắm mắt cũng xong! | I could do it eyes closed! | nhắm mắt thiệt
+Gạo | khoe | Vụ này trúng nghề tui nè! | My specialty! Watch! |
+Gạo | khoe | Ba giây. Đếm đi! | Three seconds. Count! | giây thứ hai đã hỏng
+Gạo | khoe | Hồi xưa tui VÔ ĐỊCH đó! | I used to be a CHAMPION! |
+Gạo | khoe | Có tui lo, khỏi sợ! | Relax. I'm here! | cả nhóm lùi lại
+Gạo | thất bại | Tại cái nón đó! | It was the hat! | mỗi tập đổ thừa một thứ khác
+Gạo | thất bại | Gió nó xô tui! | The wind did it! | lá không lay
+Gạo | thất bại | Nãy là làm nháp! | That was just practice! |
+Gạo | thất bại | Tui giả bộ té mà! | I fell on purpose! |
+Gạo | thất bại | Ai để đất ở đây vậy?! | Who put the ground here?! |
+Gạo | thất bại | Khúc này cắt giùm nha! | Cut this part, please! | nhìn thẳng máy quay
+Gạo | hoảng | Má ơi, nó BỰ dữ thần! | Mama, it's HUGE! |
+Gạo | hoảng | Chạy! Hỏi sau! | Run! Ask later! |
+Gạo | hoảng | Chân ơi, chạy đi chớ! | Legs, MOVE! | chân cứng đơ
+Gạo | hoảng | Tui còn nhỏ xíu hà! | I'm just a little grain! |
+Gạo | hoảng | Ai tắt nó giùm cái!! | Somebody turn it OFF!! |
+Gạo | hoảng | Cho tui xuống! XUỐNG! | Put me down! DOWN! |
+Gạo | cãi | Xí trước rồi nha! | I called dibs! |
+Gạo | cãi | Nón tui, luật tui! | My hat, my rules! |
+Gạo | cãi | Hổng phải tui. BÓNG tui đó! | Not me. My SHADOW! |
+Gạo | lật kèo | Nó đứng sau lưng tui hả? | It's behind me, isn't it? |
+Gạo | lật kèo | Hồi nãy tui nói giỡn thôi! | I was only joking! |
+Gạo | lật kèo | Vậy là tui THẮNG hả?! | So… I WON?! |
+Gạo | lật kèo | Đổi ý! Đổi ý liền! | Changed my mind! Right now! |
+Gạo | kết | Coi như chưa ai thấy gì nha! | Nobody saw anything, OK? |
+Gạo | kết | Thắng rồi! Mà thắng gì vậy? | We won! Wait, won what? |
+Gạo | kết | Mai làm lại. Giờ nằm. | Again tomorrow. Now I lie down. |
+Gạo | kết | Té mà vui là lời rồi! | Fell, had fun. Worth it! |
+
+Nếp | mở | Ai lay Nếp đó… | Who's shaking Nếp… |
+Nếp | mở | Trời sáng hồi nào vậy… | When did it get light… |
+Nếp | mở | Ồn ghê hà… | So noisy… | phía sau đang sập nhà
+Nếp | thèm | Phần của Nếp đâu? | Where's Nếp's share? |
+Nếp | thèm | Chừa phần rồi kêu Nếp nha. | Save some, then wake Nếp. |
+Nếp | khoe | Nếp ngủ giỏi nhất xóm. | Best sleeper in the village. |
+Nếp | khoe | Nằm im cũng tới. | Lie still. It comes to you. | đồ ăn rớt trúng miệng
+Nếp | khoe | Nếp tập ngủ từ nhỏ đó. | Trained at napping since birth. |
+Nếp | thất bại | Dính rồi. Kệ đi. | Stuck. Whatever. |
+Nếp | thất bại | Hụt hả? Ngủ tiếp nha. | Missed? Back to sleep. |
+Nếp | hoảng | Cháy hả? Năm phút nữa nha… | Fire? Five more minutes… | chỉ dùng cho nồi hay bánh cháy
+Nếp | hoảng | Ai lấy gối của Nếp rồi… | Someone took Nếp's pillow… | chuyện duy nhất làm Nếp mở mắt
+Nếp | hoảng | Nhà nghiêng, nằm êm hơn. | House is tilting. Comfier. |
+Nếp | cãi | Cãi xong kêu Nếp dậy. | Wake Nếp when you're done. |
+Nếp | cãi | Ừ, ai cũng đúng. Ngủ nha? | Sure, everyone's right. Sleep? |
+Nếp | lật kèo | Nãy giờ có chuyện gì hả? | Did something happen? |
+Nếp | lật kèo | Ngon ghê. Của ai vậy? | Yummy. Whose is it? | đã ăn hết
+Nếp | lật kèo | Nếp có làm gì đâu. | Nếp didn't do anything. | đang ôm hết phần thưởng
+Nếp | kết | Vui ghê. Mai đừng kêu Nếp. | Fun. Don't wake Nếp tomorrow. |
+Nếp | kết | Ngủ một giấc là xong hà. | A nap fixes everything. |
+
+Trâu | mở | Nặng hông? | Am I heavy? | hỏi đứa đang bị đè
+Trâu | mở | Ai đứng trên đầu đó? | Who's on my head? |
+Trâu | mở | Có cỏ hông? | Got grass? |
+Trâu | khoe | Đẩy nhẹ thôi. | Just a little push. | sập cả cảnh
+Trâu | thất bại | Lỡ chân. | Oops. Foot. |
+Trâu | thất bại | Bể rồi hả? | Did it break? |
+Trâu | thất bại | Xin lỗi cái nhà nha. | Sorry, house. |
+Trâu | hoảng | Con… RUỒI! | A… FLY! | to nhất nhóm mà sợ ruồi
+Trâu | hoảng | Khoan… lát rồi sợ. | Hold on… panic later. |
+Trâu | cãi | Ừa. | Yep. |
+Trâu | cãi | Nói xong chưa? | Done talking? |
+Trâu | cãi | Hổng dời. | Not moving. |
+Trâu | lật kèo | À… hiểu rồi. | Ohh… I get it. | sau mọi người ba giây
+Trâu | lật kèo | Ngồi trúng gì êm êm. | I sat on something soft. | thiếu mất một bạn
+Trâu | kết | Về ăn cỏ. | Time for grass. |
+Trâu | kết | Vui. Mà đói. | Fun. But hungry. |
+
+Muối | mở | Cưng ơi, xích ra! | Scoot over, sweetie! |
+Muối | mở | Lạt! Làm lại! | Bland! Do it again! |
+Muối | mở | Chưa thấy ai lấp lánh hả? | Never seen sparkle before? |
+Muối | khoe | Một hạt thôi, hết lạt! | One grain. Bland no more! |
+Muối | thất bại | Đây đang tan… cho đẹp. | I'm melting… gracefully. |
+Muối | thất bại | Ướt chút xíu, có sao đâu! | Just damp. I'm fine! | người còn phân nửa
+Muối | thất bại | Sao tự nhiên cưng cao dữ? | Why'd you get so tall, sweetie? | thiệt ra mình teo lại
+Muối | hoảng | Ai mở vòi nước đó?! | Who turned on the tap?! |
+Muối | hoảng | Đừng khóc gần đây! | Don't cry near me! | nước mắt cũng là nước
+Muối | hoảng | Mây đen! Vô nhà! VÔ NHÀ! | Dark cloud! Inside! INSIDE! |
+Muối | cãi | Nói nghe lạt quá cưng. | That's so bland, sweetie. |
+Muối | cãi | Đây xát vô là khóc đó! | Rub me in, you'll cry! |
+Muối | cãi | Đây hổng thèm nha! | I don't even WANT it! | mắt vẫn nhìn
+Muối | lật kèo | Nồi này đây hổng có nêm! | I didn't season THIS pot! |
+Muối | lật kèo | Rồi giờ ai mới lạt? | So who's bland now? |
+Muối | kết | Chấm điểm: lạt. Mà vui. | Score: bland. But fun. |
+Muối | kết | Đây về hũ nha cưng. | Back to my jar, sweetie. |
+Muối | kết | Nhớ đây thì uống nước vô! | Miss me? Drink water! |
+
+Cà Phê | mở | Pin yếu… khò. | Low battery… zzz. |
+Cà Phê | mở | Dậy rồi dậy rồi dậy rồi! | I'm up I'm up I'm up! | mắt vẫn nhắm
+Cà Phê | mở | Ai bật mặt trời lên vậy? | Who turned on the sun? |
+Cà Phê | khoe | Đắng mà ghiền! | Bitter. You want more. |
+Cà Phê | khoe | Một giọt, tỉnh tới mai! | One drop, up till tomorrow! |
+Cà Phê | khoe | Sạc đầy! ĐI! | Fully charged! GO! |
+Cà Phê | thất bại | Lẹ thiệt, mà lộn hướng! | So fast! Wrong way! |
+Cà Phê | thất bại | Ngủ quên khúc nào rồi? | Which part did I sleep through? |
+Cà Phê | thất bại | Hết pin… lựa lúc ghê. | Battery dead. Great timing. |
+Cà Phê | hoảng | Lẹ quá! Thắng đâu?! | Too fast! Where's the brake?! | "thắng" là cái phanh: phải vẽ thấy
+Cà Phê | hoảng | Còn một phần trăm!! | One percent left!! |
+Cà Phê | cãi | Nói lẹ lên, nguội hết! | Faster, it's getting cold! |
+Cà Phê | cãi | Nói từ từ… buồn ngủ. | Slower… I'm sleepy. |
+Cà Phê | lật kèo | Nãy giờ là MƠ hả? | Was that all a DREAM? |
+Cà Phê | lật kèo | Ai đổ SỮA vô đây?! | Who added MILK?! | tự nhiên đổi màu, hiền lại
+Cà Phê | kết | Xong. Khò. | Done. Zzz. |
+Cà Phê | kết | Cắm sạc giùm cái… | Plug me in, please… |
+
+Giọt Mưa | mở | Tới rồi nè! Đi liền nha! | I'm here! Gotta go! |
+Giọt Mưa | mở | Rớt trúng ai vậy ta? | Who did I land on? |
+Giọt Mưa | mở | Dưới đó êm hông? | Is it soft down there? | đang rơi
+Giọt Mưa | khoe | Rớt vầy mới đẹp nè! | Now THAT'S a fall! |
+Giọt Mưa | thất bại | Lộn mái nhà rồi! | Wrong roof! |
+Giọt Mưa | thất bại | Bẹp rồi… mà còn tròn! | Splat… still round! |
+Giọt Mưa | thất bại | Mình thành hai đứa rồi nè! | Now there's two of me! | hai giọt cùng nói
+Giọt Mưa | hoảng | Đừng lau mình! ĐỪNG LAU! | Don't wipe me! DON'T! |
+Giọt Mưa | hoảng | Nắng lên! Mình bay mất! | Sun's out! There I go! |
+Giọt Mưa | cãi | Mình hỏi thôi mà! | I was only asking! |
+Giọt Mưa | lật kèo | Hồi sáng mình ở đây rồi! | I was here this morning! | đi hết một vòng
+Giọt Mưa | lật kèo | Mình ở trong LY hả?! | I'm in a GLASS?! |
+Giọt Mưa | kết | Thôi mình bốc hơi nha! | Well, time to evaporate! |
+Giọt Mưa | kết | Mưa sau gặp nha! | See you next rain! |
+
+# CÂU HỎI CUỐI: đừng lúc nào cũng "Bạn … A hay B?". Đổi KIỂU hỏi, để nhân vật hỏi. Có tập khỏi hỏi.
+chung | hỏi | Đếm coi té mấy lần? | How many falls? Count! | kiểu tìm trong hình, phải xem lại mới trả lời được
+chung | hỏi | Cái nón rớt mấy lần? | How many times did the hat fall? | kiểu tìm trong hình
+chung | hỏi | Ai thấy Nếp dậy lúc nào hông? | Did anyone see Nếp wake up? | kiểu tìm trong hình
+chung | hỏi | Đặt tên cho nó giùm đi! | Name it for me! | kiểu nhờ, hợp tập có vật lạ
+chung | hỏi | Chỉ tui trốn đâu đi! | Tell me where to hide! | kiểu nhờ, Gạo nói lúc đang bị rượt
+chung | hỏi | Lỗi ai? Kêu tên coi! | Whose fault? Say the name! | kiểu phân xử
+chung | hỏi | Má thấy, má la sao? | What would your mom say? | kiểu nhà ai cũng có
+chung | hỏi | Chỗ mình kêu nó là gì? | What do you call this at home? | kiểu tiếng địa phương, hợp người xem nhiều nước
+chung | hỏi | Phe Trâu đâu? Lên tiếng! | Team Buffalo, speak up! | kiểu chọn phe mà không đưa hai lựa chọn
+
+# LỜI MỜI: đừng lúc nào cũng "Theo dõi để xem tập sau!". Nhân vật mời bằng việc của tập; hoặc vẽ chữ lên đồ vật; có tập khỏi mời (để trong mô tả).
+chung | mời | Mai coi tiếp, đừng đi lạc! | More tomorrow. Don't get lost! |
+chung | mời | Đi chung hông? Mai đi liền! | Coming? We leave tomorrow! | tập sau là chuyến đi
+chung | mời | Ai ở lại dọn với tui? | Who's staying to clean up? | cảnh cuối tan hoang
+chung | mời | Còn chỗ nè, vô ngồi! | There's room. Sit with us! | chừa một chỗ trống trong khung
+chung | mời | Vô xóm chơi hoài nha! | Come hang out anytime! |
+chung | mời | Bấm một cái cho Nếp ngủ! | One tap and Nếp can sleep! |
+
+# CÂU CHỐT: đừng lúc nào cũng "muốn A… ai ngờ B" hay "không biết A… mà B".
+chung | kết | Đầu xuôi, nón ngược! | Head first, hat backwards! | nhái "đầu xuôi đuôi lọt"
+chung | kết | Chậm mà chắc… chắc chưa tới! | Slow and steady… steadily late! | nhái "chậm mà chắc", hợp Trâu
+chung | kết | Một người làm, cả nhóm nằm! | One worked. We all lay down! |
+chung | kết | Kế hoạch hay. Kết quả bay. | Great plan. It flew away. |
+chung | kết | Đông thì vui, mà chật! | The more, the squishier! |
+chung | kết | Ăn trước, tính sau, đau liền! | Eat first, think later, hurt now! |
+
+# CHỮ MỞ và CHỮ ĐỔI THỜI GIAN
+chung | mở | Ba giây nữa là có chuyện. | Trouble in three seconds. |
+chung | mở | Hồi sáng nó còn nhỏ xíu. | It was tiny this morning. | vật khổng lồ đang ở ngay sau
+chung | mở | Dòm góc bên trái kìa. | Look at the left corner. | chuyện lạ xảy ra ở góc đó
+chung | chuyển | Ba cục u sau… | Three bumps later… | thay "Sáng hôm sau…"
+chung | chuyển | Trăng lên. Còn kẹt. | Moonrise. Still stuck. |
+chung | chuyển | Nếp trở mình một cái… | Nếp rolled over once… | đếm giờ bằng giấc ngủ của Nếp
+
+# CHỮ BẬT: thay bớt BẸP, BOING, TÕM. Kiểu nói miền Tây, dùng thưa.
+chung | bật | CÁI RỘT! | ZIP! | nhanh, lọt qua
+chung | bật | CÁI ẠCH! | FLOP! | ngã ngồi
+chung | bật | XÉM CHÚT! | SO CLOSE! | hụt trong gang tấc
+chung | bật | TÙM LUM! | CHAOS! | mỗi đứa văng một hướng
+chung | bật | TANH BÀNH! | WRECKED! | hỏng hết, dùng cho cú lớn nhất
+chung | bật | XỤI LƠ… | WILTED… | dùng cho lá, bột, bong bóng; đừng cho nhân vật
+chung | bật | QUÍU CHÂN! | JELLY LEGS! | chân cứng đơ vì sợ
+chung | bật | HẾT HỒN! | YIKES! | giật mình

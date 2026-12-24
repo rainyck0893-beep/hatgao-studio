@@ -134,10 +134,17 @@ try:
         hong = os.path.join(td, 'hong.kb'); open(hong, 'w', encoding='utf-8').write('tap: 1\ndai: 5\n---\n0 | MOC | Gạo | nhà | A | | | den=abc\n'); r_ = goi_('cham', hong)
         assert r_.stderr.startswith('Lỗi:'), r_.stderr[-200:]
         mau_ = os.path.join(td, 'mau.kb'); open(mau_, 'w', encoding='utf-8').write(goi_('mau').stdout); assert '/100' in goi_('cham', mau_).stdout
+        # lời thoại: bắt câu cũ, khuôn cũ, giọng thu phát lại; cho qua câu mới; cố ý lặp chỉ được một chỗ
+        lt_ = lambda *cau_: (open(mau_, 'w', encoding='utf-8').write('tap: 99\ndai: 30\n---\n' + '\n'.join(f'{i} | HAU | Gạo | x | {a} | {b} | VÌ VẬY | {c}' for i, (a, b, c) in enumerate(cau_))), goi_('loi_thoai', mau_))[1]
+        r_ = lt_(('Ủa, cái gì vậy?', '', ''), ('Theo dõi để coi tiếp nha!', 'cm_a_a_a', '')); assert r_.returncode == 1 and r_.stdout.count('⛔') == 3 and '0% câu mới' in r_.stdout, r_.stdout[-600:]
+        r_ = lt_(('Ai để đất ở đây vậy?!', '', ''), ('Xin lỗi cái nhà nha.', '', '')); assert r_.returncode == 0 and '100% câu mới' in r_.stdout and '⛔' not in r_.stdout, r_.stdout[-600:]
+        r_ = lt_(('Ủa, cái gì vậy?', '', 'co_y=lật nghĩa'), ('Ngộ ghê ta', '', '')); assert r_.returncode == 0 and 'cố ý' in r_.stdout, r_.stdout[-600:]
+    r_ = goi_('loi_thoai'); assert r_.returncode == 0 and '| TUA LẠI… |' in r_.stdout and 'cm_a_a_a' in r_.stdout, r_.stderr[-200:]
+    r_ = goi_('goi_y', 'Trâu', 'hoang'); assert r_.returncode == 0 and 'câu chưa dùng' in r_.stdout and goi_('goi_y', 'Ma').stderr.startswith('Lỗi:'), r_.stderr[-200:]
     for f_ in (lambda c: V.bot(c, 540, 1500, 500, 500, 'non', 'lu', .5), lambda c: V.nha(c, 540, 1500, 700, 800, 1, 1, 1, 1), lambda c: V.nha(c, 540, 1500, 700, 800, do=.6, mai=.4), lambda c: V.banh(c, 540, 1500, 700, 800, .6),
                lambda c: V.hu_men(c, 540, 900, 300), lambda c: V.lu(c, 540, 1500, 400), lambda c: V.thau(c, 540, 1500, 400), lambda c: V.vach_nam(c, 540, 1500, 700, 800), lambda c: V.vun(c, 540, 1500, 400), lambda c: V.khoi(c, 540, 1500, .3), lambda c: V.nha_xa(c, 540, 1500, 600, 780), lambda c: V.ket_cua(c, 540, 1500, 1000, 1180, lot=.4)):
         sf_ = cairo.ImageSurface(cairo.FORMAT_ARGB32, 1080, 1920); f_(cairo.Context(sf_)); assert np.frombuffer(sf_.get_data(), np.uint8).any(), 'hàm vẽ ra khung trống'
-    print(f'  OK  chấm kịch bản {diem_}, file hỏng báo lỗi gọn, 12 hàm vẽ Tập 12')
+    print(f'  OK  chấm kịch bản {diem_}, file hỏng báo lỗi gọn, lời thoại lặp bị bắt, 12 hàm vẽ Tập 12')
 except Exception as e:
     loi.append(f'kịch bản: {e}')
     print(f'  LỖI kịch bản: {e}')

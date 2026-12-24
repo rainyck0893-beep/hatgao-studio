@@ -1,0 +1,24 @@
+# CHỈ CHỮ, lấy từ ep03_chonoi.py (Hộp thư mã dòng 13): dùng để đếm câu lặp (lệnh loi_thoai), KHÔNG dùng để chấm truyện.
+tap: 3
+ten: Hạt Gạo đi chợ nổi
+dai: 30
+---
+0 | MOC | Gạo | | Ủa… sao khách đòi mua mình vậy nè?! / HẢ?! |
+2.5 | TUA | | | Khoan! Tua lại sáng nay… / TUA LẠI |
+4 | CANH | | | Sáng sớm, Hạt Gạo rủ Hạt Nếp chèo xuồng đi chợ nổi! |
+4.75 | CANH | | | CHỢ NỔI! |
+6.45 | PHAN | Gạo | | Ơ! Cây gì cao, treo đầy trái cây vậy ta? |
+8 | MUON | | | Cây bẹo treo hàng mẫu… Hạt Gạo tò mò leo lên coi! |
+9 | THU1 | Gạo | | NHẢY! |
+11 | THU2 | Gạo | | LEO NÈ! |
+14 | PHAN | Gạo | | Trên cao ngắm chợ nổi… đã con mắt luôn! |
+14.5 | PHAN | Gạo | | ĐẸP QUÁ! |
+18 | LAT | | | Treo gì bán nấy… khách tưởng ghe này bán Hạt Gạo! |
+18.35 | LAT | Khách | | LẤY 1 KÝ! |
+19.25 | PHAN | Gạo | | HẢ?! |
+20.4 | PHAN | Nếp | | KHÔNG BÁN! |
+21.3 | HAU | | | Hạt Gạo tuột xuống nhanh như chớp! |
+24 | CHOT | Gạo | | Thôi… chèo về nhà cho chắc ăn! |
+24.3 | HAU | | | CHẠY LẸ! |
+27.05 | HOI | | | Bạn từng đi chợ nổi chưa? / Theo dõi để xem tập sau! |
+27.5 | DUOI | | | HA HA! |
