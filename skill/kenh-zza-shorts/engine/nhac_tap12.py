@@ -123,7 +123,9 @@ C3 = {'F': (41, (69, 72, 77)), 'C7': (36, (67, 70, 76)), 'F7': (41, (69, 72, 75)
 A3 = [(0, 77, .4), (.5, 80, .2), (.75, 81, .25), (1, 84, .4), (1.5, 89, .8), (4, 76, .4), (4.5, 78, .2), (4.75, 79, .25), (5, 82, .4), (5.5, 88, .8),
       (8, 77, .4), (8.5, 80, .2), (8.75, 81, .25), (9, 84, .4), (9.5, 87, .8), (10.5, 86, .4), (11, 82, .4), (11.5, 80, .4), (12, 81, .4), (12.5, 84, .4), (13, 79, .4), (13.5, 76, .4), (14, 77, .8)]
 B3 = [(None, 1), (62, .5), (65, .5), (69, 1), (67, .5), (65, .5), (67, 1), (62, 1), (59, 1.5), (None, .5), (None, 1), (64, .5), (67, .5), (70, 1), (69, .5), (67, .5), (69, 1.5), (65, 1), (None, 1.5)]
-def bai3(bo_cuc=('A', 'B', 'A2', 'K')):
+def bai3(bo_cuc=('A', 'B', 'A2', 'K'), ro=False):
+    """ro=True (24/12): bè chính vào kênh 'giai' để phoi_cuoi giữ nổi trên phần đệm, kèn là dàn 'ken_that'."""
+    GI, KEN = ('giai', 'ken_that') if ro else ('nhac', 'ken')
     N.lam_moi(123); P = PHACH[3]; dai = dict(A=16, B=16, A2=16, K=8); m = N.Ban(sum(dai[q] for q in bo_cuc) * P + .02); L = _luoi(P, .54); T0 = 0.0; moc = []
     g = lambda b: L(b, T0)
     def tu(b0, hoa, a=1.0):
@@ -138,8 +140,8 @@ def bai3(bo_cuc=('A', 'B', 'A2', 'K')):
             if day_: [m.them('trong', N.kick2(.7), g(b0 + 4 * i + b), .40 * a) for b in (0, 2)]; [m.them('trong', N.chat2(b == 3.5, .6), g(b0 + 4 * i + b), .13 * a, .35) for b in (.5, 1.5, 2.5, 3.5)]
     def do_(cau, a=.36, cao=0, hai=False):
         for b, n, d in cau:
-            m.them('nhac', N.dan_do(n + cao, .7 if d > .3 else .15, .75), g(b) + lech(.002), a, -.05, .18)
-            if hai: m.them('nhac', N.moc2(n - 12, .4, .8, .7), g(b), .22, .25, .15); m.them('nhac', N.dong([(n - 12, max(.1, d * P))], 'ken', .6), g(b), .15, .35, .2)
+            m.them(GI, N.dan_do(n + cao, .7 if d > .3 else .15, .75), g(b) + lech(.002), a, -.05, .18)
+            if hai: m.them(GI, N.moc2(n - 12, .4, .8, .7), g(b), .22, .25, .15); m.them(GI, N.dong([(n - 12, max(.1, d * P))], KEN, .6), g(b), .15, .35, .2)
     def toe(b, a=.5): m.them('trong', A2.l_toe(), g(b), a, .4, .15)
     def keng(b, a=.34, cao=1.0): m.them('trong', A2.l_keng(cao), g(b), a, -.4, .2)
     HA = ('F', 'C7', 'F7/Bb7', 'C7/F')
@@ -150,7 +152,7 @@ def bai3(bo_cuc=('A', 'B', 'A2', 'K')):
                 for b in (1, 3, 5, 7, 9, 11, 13): m.them('trong', N.vo2(5, .6), g(b), .20, 0, .2)
                 m.them('trong', N.chat2(True, .9), g(0), .30, .2, .3); toe(10.5 + 4, .38)
         elif q == 'B':
-            tu(0, ('Dm', 'G7', 'C7', 'F'), .8); go(0, 4, .55, False); c = [(n, d * P) for n, d in B3]; m.them('nhac', N.dong(c, 'ken', .65, .35), g(0), .30, .1, .28)
+            tu(0, ('Dm', 'G7', 'C7', 'F'), .8); go(0, 4, .55, False); c = [(n, d * P) for n, d in B3]; m.them(GI, N.dong(c, KEN, .65, .35), g(0), .17 if ro else .30, .1, .28)
             for b, n in ((3.5, 86), (6.5, 83), (7, 86), (11.5, 88), (14, 84), (14.5, 86), (15, 87), (15.5, 88)): m.them('nhac', N.dan_do(n, .6, .55), g(b), .20, -.35, .3)
             keng(7.5, .26, 1.12)
         else:

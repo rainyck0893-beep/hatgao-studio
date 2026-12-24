@@ -19,6 +19,15 @@ try:
 except Exception:
     print('Không nạp được core.py'); traceback.print_exc(); sys.exit(1)
 
+import anh_sang as _AS, nang_cap as _NC
+_goc = (dict(_NC.HINH), _AS.MEP_LIEN, _NC.VIEN_MIENG)
+
+
+def _tra_ve():
+    """Tập mới (từ Tập 12) bật bộ hình mới ngay lúc nạp file: trả về mặc định để không ảnh hưởng tập khác và các kiểm tra sau."""
+    _NC.HINH.clear(); _NC.HINH.update(_goc[0]); _AS.MEP_LIEN, _NC.VIEN_MIENG = _goc[1:]
+
+
 for f in sorted(glob.glob(os.path.join(ENGINE, 'ep*.py'))):
     ten = os.path.splitext(os.path.basename(f))[0]
     try:
@@ -33,6 +42,7 @@ for f in sorted(glob.glob(os.path.join(ENGINE, 'ep*.py'))):
         loi.append(f'{ten}: {e}')
         print(f'  LỖI {ten}: {e}')
         traceback.print_exc()
+    _tra_ve()
 
 with tempfile.TemporaryDirectory() as td:
     wav = os.path.join(td, 'nhac.wav')
@@ -468,6 +478,46 @@ try:
 except Exception as e:
     loi.append(f'cach_quay: {e}')
     print(f'  LỖI cach_quay: {e}')
+    traceback.print_exc()
+
+# Xưởng 24/12 (SKILL.md 3p): bàn tay có ngón, nền rõ, tiền cảnh, giữ dáng sống, không gian, giai điệu nổi, kèn và đàn xếp thật hơn. Mặc định TẮT thì y như cũ.
+try:
+    import numpy as np, nang_cap as NC, dieu_nhay as DN, boi_canh as BC_, nhac_nhay as NN, am_thanh2 as A2, do_ve_tap12 as V12
+    hinh_cu = dict(NC.HINH); NC.bat_hinh_moi((.5, -.85)); p_ = DN.P(tay=((-50, 20), (52, -26)))
+    ve_ = lambda p=p_: _ve(lambda c: (DN.ve(c, 'gao', 330, 1500, 300, p, 'vui', (0, 0), 0, ('non',), .4), DN.ve(c, 'nep', 760, 1500, 260, DN.P(), 'to_mo', (0, 0), 0, ('khan',), .4)))
+    cu_ = ve_(); NC.bat_ban_tay(); moi_ = ve_(); an_ = ve_(dict(p_, bt=('an', 'an'))); NC.bat_ban_tay(False, False); lai_ = ve_()
+    assert np.array_equal(cu_, lai_), 'tắt bat_ban_tay phải trả lại đúng hình cũ'
+    assert not np.array_equal(cu_, moi_) and not np.array_equal(moi_, an_), 'bat_ban_tay không đổi gì, hoặc bt="an" không giấu tay'
+    for kieu_ in NC.TAY: assert (_ve(lambda c: NC.ban_tay(c, 500, 900, 60, .4, kieu_)) > 0).sum() > 5000, kieu_
+    NC.HINH.clear(); NC.HINH.update(hinh_cu)
+    d0_, d1_ = DN.song(p_, 1.0), DN.song(p_, 1.4); assert d0_['tay'] != d1_['tay'] and abs(d0_['sq'] - 1) < .05 and p_['tay'][0] == (-50, 20), 'song phải nhích nhẹ và không sửa dáng gốc'
+    assert DN.song(p_, 1.0, giat=.08) != d0_ and DN.song(p_, 1.0, giat=5) == d0_
+    anh_ = np.full((1920, 1080, 3), 128, np.uint8); cam_ = dict(zoom=1.1, tam_zoom=(540, 1150), may_x=20, rung=(0, 0)); goc_ = anh_.copy()
+    for kieu_ in ('co_hoa', 'co_chieu', 'lua', 'khan_gia'):
+        x_ = BC_.tien_canh(anh_, cam_, .7, kieu_, cao=200); assert x_.shape == anh_.shape and np.array_equal(anh_, goc_) and np.array_equal(x_[:1300], anh_[:1300]) and (x_[1800:] != 128).mean() > .5, kieu_
+    assert not np.array_equal(BC_.tien_canh(anh_, cam_, .7, 'khan_gia', cao=250), BC_.tien_canh(anh_, cam_, .7, 'khan_gia', cao=250, nhay=1.0)), 'khán giả phải nhảy khi nhay=1'
+    sang_ = [(BC_.lay('vuon_xoai', hinh_moi=True, **o_).ve(1.0, **BC_.giu_khung(BC_.may(1.0, [(0, (540, 1300), (540, 1200), 1.0)]), []))[450:1250] > 205).all(axis=2).mean() for o_ in ({}, dict(nen_ro=True))]
+    assert sang_[1] < sang_[0] * .6, f'nền rõ phải bớt cháy trắng: {sang_}'
+    for k_ in ('vuon', 'ruong', 'bien', 'bep', 'san_khau', 'dem'): x_ = A2.canh(k_, 2.0); assert x_.shape == (2, 88200) and np.isfinite(x_).all() and .03 < np.sqrt((x_ ** 2).mean()) < .05 and np.array_equal(x_, A2.canh(k_, 2.0)), k_
+    try: A2.canh('sao_hoa', 1.0); raise AssertionError('không gian lạ phải báo lỗi')
+    except ValueError: pass
+    NN.lam_moi(7)
+    for k_ in ('ken_that', 'tram_bong'): x_ = NN.dong([(60, .3), (None, .1), (67, .5)], k_, tru=4); assert x_.shape[0] == 2 and np.isfinite(x_).all() and .5 < np.abs(x_).max() <= 1.01, k_
+    x_ = NN.xep((60, 64), .4, that=True); assert x_.shape == (2, int(.4 * NN.SR)) and np.isfinite(x_).all()
+    def bai_(kenh):
+        NN.lam_moi(8); m_ = NN.Ban(4.0)
+        for i_ in range(8):
+            if i_ < 6: m_.them(kenh, NN.moc2(76 + i_, .45, .8), .5 * i_, .3); [m_.them('nhac', NN.day2(n_, .45, .8), .5 * i_, .35) for n_ in (60, 64, 67, 72)]
+        return m_
+    c_, d_ = NN.phoi_cuoi(bai_('nhac')), NN.phoi_cuoi(bai_('nhac')); assert np.array_equal(c_, d_), 'phoi_cuoi phải lặp lại được'
+    m_ = bai_('giai'); g_ = NN.phoi_cuoi(m_); h_ = NN.phoi_cuoi(bai_('giai'), giai_noi=-40); assert not np.array_equal(g_, h_), 'giai_noi không có tác dụng'
+    import trend_rieng as TR_; m_ = bai_('giai'); TR_.lo_im(m_, 1.0, .25); assert np.abs(m_.k['giai'][:, int(1.05 * NN.SR):int(2.2 * NN.SR)]).max() < 1e-9, 'lo_im phải tắt cả kênh giai điệu'
+    assert DN.tron(DN.P(), dict(DN.P(), bt=('nam', None)), 1.0)['bt'] == ('nam', None) and 'bt' not in DN.tron(dict(DN.P(), bt=('nam', None)), DN.P(), 1.0)
+    r_ = lambda x: 20 * np.log10(np.sqrt((x[:, int(3.6 * NN.SR):] ** 2).mean()) + 1e-9); k_ = NN.phoi_cuoi(bai_('nhac'), canh='vuon'); assert r_(k_) > r_(c_) + 6, f'lúc nhạc tắt phải nghe được không gian: {r_(k_):.1f} so với {r_(c_):.1f}'
+    print(f'  OK  Xưởng 24/12: bàn tay (tắt thì y cũ), {len(NC.TAY)} dáng tay, 4 tiền cảnh, nền rõ (cháy trắng {sang_[0]:.0%} còn {sang_[1]:.0%}), 6 không gian, giai điệu nổi, kèn, đàn xếp')
+except Exception as e:
+    loi.append(f'Xưởng 24/12: {e}')
+    print(f'  LỖI Xưởng 24/12: {e}')
     traceback.print_exc()
 
 # Kho công khai: không được có file tiếng (giọng anh Minh giữ lại, 23/12)

@@ -198,7 +198,7 @@ def com_nv(c, x, y, p, bc='vui', look=(0, 0), chop=0.0, t=0.0, tay=(0, 0), rot=0
     if co_chan > 0:
         for i, sd in enumerate((-1, 1)):
             fx, fy = sd * 74 * p + sd * 6, (y - h - cy) - chan[i]
-            _chi(c, sd * 62 * p, 150 * p * sq, fx, fy - 8, sd * 5, day=13 * max(.5, p)); _el(c, fx + sd * 8, fy - 6, 24 * max(.5, p), 13 * max(.5, p)); c.set_source_rgba(*INK); c.fill()
+            _chi(c, sd * 62 * p, 150 * p * sq, fx, fy - 8, sd * 5, day=13 * max(.5, p), tay='tron'); _el(c, fx + sd * 8, fy - 6, 24 * max(.5, p), 13 * max(.5, p)); c.set_source_rgba(*INK); c.fill()
     if lac: c.transform(cairo.Matrix(1, 0, lac, 1, 0, 0))
     gao_com(c, 0, 0, p, bc, look, chop, t, tay, non, sq)
     if muoi_ > 0:

@@ -9,10 +9,11 @@ import nhac_nhay as N, am_thanh2 as A2, nhac_tap12 as T12
 IM = ((1.25, 2.0, 0.0), (13.5, 14.5, 0.0), (16.25, 17.0, 0.0), (25.75, 27.0, .3)); DINH = (14.5, 17.0)      # (từ, đến, còn lại); DINH: hai cú lớn
 
 
-def ban(im=IM):
-    A2.RL = np.random.default_rng(1203); m, _ = T12.bai3(('K', 'A', 'B', 'A2', 'K')); t = np.arange(m.n) / N.SR; g = np.ones(m.n)
+def ban(im=IM, ro=False):
+    A2.RL = np.random.default_rng(1203); m, _ = T12.bai3(('K', 'A', 'B', 'A2', 'K'), **(dict(ro=True) if ro else {})); t = np.arange(m.n) / N.SR; g = np.ones(m.n)
     for a, b, con in im: g = np.minimum(g, np.interp(t, [a - .03, a, b - .01, b], [1, con, con, 1]))
-    for q in ('trong', 'bass', 'nhac'): m.k[q] *= g
+    for q in ('trong', 'bass', 'nhac', 'giai'):
+        if q in m.k: m.k[q] *= g
     m.gui *= g; return m
 
 

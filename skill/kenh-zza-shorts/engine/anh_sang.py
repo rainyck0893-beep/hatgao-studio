@@ -309,6 +309,8 @@ def _ban_do_la(co=1.0, seed=3):
 BANG_MAU = {
     'binh_minh': dict(dinh='#86b2dc', giua='#f2cdb8', chan='#fde3bd', nang='#fff3d2', may_sang='#ffd7c2', may_toi='#d49fb0'),
     'trua':      dict(dinh='#7fb2e0', giua='#bcd9ee', chan='#e9f2f4', nang='#fffbe8', may_sang='#ffffff', may_toi='#c9d6e6'),
+    'trua_xanh': dict(dinh='#3f8fd6', giua='#79bdec', chan='#bfe3ee', nang='#fff6d2', may_sang='#ffffff', may_toi='#a9c3e0', quang=.62),      # trời trong, chân trời vẫn còn màu (Xưởng 24/12)
+    'chieu_tim': dict(dinh='#5a63b4', giua='#d9859a', chan='#f7b27c', nang='#ffd98f', may_sang='#ffb08e', may_toi='#7d5b96', quang=.75),
     'hoang_hon': dict(dinh='#6f7fb5', giua='#e8a58a', chan='#ffcf8f', nang='#ffe3a0', may_sang='#f7a98a', may_toi='#8f6f95'),
 }
 
@@ -328,7 +330,7 @@ def troi(mat_troi=(760, 640), chan_troi=820, bang_mau='binh_minh', may=True, see
     yy, xx = np.mgrid[0:H, 0:WW].astype(np.float32)
     d = np.sqrt((xx - sx) ** 2 + ((yy - sy) * 1.25) ** 2)
     nang = _hex(m['nang'])
-    quang = (np.exp(-d / 520.0) * 0.75 + np.exp(-d / 140.0) * 0.6)[..., None]
+    quang = (np.exp(-d / 520.0) * 0.75 * m.get('quang', 1.0) + np.exp(-d / 140.0) * 0.6)[..., None]
     img = img + (nang - img) * np.clip(quang, 0, 1)
     if may:
         q = 4; h4, w4 = H // q, WW // q

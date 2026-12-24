@@ -17,7 +17,7 @@ import numpy as np
 import cairocffi as cairo
 import dieu_nhay as D
 from core import rgb, rrect, ease, lerp, ghi_hop_chu, W, H
-from nang_cap import INK, _el, HINH
+from nang_cap import INK, _el, HINH, ban_tay as _ban_tay_nc
 
 FONT = 'Montserrat'
 NHAN_VAT = ('gao', 'nep', 'caphe', 'muoi')      # có hai tay hai bên thân; trâu, vịt, gà… thì tay không đặt đúng chỗ
@@ -47,6 +47,7 @@ def tru_tui(b, kieu='khoe'):
         v = b - 3; k = _bat(v / (.30 if not x else .7), 3.0 if not x else 0); p = D.tron(truoc, q[3], k)
         if not x: p['ndy'] -= 20 * math.sin(math.pi * kep(v / .55)); p['h'] = 16 * math.sin(math.pi * kep(v / .45))          # nón bật lên rồi rơi đúng chỗ
         else: p['ndy'] += 3 * kep(v / .8); p['sq'] -= .04 * kep((v - .4) / .8)                                                # xì hơi từ từ
+    p['bt'] = (('an', None), (None, 'an'), ('an', 'an'), ('an', 'an'))[n]      # bộ bàn tay có ngón: tay nào tay_chi() sẽ vẽ thì D.ve bỏ qua
     return p
 
 
@@ -85,7 +86,8 @@ def tay_chi(c, loai, x, y, s, p, b, kieu='khoe', co=8.6):
             if kieu == 'xiu': a += .30 * -sd
         elif n == 2: a = -math.pi / 2 - .5 * sd                    # nắm vành nón
         else: mx, my = D.diem(loai, x, y, s, p, (0, -2)); a = math.atan2(my - hy, mx - hx)      # hai tay chỉ vào mặt
-        ban_tay(c, hx, hy, r, a, 'chi' if n != 2 else 'xoe', nguoc=n != 2 and math.cos(a) < 0)
+        if HINH['tay']: _ban_tay_nc(c, hx, hy, r * .60, a, 'chi' if n != 2 else 'cam', lat=math.cos(a) < 0 if n != 2 else sd < 0)      # bộ bàn tay có ngón (3p)
+        else: ban_tay(c, hx, hy, r, a, 'chi' if n != 2 else 'xoe', nguoc=n != 2 and math.cos(a) < 0)
 
 
 # ------------------------------------------------------------------ chữ
@@ -219,11 +221,12 @@ def nhac_tru_tui(m, t0, PH, kieu='khoe', giong=True, a=1.0, dut=False):
     if giong: m.them('giong', tieng_tui(79 + G if not x else 72 + G, .34 if not x else .55), g(3) - .02, .95 * a, 0, .18)
 
 
-def lo_im(m, t0, PH, tu=3.35, den=5.0, con=0.0, kenh=('trong', 'bass', 'nhac')):
+def lo_im(m, t0, PH, tu=3.35, den=5.0, con=0.0, kenh=('trong', 'bass', 'nhac', 'giai')):
     """Khoét lỗ im trong nhạc nền đã phối (gọi TRƯỚC khi thêm nhac_tru_tui): cả nhạc nền nhường hẳn 4 phách của câu và phách im."""
     import nhac_nhay as N
     t = np.arange(m.n) / N.SR; g = np.interp(t, [t0 - .02, t0, t0 + den * PH - .01, t0 + den * PH], [1, con, con, 1])
-    for q in kenh: m.k[q] *= g
+    for q in kenh:
+        if q in m.k: m.k[q] *= g
     m.gui *= g
 
 

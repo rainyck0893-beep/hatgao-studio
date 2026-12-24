@@ -8,7 +8,7 @@ Trâu ở đây là bản ĐỨNG HAI CHÂN nhìn thẳng: giữ đầu, sừng,
 import math
 import cairocffi as cairo
 from core import rgb, ease, lerp, rrect
-from nang_cap import INK, _el, _chi, _than_gao, mat2, non_la, khoi, HINH
+from nang_cap import INK, _el, _chi, _than_gao, mat2, non_la, khoi, HINH, kieu_tay, _lw, TAY_MAU, TAY_VIEN
 
 # vai: chỗ vai, hông; cao: tâm thân → bàn chân; tay/chan: độ dài chi; day: nét; dinh: đỉnh đầu; tran: (y trán, nửa rộng); mat: (y mắt, ex); co: y cổ
 import nang_cap; nang_cap.BIEU_CAM.setdefault('lo', (1.0, .78, 'lo', 'meo', 1.06))          # lo lắng: mắt mở to, mày chau, miệng méo
@@ -46,10 +46,22 @@ def theo_da(ham, t, manh=1.0):
         return nho[k]
     hx = lo_xo(lambda q: g(q)[0], t, 2.6, .20); hy = lo_xo(lambda q: g(q)[1], t, 3.0, .24); K = lambda v, m: m * math.tanh(v / m)
     p['nrot'] = p['nrot'] + K(hx * .0034 * manh, .30); p['ndy'] = p['ndy'] + K(min(0, hy) * .16 * manh, 26); p['khan'] = p.get('khan', 0) + K((-hy * .010 - hx * .006) * manh, .9); return p
+def song(p, t, hat=0, manh=1.0, giat=None):
+    """Giữ dáng mà vẫn SỐNG (Xưởng 24/12): thở, đảo trọng tâm, nón trễ theo, tay nhích, nghiêng đầu mỗi khoảng 1,3 giây. Dùng cho mọi đoạn đứng trên 0,6 giây, nhất là
+    cận mặt: p = D.song(p, T, hat=0). hat khác nhau cho từng bạn để không thở đều như nhau. Chuyển động nhỏ, không thay cho động tác.
+    giat: số giây kể từ lúc ĐỔI NÉT MẶT (T - t_doi): cả thân rướn lên, tay và nón giật theo rồi lắng. Một nét mặt đừng giữ quá 1,3 giây."""
+    p = dict(p); w = 2 * math.pi; a = hat * 1.7; th = math.sin(w * .55 * t + a); n = (t + hat * .43) / 1.3; i = math.floor(n); u = ease(min(1, (n - i) / .22)); g = lambda j: math.sin((j + hat * 7) * 12.9898) * 1.0
+    ngh = g(i - 1) + (g(i) - g(i - 1)) * u; p['sq'] = p['sq'] * (1 + .017 * th * manh); p['rot'] += .034 * ngh * manh; p['dx'] += 2.4 * ngh * manh; p['nrot'] += (-.030 * (g(i) - g(i - 1)) * math.sin(math.pi * min(1, (n - i) / .5)) + .010 * math.sin(w * .55 * (t - .11) + a)) * manh; p['ndy'] += -1.6 * math.sin(w * .55 * (t - .11) + a) * manh
+    h = lambda q: g(i - 1 + q * 3) + (g(i + q * 3) - g(i - 1 + q * 3)) * ease(min(1, max(0, (n - i - .10 - .12 * q) / .3)))                   # hai tay đổi chỗ lệch nhau, trễ hơn đầu
+    p['tay'] = tuple((x + (1.6 * math.sin(w * .55 * t + a + q) + 2.6 * h(q)) * manh, y + (2.3 * math.sin(w * .55 * (t - .08) + a + q * .6) + 5.5 * h(q)) * manh) for q, (x, y) in enumerate(p['tay']))
+    if giat is not None and 0 <= giat < 1.2:
+        k = math.exp(-giat * 5.5) * math.cos(giat * 15) * min(1, giat / .05); p['sq'] *= 1 + .13 * k * manh; p['dy'] -= 7 * k * manh; p['ndy'] -= 13 * math.exp(-giat * 4.5) * math.sin(min(math.pi, giat * 11)) * manh; p['tay'] = tuple((x * (1 + .10 * k), y - 13 * k * manh) for x, y in p['tay'])
+    return p
 def tron(p, q, k):
     """Hoà hai tư thế (k: 0 → p, 1 → q)."""
     f = lambda a, b: tuple(f(x, y) for x, y in zip(a, b)) if isinstance(a, tuple) else lerp(a, b, k)
-    return {n: f(p[n], q[n]) if n in q else p[n] for n in p}
+    o = {n: f(p[n], q[n]) if n in q and n != 'bt' else p[n] for n in p}; o.pop('bt', None); bt = (p if k < .5 else q).get('bt')      # dáng bàn tay thì đổi hẳn ở giữa chừng
+    return o if bt is None else dict(o, bt=bt)
 
 
 # ------------------------------------------------------------------ động tác (b: phách)
@@ -209,9 +221,9 @@ def cho_pk(loai, ten):
     return (0, L['co'] - 6), (1.9 if loai == 'trau' else 1.0)
 
 
-def _chi_gap(c, a, b, dai, sd, day, mau, mong=False):
+def _chi_gap(c, a, b, dai, sd, day, mau, mong=False, tay=True, kieu=None):
     d = math.hypot(b[0] - a[0], b[1] - a[1]); gap = math.sqrt(max(0, dai * dai - d * d)) * .72
-    if not mong: _chi(c, a[0], a[1], b[0], b[1], sd * gap, day, tay=True, mau=mau); return
+    if not mong: _chi(c, a[0], a[1], b[0], b[1], sd * gap, day, tay=tay, mau=mau, kieu=kieu); return
     nx, ny = -(b[1] - a[1]) / (d or 1), (b[0] - a[0]) / (d or 1); mx, my = (a[0] + b[0]) / 2 + nx * sd * gap, (a[1] + b[1]) / 2 + ny * sd * gap
     for w, m in ((day + 5, (.25, .22, .22)), (day, mau)):
         c.move_to(*a); c.curve_to(mx, my, mx, my, *b); c.set_source_rgba(*m); c.set_line_width(w); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
@@ -226,7 +238,11 @@ def ve(c, loai, x, y, s, p, bc='vui', look=(0.0, 0.0), chop=0.0, pk=(), t=0.0, n
         if trau_:
             fx = fx * 1.5; _chi_gap(c, (hx, hy), (fx, fy), L['chan'], -sd, 27, mau, True); rrect(c, fx - 19, fy - 6, 38, 17, 6); c.set_source_rgba(*rgb('#31343a')); c.fill_preserve(); c.set_source_rgba(.16, .14, .15, 1); c.set_line_width(2.5); c.stroke(); c.move_to(fx, fy + 1); c.line_to(fx, fy + 11); c.stroke()
         else:
-            _chi_gap(c, (hx, hy), (fx, fy - 3), L['chan'], -sd, L['day'], mau); _el(c, fx + sd * 3.5, fy - 1.5, 8.4, 5); c.set_source_rgba(*INK); c.fill()
+            _chi_gap(c, (hx, hy), (fx, fy - 3), L['chan'], -sd, L['day'], mau, tay='tron')
+            if HINH['tay']:                                            # bàn chân có khối, cùng chất với bàn tay
+                for w, m in ((1.0, TAY_VIEN), (.76, TAY_MAU)): _el(c, fx + sd * 3.9, fy - 1.8, 8.9 * w, 5.3 * w); c.set_source_rgba(*m, 1); c.fill()
+                _el(c, fx + sd * 6.2, fy - 3.8, 2.9, 1.3); c.set_source_rgba(1, .86, .66, .28); c.fill()
+            else: _el(c, fx + sd * 3.5, fy - 1.5, 8.4, 5); c.set_source_rgba(*INK); c.fill()
     # tay
     qa = p['quay']; cq = math.cos(qa)
     for i, sd in enumerate((-1, 1)):
@@ -234,10 +250,10 @@ def ve(c, loai, x, y, s, p, bc='vui', look=(0.0, 0.0), chop=0.0, pk=(), t=0.0, n
         if trau_: tx, ty = tx * 1.62, ty * 1.4 - 26
         hx, hy = f(tx, ty)
         if trau_: _chi_gap(c, (vx, vy), (hx, hy), L['tay'], sd, 20, mau, True); _el(c, hx, hy, 14.5, 13.5); c.set_source_rgba(*rgb('#31343a')); c.fill_preserve(); c.set_source_rgba(.16, .14, .15, 1); c.set_line_width(2.5); c.stroke()
-        else: _chi_gap(c, (vx, vy), (hx, hy), L['tay'], sd, L['day'], mau)
+        else: _chi_gap(c, (vx, vy), (hx, hy), L['tay'], sd, L['day'], mau, kieu=kieu_tay(bc, i, vx, vy, hx, hy, p.get('bt')) if HINH['tay'] else None)
     # thân + mặt + phụ kiện
     c.translate(ox, oy); c.rotate(p['rot']); c.scale(sx, sy); c.transform(cairo.Matrix(1, 0, p['sk'], 1, 0, 0)) if p['sk'] else None
-    _than(c, loai, t); c.set_source_rgba(*INK); c.set_line_width(2.6 if not trau_ else 3.2); c.stroke()
+    _than(c, loai, t); c.set_source_rgba(*INK); c.set_line_width(_lw(c, 2.6 if not trau_ else 3.2)); c.stroke()
     if trau_ and 'chuong' in pk: c.save(); c.translate(0, -44); c.scale(1.9, 1.9); ve_chuong(c, 19, .35 * math.sin(t * 15) * (abs(p['rot']) + abs(p['dy']) * .03 > .05)); c.restore()
     if trau_: _dau_trau(c, bc, look, chop, t, nghieng - p['rot'] * .35, mat)
     elif mat and (cq > 0 or not qa):
