@@ -150,6 +150,8 @@ try:
         r_ = lt_(('Nhưng thành bồn… cao quá trời!', '', ''), ('Ăn hết nhà, tối nay NGỦ ĐÂU?', '', ''), ('Đói quá hay là mình nằm?', '', '')); assert '"Ăn hết nhà… tối nay NGỦ ĐÂU?!" (Tập 12)' in r_.stdout and 'y hệt "Nhưng thành bồn' in r_.stdout, r_.stdout[-600:]   # câu chép y nguyên có dính khuôn vẫn phải bắt
         r_ = lt_(('Ai để đất ở đây vậy?!', '', ''), ('Xin lỗi cái nhà nha.', '', '')); assert r_.returncode == 0 and '100% câu mới' in r_.stdout and '⛔' not in r_.stdout, r_.stdout[-600:]
         r_ = lt_(('Ủa, cái gì vậy?', '', 'co_y=lật nghĩa'), ('Ngộ ghê ta', '', '')); assert r_.returncode == 0 and 'cố ý' in r_.stdout, r_.stdout[-600:]
+        r_ = lt_(('Bạn ăn CỬA hay VÁCH trước?', '', ''), ('Ai để đất ở đây vậy?!', '', '')); assert 'chỉ đổi một chữ so với "Bạn ăn CỬA hay MÁI trước?" (Tập 12)' in r_.stdout and '50% câu mới' in r_.stdout, r_.stdout[-600:]   # câu khuôn đổi một chữ
+        r_ = lt_(('', '', ''), ('', '', '')); assert r_.returncode == 2, 'file không có chữ phải trả mã 2'
     r_ = goi_('loi_thoai'); assert r_.returncode == 0 and '| TUA LẠI… |' in r_.stdout and 'cm_a_a_a' in r_.stdout, r_.stderr[-200:]
     r_ = goi_('goi_y', 'Trâu', 'hoang'); assert r_.returncode == 0 and 'câu chưa dùng' in r_.stdout and goi_('goi_y', 'Ma').stderr.startswith('Lỗi:'), r_.stderr[-200:]
     for f_ in (lambda c: V.bot(c, 540, 1500, 500, 500, 'non', 'lu', .5), lambda c: V.nha(c, 540, 1500, 700, 800, 1, 1, 1, 1), lambda c: V.nha(c, 540, 1500, 700, 800, do=.6, mai=.4), lambda c: V.banh(c, 540, 1500, 700, 800, .6),
@@ -518,6 +520,28 @@ try:
 except Exception as e:
     loi.append(f'Xưởng 24/12: {e}')
     print(f'  LỖI Xưởng 24/12: {e}')
+    traceback.print_exc()
+
+# Đồ vẽ và nhạc Tập 13 (25/12, SKILL.md 3q): gà cổ dài, ba kiểu mặt xấu, biển đổi chữ, bảng điểm; mọi cảnh của tập đã vẽ ở vòng đầu
+try:
+    import numpy as np, nang_cap as NC, dieu_nhay as DN, do_ve_tap13 as V13, bai_dep_xau as BDX
+    hinh_cu = dict(NC.HINH); NC.bat_hinh_moi((.5, -.85))
+    try:
+        ga_ = lambda **k: _ve(lambda c: V13.ga(c, 540, 1500, 205, .4, no=1, kinh=None, **k))
+        ds_ = [ga_(), ga_(dau=(-150, -72)), ga_(duong=V13.DUONG_NO), ga_(yem=1), ga_(canh=.8), ga_(huong=0)] + [ga_(bc=b_, mo=.5) for b_ in ('them', 'hoang', 'do', 'gian', 'chong', 'ngo')]
+        assert all((a_ > 0).sum() > 100000 for a_ in ds_) and len({a_.tobytes() for a_ in ds_}) == len(ds_), 'các dáng gà phải khác nhau'
+        for l_ in ('gao', 'nep', 'caphe', 'muoi'):
+            m_ = [_ve(lambda c: V13.xau(c, l_, 540, 1300, 300, .3, i_)) for i_ in range(3)]; assert all((a_ > 0).sum() > 50000 for a_ in m_) and not np.array_equal(m_[0], m_[1]) and not np.array_equal(m_[1], m_[2]), f'ba kiểu mặt xấu của {l_}'
+        bien_ = [_ve(lambda c: V13.bien_ten(c, 1.0, chu_=x_)) for x_ in (None, ('ĐẸP!', 'PRETTY', '10', V13.XANH, 1), ('XẤU!', 'UGLY', '0', V13.DO, 1))]; assert len({a_.tobytes() for a_ in bien_}) == 3 and all(a_.any() for a_ in bien_)
+        for f_ in (lambda c: V13.san_khau(c, 1.0, bien=False), lambda c: V13.bang_so(c, 540, 900, 300, '10'), lambda c: V13.bang_so(c, 540, 900, 300, '0', .4), lambda c: V13.chen(c, 540, 900, 100), lambda c: V13.dua(c, 800, 900, 500, 1000, 14), lambda c: V13.mot_dua(c, 800, 900, 500, 1000, tay=True),
+                   lambda c: V13.chan_ga(c, 540, 1000, .3), lambda c: V13.no_ga(c, .3, 540, 1500, 205), lambda c: V13.la_to(c, 'GỚM!', 'EWW!', 540, 600, 180, 1.0, .5, 2), lambda c: V13.bui_(c, 540, 900, .2, 0), lambda c: V13.ghe(c, 540, 1500, 150, 0, 1, .3, 1), lambda c: V13.bang(c, 540, 900, 300, 'do'),
+                   lambda c: V13.mat_to(c, .3, 'vit', kinh=False), lambda c: V13.vuong_mien(c, 540, 900, 80), lambda c: V13.soi(c, 300, 900, 700, 1000), lambda c: V13.ban_gk(c, 540, 1500, sap=1.0)): assert _ve(f_).any(), 'hàm vẽ Tập 13 ra khung trống'
+    finally: NC.HINH.clear(); NC.HINH.update(hinh_cu)
+    m_ = BDX.lam(); assert abs(m_.n / BDX.SR - 32) < .1 and all(np.isfinite(k_).all() for k_ in m_.k.values()) and np.abs(m_.k['giai']).max() > .2 and not np.abs(m_.k['giong']).any(), 'nhạc Tập 13 phải đủ 32 giây, không dùng kênh giọng'
+    print(f'  OK  Tập 13: {len(ds_)} dáng gà, 3 kiểu mặt xấu × 4 bạn, biển đổi chữ, 16 hàm vẽ, nhạc 32 giây không cần file giọng')
+except Exception as e:
+    loi.append(f'Tập 13: {e}')
+    print(f'  LỖI Tập 13: {e}')
     traceback.print_exc()
 
 # Kho công khai: không được có file tiếng (giọng anh Minh giữ lại, 23/12)

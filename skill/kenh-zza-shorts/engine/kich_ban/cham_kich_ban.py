@@ -346,6 +346,12 @@ def gan_giong(a, b):
     return difflib.SequenceMatcher(None, x, y, autojunk=False).ratio()
 
 
+def doi_mot_chu(a, b):
+    """True khi hai câu cùng số tiếng và chỉ khác đúng MỘT tiếng (câu khuôn đổi một chữ, như 'Ai cũng XẤU… TRỪ TUI!' → 'Ai cũng ĐẸP… TRỪ TUI!')."""
+    x, y = (chu_tran(i).replace('?', '').split() for i in (a, b))
+    return len(x) == len(y) >= 3 and sum(i != j for i, j in zip(x, y)) == 1
+
+
 def so_tap(kb):
     try: return float(kb['dau'].get('tap', '') or 0)
     except ValueError: return 0.0
@@ -366,7 +372,11 @@ def soi_loi_thoai(kb, cu, gan=5):
         lap = []; kh = khuon(s, d['loai'])
         if not la_tuong_thanh(s):           # luôn so câu; câu thuộc khuôn thì chỉ tính khi y hệt, phần đổi chữ để khuôn lo
             g = [(gan_giong(s, x), ten(c), x, c in gan_) for c in cu for _, _, x, _ in cau(c) if not la_tuong_thanh(x)]
+            g1 = [x for x in g if kh and .75 <= x[0] <= .99 and doi_mot_chu(s, x[2])]   # câu khuôn chỉ đổi một chữ
             g = [x for x in g if x[0] >= (.99 if kh else .75)]
+            if g1 and not g:
+                m = max(g1, key=lambda x: (x[3], x[0])); noi = ', '.join(dict.fromkeys(x[1] for x in g1))
+                lap.append((False, f'giây {t:g} "{s}": chỉ đổi một chữ so với "{m[2]}" ({noi}), không tính là câu mới', 'đổi cả khuôn câu, hoặc ghi co_y= nếu cố ý lật nghĩa'))
             if g:
                 m = max(g, key=lambda x: (x[3], x[0])); noi = ', '.join(dict.fromkeys(x[1] for x in g))
                 ngan = len(chu_tran(s).replace('?', '').split()) < 3
@@ -562,6 +572,7 @@ def main():
         if not x.file: thong_ke(cu); return 0
         ks = [(doc(f), None) for f in x.file]; ks = [(b, soi_loi_thoai(b, cu, max(1, x.gan))) for b, _ in ks]
         for b, k in ks: in_loi_thoai(b, k)
+        if any(not k['so_cau'] for _, k in ks): return 2     # file không có câu chữ nào: thường là sai file hoặc sai định dạng
         return 1 if any(k['do'] for _, k in ks) else 0
     cu = [doc(f) for f in sorted(glob.glob(os.path.join(x.cu, '*.kb')))]
     kbs = [doc(f) for f in x.file]; ks = [cham(b, cu) for b in kbs]
