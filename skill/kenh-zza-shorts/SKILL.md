@@ -469,6 +469,35 @@ TR.lo_im(m, t0, PH); TR.nhac_tru_tui(m, t0, PH, 'khoe'); TR.nhac_ba_mat(m, moc) 
 - **Bắt trend ngoài:** xem sheet "Sổ trend" trong Nhật ký kênh trước khi viết kịch bản. Chỉ mượn cấu trúc, nhịp, kiểu gây cười; không chép lời, giai điệu, file nhạc, nhân vật, điệu nhảy có tác giả. Mục quá 14 ngày chưa xem lại thì coi như không rõ độ nóng.
 - **Mẫu:** `thu_nghiem/trend/mau_tru_tui.py` (21 giây, lệnh chạy ở đầu file).
 
+## 3o. Cách quay và chia cảnh (Lớp cách quay 24/12, anh Minh yêu cầu "nhiều cách quay hơn") – `engine/cach_quay.py`
+
+Vì sao: đo Tập 8–12, tập nào cũng mở bằng TUA LẠI, máy đứng hoặc trôi chậm 73–85% thời gian, chỉ nhìn ngang tầm mắt, chuyển cảnh chỉ cắt thẳng. Mỗi tập từ nay chọn **3–5 kiểu** khác hai tập trước, kiểu nào cũng phải có lý do trong truyện.
+
+**Bốn bước cho mỗi tập** (đứng trong `engine/`):
+1. Lúc viết kịch bản: `python3 cach_quay.py goi_y mo_phim hoang doi_dau ket_phim` in các kiểu hợp tình huống, đã bỏ kiểu hai tập gần nhất dùng. Gõ `goi_y` không kèm gì để xem danh sách tình huống. Ghi tên kiểu vào cột "Cỡ cảnh" của bảng mốc giây.
+2. Cổng 2: `python3 -I cach_quay.py kiem epNN_ten.py` báo trùng tập trước, thiếu góc nhìn lạ, dồn quá nhiều kiểu. **Nghỉ TUA LẠI ít nhất 5 tập.**
+3. Cổng 3: `python3 cach_quay.py do ra.mp4` đo máy đứng, trôi chậm, nhanh, số lần cắt.
+4. Tập xong: `python3 -I cach_quay.py ghi NN epNN_ten.py` ghi vào `cach_quay_da_dung.json` rồi đưa lên kho.
+
+**Dùng trong file tập** (`import cach_quay as CQ`; ảnh vào và ra đều là khung BGR đủ cỡ, làm SAU `hau_ky`/`cham`, chữ vẽ SAU cùng bằng `ve_chu_len`):
+```python
+img = CQ.goc_thap(img, .40); img = CQ.nghieng(img, 8)                      # góc nhìn: goc_cao, mat_ca, lo_nhin, qua_vat, vach_toc
+cam = BC.giu_khung(CQ.may_dap(t, [BC.co_canh(0, 'vua', x, y, cao), BC.co_canh(.5, 'can', x, y, cao)]), [])   # dập theo phách, không trôi
+cam, co = CQ.chong_mat(CQ.em(t / .7), x, y - .75 * s)                       # nền lao tới, nhân vật giữ cỡ: D.ve(c, 'gao', x, y - .75*s + .75*s*co, s * co, …), phải dời CHÂN theo co
+img = CQ.nhoe(img, ham_may, t)                                              # nhoè theo đúng đường máy; ham_may(t) → cam
+if t < .26: return CQ.chuyen('vut', lambda: canh_truoc(cuoi), lambda: canh_nay(t), t / .26, huong='phai')
+img = CQ.chia_o([(0, 'trai', A, (540, 900, 1)), (.5, 'phai', B, (540, 960, 1)), (1, 'duoi', C, (540, 960, 1))], t, 'ngang3')
+q = CQ.doi_toc(t, [(0, 0), (.4, .6), (.85, .72), (1, 1)])                   # nhanh, chậm ở đỉnh, vồ: chỉ MỘT lần chậm mỗi tập
+```
+- **Nhìn từ trên xuống:** `img = CQ.nen_tren(x0=x0, y0=y0)`, vẽ `CQ.chan_tren`, `CQ.non_tren`, `CQ.nep_tren`; bóng đổ là hình bầu dục lệch phải dưới. Phải có cảnh ngang trước đó để biết ai là ai.
+- **Góc thấp:** chân trời phải thấp. Cho nhân vật đứng sát mép đất xa (`vuon_xoai`, `san_vuon`: chân y khoảng 1300), phóng khoảng 2 lần. Đứng giữa sân thì sau lưng toàn đất, không ra góc thấp.
+- **Người đang nằm trong ô truyện tranh:** `CQ.nghieng(img, 55, tam)` xoay cho mặt ngay ngắn.
+- **Quay qua lá** (`CQ.qua_vat(img, lambda c: CQ.la_gan(c, t))`) vừa có chiều sâu vừa lấp 1/3 đất trống dưới khung.
+- **Chuyển cảnh:** `vut` (quất), `xuyen` (lao vào miệng, lỗ), `khep` (màn khép), `non_lan` (nón khổng lồ lăn qua, dấu riêng của kênh), `khop` (hai vật tròn trùng nhau), `xe` (xé giấy), `day`, `xoay`. Mỗi kiểu tối đa một, hai lần một tập.
+- **Đừng:** đổi kiểu chỉ để cho nhiều; chớp một cảnh toàn dưới 0,3 giây rồi dập vào (cả bốn người chấm chê); che mất nguyên nhân cú ngã; nghiêng hoặc mắt cá khi trong cảnh có chữ phải đọc.
+- **Giờ:** phần lớn thêm 5–100 mili giây mỗi khung; `xe` khoảng 0,45 giây; `chia_o` tốn gấp số ô vì vẽ từng ô.
+- **Mẫu:** `thu_nghiem/cach_quay/` (`mau_cu.py`, `mau_moi.py` cùng truyện "Trộm xoài" 14 giây, `tieng_trom_xoai.py`). Clip mẫu cố ý dùng 15 kiểu để trưng bày; tập thật chỉ 3–5. Bốn người chấm mù, hai vòng, không biết bản nào mới: cách mới 57, 57, 55, 56; cách cũ 38,5, 38, 41, 38 (thang 80), cả bốn chọn đăng bản mới. Cách cũ chỉ hơn hoặc bằng ở mục dễ hiểu: đổi góc nhiều thì phải cho thấy ai đứng đâu trước. Hay nhất: ba ô truyện tranh, nón lăn che lúc tráo xoài, quất máy sang người ôm xoài.
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.
