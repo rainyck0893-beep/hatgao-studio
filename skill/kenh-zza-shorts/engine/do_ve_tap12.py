@@ -57,7 +57,7 @@ def bot(c, x, y, w, h, tu='cuc', den=None, k=0.0, nuong=0.0, t=0.0, vien=7, rung
         g = rung * .008 * math.sin(i / N * 2 * math.pi * 5 + t * 5); px, py = a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k
         q.append((x + w * px * (1 + g), y + h * py * (1 + g)))
     c.save(); _duong(c, q); g = cairo.RadialGradient(x - w * .16, y - h * .72, w * .05, x, y - h * .4, max(w, h) * .75)
-    for s, m0, m1 in ((0, '#fff1cf', '#e8b267'), (.5, '#f0d8a6', '#b87a35'), (1, '#c99f66', '#7d4319')): g.add_color_stop_rgba(s, *_tron_mau(m0, m1, nuong), 1)
+    for s, m0, m1 in ((0, '#fffaf0', '#e8b267'), (.45, '#eedcc4', '#b87a35'), (1, '#ab8b69', '#7d4319')): g.add_color_stop_rgba(s, *_tron_mau(m0, m1, nuong), 1)
     c.set_source(g); c.fill_preserve(); c.save(); c.clip()
     r = random.Random(5)
     for _ in range(26):                                  # bọt khí, sau khi nướng thành đốm bột áo
@@ -107,7 +107,7 @@ def _cuc_dun(c, x, y, r, nuong, t):
             rr = r * k * (1 + .05 * math.sin(t * 6 + i * 1.7)); c.arc(x + a * r, y + b * r, rr + (6 if not lop else 0), 0, 7)
             if not lop: c.set_source_rgba(*INK, 1)
             else:
-                g = cairo.RadialGradient(x + a * r - rr * .3, y + b * r - rr * .4, 1, x + a * r, y + b * r, rr); g.add_color_stop_rgba(0, *_tron_mau('#fff1cf', '#f6c878', nuong), 1); g.add_color_stop_rgba(1, *_tron_mau('#dcb679', '#c4833a', nuong), 1); c.set_source(g)
+                g = cairo.RadialGradient(x + a * r - rr * .3, y + b * r - rr * .4, 1, x + a * r, y + b * r, rr); g.add_color_stop_rgba(0, *_tron_mau('#fffaf0', '#f0b660', nuong), 1); g.add_color_stop_rgba(1, *_tron_mau('#d6bd9f', '#b06c28', nuong), 1); c.set_source(g)
             c.fill()
     if nuong > .4:
         for i in (-1, 0, 1): c.move_to(x + i * r * .5 - r * .16, y - r * .2 + abs(i) * r * .3); c.line_to(x + i * r * .5 + r * .16, y + r * .08 + abs(i) * r * .3); c.set_source_rgba(1, .93, .72, nuong); c.set_line_width(max(3, r * .07)); c.set_line_cap(1); c.stroke()
@@ -134,13 +134,13 @@ def nha_xa(c, x, y, w, h, t=0.0, nhat=.16):
 def ket_cua(c, x, y, w, h, t=0.0, lot=0.0):
     """Bột kẹt giữa khung cửa (giây 12,0). (x, y, w, h) như nha; gọi SAU nha. lot 0..1: phần phình ngoài bị đẩy lọt dần vô."""
     W, Hv = w * .8, h * .5; k = 1 - lot; cw, ch = .26 * W, .8 * Hv; xl, xr, yt = x - cw / 2, x + cw / 2, y - ch
-    g = cairo.LinearGradient(0, yt, 0, y); g.add_color_stop_rgba(0, *rgb('#e9cf9c')); g.add_color_stop_rgba(.3, *rgb('#f6e3b8')); g.add_color_stop_rgba(1, *rgb('#fff1cf')); c.rectangle(xl, yt, cw, ch); c.set_source(g); c.fill()   # bột bên trong, càng sâu càng tối
+    g = cairo.LinearGradient(0, yt, 0, y); g.add_color_stop_rgba(0, *rgb('#cfc0b2')); g.add_color_stop_rgba(.3, *rgb('#efe6dc')); g.add_color_stop_rgba(1, *rgb('#ffffff')); c.rectangle(xl, yt, cw, ch); c.set_source(g); c.fill()   # bột bên trong, càng sâu càng tối
     for e in (.22, .45): c.move_to(xl, yt + ch * e); c.curve_to(xl + cw * .3, yt + ch * e + 14, xr - cw * .3, yt + ch * e + 14, xr, yt + ch * e); c.set_source_rgba(.6, .42, .26, .6); c.set_line_width(5); c.stroke()                      # gờ lu còn thấy
     c.move_to(xl, y); c.line_to(xl, yt); c.line_to(xr, yt); c.line_to(xr, y); c.set_line_join(1); c.set_source_rgba(*INK, 1); c.set_line_width(34); c.stroke_preserve(); c.set_source_rgba(*rgb('#8a5a30')); c.set_line_width(22); c.stroke()
     bw, bh, by = cw * (.9 + 1.25 * k), ch * (.3 + .38 * k), y + 26 * k                                       # cái bụng phình ra ngoài, thắt ở mép khung
     def bung():
         c.move_to(xl + 8, by - bh); c.curve_to(xl - 6, by - bh * .86, x - bw * .62, by - bh * .95, x - bw * .58, by - bh * .42); c.curve_to(x - bw * .56, by + 8, x - bw * .3, by + 12, x, by + 12); c.curve_to(x + bw * .3, by + 12, x + bw * .56, by + 8, x + bw * .58, by - bh * .42); c.curve_to(x + bw * .62, by - bh * .95, xr + 6, by - bh * .86, xr - 8, by - bh); c.curve_to(xr - cw * .3, by - bh * 1.12, xl + cw * .3, by - bh * 1.12, xl + 8, by - bh); c.close_path()
-    bung(); g = cairo.RadialGradient(x - bw * .2, by - bh * .7, 8, x, by - bh * .4, bw * .75); g.add_color_stop_rgba(0, *rgb('#fff1cf')); g.add_color_stop_rgba(.55, *rgb('#f0d8a6')); g.add_color_stop_rgba(1, *rgb('#c99f66')); c.set_source(g); c.fill_preserve(); c.set_source_rgba(*INK, 1); c.set_line_width(7); c.stroke()
+    bung(); g = cairo.RadialGradient(x - bw * .2, by - bh * .7, 8, x, by - bh * .4, bw * .75); g.add_color_stop_rgba(0, *rgb('#ffffff')); g.add_color_stop_rgba(.55, *rgb('#eedcc4')); g.add_color_stop_rgba(1, *rgb('#ab8b69')); c.set_source(g); c.fill_preserve(); c.set_source_rgba(*INK, 1); c.set_line_width(7); c.stroke()
     for e in (.3, .58): c.move_to(x - bw * .56, by - bh * e); c.curve_to(x - bw * .25, by - bh * e + 24, x + bw * .25, by - bh * e + 24, x + bw * .56, by - bh * e); c.set_source_rgba(.6, .42, .26, .55); c.set_line_width(6); c.stroke()   # gờ của cái lu
     for sd in (-1, 1):                                                                                       # nếp nhăn tỏa ra từ chỗ thắt
         for i in range(3): c.move_to(x + sd * (cw * .42 - i * 16), by - bh * (.97 - .03 * i)); c.curve_to(x + sd * (cw * .5 - i * 12), by - bh * .8, x + sd * (cw * .55 - i * 14 + 20 * k), by - bh * .7, x + sd * (cw * .56 - i * 16 + 34 * k), by - bh * (.58 - .05 * i)); c.set_source_rgba(.6, .42, .26, .75); c.set_line_width(5); c.set_line_cap(1); c.stroke()
@@ -197,14 +197,15 @@ def vach_nam(c, x, y, w, h, bat=0.0):
             ya, yb = a + (b - a) * e0, a + (b - a) * e1; ka, kb = .84 + .16 * e0, .84 + .16 * e1; c.move_to(x + i0 * W * ka, ya); c.line_to(x + i1 * W * ka, ya); c.line_to(x + i1 * W * kb, yb); c.line_to(x + i0 * W * kb, yb); c.close_path(); c.set_source_rgba(*rgb('#8f6b42')); c.fill_preserve(); c.set_source_rgba(*INK, 1); c.set_line_width(4); c.stroke()
 
 
-def nha(c, x, y, w, h, t=0.0, phong=0.0, lua=1.0, dun=0.0, nuong=0.0, do=0.0, mai=0.0, trong=True):
+def nha(c, x, y, w, h, t=0.0, phong=0.0, lua=1.0, dun=0.0, nuong=0.0, do=0.0, mai=0.0, trong=True, nang=0.0):
     """(x, y) = giữa đáy. Thứ tự lớp: vách đổ, lòng nhà + bếp lửa, vách trước có cửa, bột đùn, mái."""
     th = phong * (.07 + .018 * math.sin(t * 9)); W, Hv = w * .8, h * .5
     c.save(); c.translate(x, y)
+    do3 = do if isinstance(do, tuple) else (do,) * 3; do = max(do3)
     if do > 0:                                           # ba vách ngả ra: hai bên xoay quanh chân, vách trước nằm rạp về phía máy
-        e = do * do
-        for s in (-1, 1): c.save(); c.translate(s * W / 2, 0); c.rotate(s * e * math.radians(86)); _vach(c, -14 if s > 0 else -14, 0, 28, Hv); c.restore()
-        c.save(); c.scale(1 + .1 * e, 1 - 1.32 * e if abs(1 - 1.32 * e) > .04 else .04); _vach(c, -W / 2, 0, W, Hv)
+        for s in (-1, 1):
+            e = do3[0 if s < 0 else 1] ** 2; c.save(); c.translate(s * W / 2, 0); c.rotate(s * e * math.radians(86)); _vach(c, -14 if s > 0 else -14, 0, 28, Hv); c.restore()
+        e = do3[2] ** 2; c.save(); c.scale(1 + .1 * e, 1 - 1.32 * e if abs(1 - 1.32 * e) > .04 else .04); _vach(c, -W / 2, 0, W, Hv)
         for cx, cy, cw, ch in ((-.13 * W, -.8 * Hv, .26 * W, .8 * Hv), (-.42 * W, -.74 * Hv, .2 * W, .34 * Hv), (.22 * W, -.74 * Hv, .2 * W, .34 * Hv)): c.rectangle(cx, cy, cw, ch); c.set_source_rgba(*rgb('#e9d3a8')); c.fill_preserve(); c.set_source_rgba(*INK, 1); c.set_line_width(6); c.stroke()
         c.restore()
     else:
@@ -217,10 +218,11 @@ def nha(c, x, y, w, h, t=0.0, phong=0.0, lua=1.0, dun=0.0, nuong=0.0, do=0.0, ma
         if dun > .02:
             c.save(); c.scale(1 + th * 1.3, 1 + th * .5)
             _cuc_dun(c, -.32 * W, -.55 * Hv, W * .19 * dun, nuong, t); _cuc_dun(c, .32 * W, -.55 * Hv, W * .19 * dun, nuong, t + 1); _cuc_dun(c, 0, -.3 * Hv, W * .3 * dun, nuong, t + 2); c.restore()
-    if dun > .5 and do == 0:                              # bột đội mái lên, lòi ra ở khe mái
-        for i in range(-3, 4): _cuc_dun(c, i * W * .165, -Hv * (1 + th * .5) - 40 * dun, W * (.085, .13, .1, .15, .09, .125, .08)[i + 3] * dun, nuong, t + i)
+    dn = max(dun if dun > .5 else 0, nang / 95)
+    if dn > .05 and do == 0:
+        for i in range(-3, 4): _cuc_dun(c, i * W * .165, -Hv * (1 + th * .5) - 40 * dn, W * (.085, .13, .1, .15, .09, .125, .08)[i + 3] * dn, nuong, t + i)
     if mai < 1:
-        c.save(); c.translate(w * .5 * mai, -Hv * (1 + th * .5) - th * 90 * abs(math.sin(t * 7)) - (95 * (dun - .5) * 2 if dun > .5 and do == 0 else 0) - 1500 * mai * mai); c.rotate(mai * 2.2); c.rectangle(w * .2, -h * .47, w * .085, h * .22); c.set_source_rgba(*rgb('#b85a38')); c.fill_preserve(); c.set_source_rgba(*INK, 1); c.set_line_width(6); c.stroke(); (khoi(c, w * .243, -h * .48, t) if lua > .05 and mai == 0 else None); _mai(c, 0, 0, w * (1 + th), h * .52); c.restore()
+        c.save(); c.translate(w * .5 * mai, -Hv * (1 + th * .5) - th * 90 * abs(math.sin(t * 7)) - (95 * (dun - .5) * 2 if dun > .5 and do == 0 else 0) - nang - 1500 * mai * mai); c.rotate(mai * 2.2); c.rectangle(w * .2, -h * .47, w * .085, h * .22); c.set_source_rgba(*rgb('#b85a38')); c.fill_preserve(); c.set_source_rgba(*INK, 1); c.set_line_width(6); c.stroke(); (khoi(c, w * .243, -h * .48, t) if lua > .05 and mai == 0 else None); _mai(c, 0, 0, w * (1 + th), h * .52); c.restore()
     c.restore()
 
 
@@ -250,7 +252,7 @@ def hu_men(c, x, y, s, nghieng=0.0, nhan=True, day=1.0, nap=True):
     if nhan:
         rrect(c, -36, -24, 72, 58, 6); c.set_source_rgba(1, .99, .93, 1); c.fill_preserve(); c.set_source_rgba(*INK, 1); c.set_line_width(2.5); c.stroke(); c.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
         for ch, cy, co, m in (('MEN', -14, 9, '#6b4a2f'), ('1 MUỖNG', 3, 13, '#c8262b'), ('THÔI!', 23.5, 16, '#c8262b'), ('Only 1 spoon!', 31.5, 6.5, '#6b4a2f')): c.set_font_size(co); e = c.text_extents(ch); c.move_to(-e[4] / 2, cy); c.set_source_rgba(*rgb(m)); c.show_text(ch)
-    c.restore()
+    c.restore(); c.new_path()
 
 
 def lu(c, x, y, s, rung=0.0, nap=0.0):
