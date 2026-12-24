@@ -1,0 +1,31 @@
+# Tập 13: ĐẸP THÌ BỊ ĂN (bản v3, đã đăng 24/12)
+tap: 13
+ten: Tập 13 – Đẹp thì bị ăn
+dai: 32
+muon: Hạt Gạo muốn được khen là hạt đẹp nhất
+dang_le: ai được 10 điểm thì thắng
+nhung: giám khảo là con gà, 10 điểm nghĩa là bị ăn, nên Gạo phải làm mặt xấu
+vat_quen: con gà trống
+la: con gà giám khảo chảy nước miếng lên nón Hạt Gạo
+can_tap_truoc: khong
+kieu_moc: mo_thang
+kieu_dinh: dinh_mo
+kieu_chot: vong_lap
+moi_ve: bảng điểm 10 và 0, cổ gà dài thắt nơ, ba kiểu mặt xấu
+giong_thu:
+noi_truoc: Sân khấu dựng trên bãi đất trống vì nhà đã bị ăn hết ở Tập 12
+noi_sau: Gà thắt nơ lại giơ 10, vòng về đầu phim
+---
+0.0 | MOC | Gạo | Gạo tạo dáng trên bục, đầu gà chồm qua nón, nước miếng rơi TÕM lên nón | ĐẸP nhất là TUI, đúng hông? | tõm |  | may=toan; den=2.5; en=I'm the PRETTIEST, right?
+2.0 | CAI | Gà | Gà giơ bảng 10, Gạo nhảy cẫng | 10 ĐIỂM! | ting | VÌ VẬY | may=toan; cai=bang_10; den=4.0; en=10 POINTS!
+4.0 | CAI | Gà | Gà quấn khăn ăn, bưng chén, gõ đũa | Nhìn NGON quá! | tinh tinh | NHƯNG | may=trung; den=6.5; en=Looks DELICIOUS!
+6.5 | LAT | Gạo | Đũa chọc má Gạo, Gạo hiểu ra | 10 điểm là… BỊ ĂN?! | cộc cộc | VÌ VẬY | may=can; den=9.5; en=10 points means… GET EATEN?!
+9.5 | THU1 | Gạo | Gà gắp Gạo tới miệng, Gạo làm mặt xấu, bảng lật thành 0, gà quăng đũa | GỚM! | boing | VÌ VẬY | may=toan; cach=lé mắt lè lưỡi; muc=2; den=13; en=EWW!
+13.0 | THU2 | Gạo | Gạo thử đẹp thì gà chồm tới, xấu thì gà lùi, Gạo cười ranh | Sợ mặt XẤU hả? | vút | VÌ VẬY | may=trung; cach=thử đẹp rồi xấu; muc=2; den=16.9; en=Scared of UGLY?
+17.0 | THU3 | Gạo | Gạo tạo dáng đẹp, biển đổi chữ ĐẸP! = 10, cổ gà vươn tới | ĐẸP! | nhạc | VÌ VẬY | may=toan; cach=trêu theo nhịp; muc=2; den=18; en=PRETTY
+18.0 | HAU | Gà | Gạo làm mặt xấu, biển đổi chữ XẤU! = 0, cổ gà giật lui; rồi lặp lại một lượt nữa theo nhịp | XẤU! | nhạc | VÌ VẬY | may=toan; muc=3; den=19; en=UGLY
+21.0 | HAU | Cả nhóm | Ba bạn thay nhau làm đẹp, cổ gà chạy vòng rối lại | Rồi ĂN ai đây?! | vút | VÌ VẬY | may=toan; muc=4; den=24.4; en=So… WHO do I eat?!
+24.5 | DINH | Gà | Cổ gà thắt thành cái nơ, gà lảo đảo, nghiêng dần | THẮT NƠ! | boing | VÌ VẬY | may=trung; muc=5; tra=bang_10; den=25.9; en=BOW-TIED!
+26.25 | HAU | Gà | Gà đổ sập lên bàn, bàn gãy, hai chân chổng lên trời | RẦM! | rầm | VÌ VẬY | may=trung; muc=4; den=27; en=CRASH!
+27.0 | HAU | Cả nhóm | Ba bạn nhảy mừng bên bàn gãy | THOÁT rồi! | reo | VÌ VẬY | may=trung; den=29; en=We're SAFE!
+29.0 | CHOT | Gạo | Gạo quen thói leo lại bục tạo dáng, gà thắt nơ bật dậy chảy nước miếng, giơ 10, nối về đầu phim | Nhưng mà… | tõm | NHƯNG | may=toan; den=31.9; en=But still…

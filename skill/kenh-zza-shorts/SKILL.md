@@ -543,6 +543,24 @@ o = NN.phoi_cuoi(m, canh='vuon')                                   # không gian
 Mẫu và so sánh: `thu_nghiem/xuong_24_12b/` (`so_ep12.py`, `mau_san_khau.py`). Mỗi khung chậm thêm khoảng 0,01–0,07 giây.
 Chưa chắc: chưa ai nghe tiếng mới bằng tai, chỉ đo bằng số; bàn tay ở bên trong file tập cũ tự vẽ (`_chi` riêng) thì không đổi theo.
 
+## 3q. Đồ vẽ Tập 13: con gà cổ dài, ba kiểu mặt xấu, biển đổi chữ, bảng điểm (Tập 13 bản đã đăng, vào kho 25/12) – `do_ve_tap13.py`, `ep13_v3.py`, `bai_dep_xau.py`
+`import do_ve_tap13 as V`. Mặt xấu cần bật hình mới trước (`NC.bat_hinh_moi(HN)`, mục 3m). Toạ độ cảnh, `s` là px cho 100 đơn vị.
+```python
+V.ga(c, x, y, s, T, dau=(-150, -72), bc='them', mo=.4, no=1, kinh=None, yem=1)   # gà: (x, y) đáy thân, dau dời đầu, cổ tự dài theo; no=1 không nơ, yem khăn ăn
+V.ga(c, x, y, s, T, no=1, kinh=None, duong=[(0, -128), (0, -190), …, (0, -340)]) # cổ chạy theo đường bất kỳ, đoạn sau đè đoạn trước nên thắt nút vẫn đọc được
+V.no_ga(c, T, x, y, s, k=bat)                                                    # cổ thắt thành cái nơ; V.duong_toi(P, u): cổ dài dần theo đường P
+V.xau(c, 'gao', x, y, s, T, kieu=0, k=(t - t_doi) / .15)                         # mặt xấu 0 lé lưỡi, 1 mũi heo răng bàn cào, 2 mắt lệch vặn xoáy; gao, nep, caphe, muoi
+V.san_khau(c, T, bien=False); V.bien_ten(c, T, 391, 676, ('XẤU!', 'UGLY', '0', V.DO, giây_từ_lúc_bật))   # sân khấu, biển đổi chữ có đèn chạy; None = tên cuộc thi
+V.bang_so(c, x, y, 250, '10', lat=abs(math.cos(…)))                              # bảng điểm cầm tay '10' | '0', lat cho mặt bảng lật
+V.la_to(c, 'GỚM!', 'EWW!', 640, 330, 190, T, t0, t1)                             # chữ la to song ngữ, gọi trong lớp chữ
+```
+- **Biểu cảm gà** `bc`: `thuong`, `them` (thèm), `hoang`, `do` (khinh), `gian`, `chong` (chóng mặt), `ngo`. `mo` há mỏ, `mao` mào dựng, `canh` xoè cánh, `huong` -1..1 hướng nhìn. `V.mo_ga_o(...)` cho biết đầu mỏ ở đâu để nhỏ nước miếng (`V.giot_mieng`).
+- **Bóp méo mặt** cho nhân vật nào cũng được: `V.meo_nv(c, ham_ve, x, y, R, k, T)`, `ham_ve(q)` vẽ nhân vật lên giấy `q`.
+- **Còn trong tệp, bản đã đăng chưa dùng:** vịt trong bóng tối (`dau_vit`, `ghe`), mắt gà và mắt vịt nửa khung (`mat_to`, `mo_to`), bảng chấm NGON/ĐẸP/DỞ (`bang`), sợi nếp dính (`soi`), vương miện vỏ bánh (`vuong_mien`), chén cơm (`chen_dua`).
+- **Sân trống** `V.san()`: sân vườn chiều không có nhà, nền rõ. Cảnh rộng có sân khấu thì thêm `BC.tien_canh(img, cam, T, 'khan_gia', cao=175)`.
+- **Nhạc** `python3 bai_dep_xau.py nhac.wav`: Đô trưởng, 120 BPM, mộc cầm và sáo hỏi, kèn trầm luyến đáp; mỗi lần ĐẸP là câu hỏi, mỗi lần XẤU là câu đáp. Bè chính nằm trong dải giữa, không dùng giọng hát hay tiếng kêu lặp làm nền: bản trước lặp tiếng "cục cục" làm nền thì nghe khó chịu.
+- **Bài học dựng:** 27 cảnh còn 10, mỗi cảnh 2–4 giây, một trò duy nhất cả phim; chữ nhanh nhất từ 23 còn 15 ký tự mỗi giây.
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.
