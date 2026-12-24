@@ -137,6 +137,7 @@ try:
         # lời thoại: bắt câu cũ, khuôn cũ, giọng thu phát lại; cho qua câu mới; cố ý lặp chỉ được một chỗ
         lt_ = lambda *cau_: (open(mau_, 'w', encoding='utf-8').write('tap: 99\ndai: 30\n---\n' + '\n'.join(f'{i} | HAU | Gạo | x | {a} | {b} | VÌ VẬY | {c}' for i, (a, b, c) in enumerate(cau_))), goi_('loi_thoai', mau_))[1]
         r_ = lt_(('Ủa, cái gì vậy?', '', ''), ('Theo dõi để coi tiếp nha!', 'cm_a_a_a', '')); assert r_.returncode == 1 and r_.stdout.count('⛔') == 3 and '0% câu mới' in r_.stdout, r_.stdout[-600:]
+        r_ = lt_(('Nhưng thành bồn… cao quá trời!', '', ''), ('Ăn hết nhà, tối nay NGỦ ĐÂU?', '', ''), ('Đói quá hay là mình nằm?', '', '')); assert '"Ăn hết nhà… tối nay NGỦ ĐÂU?!" (Tập 12)' in r_.stdout and 'y hệt "Nhưng thành bồn' in r_.stdout, r_.stdout[-600:]   # câu chép y nguyên có dính khuôn vẫn phải bắt
         r_ = lt_(('Ai để đất ở đây vậy?!', '', ''), ('Xin lỗi cái nhà nha.', '', '')); assert r_.returncode == 0 and '100% câu mới' in r_.stdout and '⛔' not in r_.stdout, r_.stdout[-600:]
         r_ = lt_(('Ủa, cái gì vậy?', '', 'co_y=lật nghĩa'), ('Ngộ ghê ta', '', '')); assert r_.returncode == 0 and 'cố ý' in r_.stdout, r_.stdout[-600:]
     r_ = goi_('loi_thoai'); assert r_.returncode == 0 and '| TUA LẠI… |' in r_.stdout and 'cm_a_a_a' in r_.stdout, r_.stderr[-200:]

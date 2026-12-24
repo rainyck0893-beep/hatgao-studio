@@ -435,7 +435,8 @@ python3 cham_kich_ban.py giu_chan 8 --du_lieu <file.json>         # 6. có số 
 
 Đếm 15 tập đã đăng: "Theo dõi…" 14 tập, TUA LẠI 11, HẢ?! 7, mở câu bằng "Ủa" 7, "Bạn …?" 7, LẦN 1-2-3 ở 6 tập; năm tập có giọng thật thì đều phát cm_a_a_a và cm_troi_dat_oi. Từ Tập 6, chỉ khoảng 30–45% câu của mỗi tập là câu chưa từng nói (trừ Tiệc âm nhạc).
 ```
-python3 cham_kich_ban.py goi_y Nếp hoảng                 # lúc viết: câu trong kho theo nhân vật, tình huống, đã bỏ câu dùng rồi
+python3 cham_kich_ban.py goi_y Nếp hoảng                 # tên có dấu cách thì để ngoặc kép: goi_y "Cà Phê" thất bại
+                                                         # lúc viết: câu trong kho theo nhân vật, tình huống, đã bỏ câu dùng rồi
 python3 cham_kich_ban.py loi_thoai /tmp/tap14.kb         # BẮT BUỘC trước khi dựng: ⛔ phải đổi (mã thoát 1), ⚠ nên xem
 python3 cham_kich_ban.py loi_thoai                       # bảng đếm câu, khuôn, giọng thu sẵn của mọi tập, dùng ở họp tuần
 ```

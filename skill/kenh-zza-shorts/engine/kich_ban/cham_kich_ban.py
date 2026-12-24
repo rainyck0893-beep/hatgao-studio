@@ -290,7 +290,7 @@ GOC = os.path.dirname(os.path.abspath(__file__))
 # khuôn câu = kiểu nói nhận ra được dù đổi chữ. (mã, tên, mẫu trên câu chữ thường CÓ DẤU, cách thay)
 KHUON = [
     ('tua_lai', 'TUA LẠI…', r'tua lại', 'mở thẳng vào truyện, hoặc xem cach_quay.py goi_y mo_phim'),
-    ('lan_n', 'LẦN 1, 2, 3 / SỐ 1, 2, 3', r'^(lần|số) \d', 'cho nhân vật nói một câu của riêng mình ở mỗi lần thử'),
+    ('lan_n', 'LẦN 1, 2, 3 / SỐ 1, 2, 3', r'^(lần|số) (\d|một|hai|ba|cuối)\b(?! nữa)', 'cho nhân vật nói một câu của riêng mình ở mỗi lần thử'),
     ('ua', 'mở câu bằng "Ủa"', r'^ủa\b', 'nói thẳng điều thấy lạ, bỏ chữ Ủa'),
     ('ha', 'HẢ?!', r'^hả\b', 'để mặt nhân vật nói, hoặc một câu hoảng có nội dung'),
     ('troi_dat_oi', 'Trời đất ơi!', r'trời đất ơi', 'hoảng theo kiểu riêng: goi_y <nhân vật> hoảng'),
@@ -299,11 +299,11 @@ KHUON = [
     ('qua_troi', '"… quá trời"', r'quá trời', 'dữ thần, hết hồn, thấy ớn, xỉu luôn; hoặc bỏ hẳn'),
     ('cuu', 'CỨU!!!', r'^cứu\b', 'hoảng theo kiểu riêng: goi_y <nhân vật> hoảng'),
     ('nhung', 'dẫn chuyện "Nhưng …"', r'^nhưng\b', 'cho thấy trở ngại bằng hình, bỏ câu dẫn'),
-    ('muon', '"Hạt Gạo quyết / tui muốn / tớ sẽ …"', r'^(hạt gạo|tui|tớ|mình) (quyết|muốn|sẽ|phải)|phải .*(thôi|cho được)', 'cho thấy vật nhân vật thèm, để nhân vật khoe hoặc năn nỉ'),
+    ('muon', '"Hạt Gạo quyết / tui muốn / tớ sẽ …"', r'^(hạt gạo|tui|tớ|mình) (quyết|muốn|sẽ|phải)|phải (?!\w+ thôi\b).*(thôi|cho được)', 'cho thấy vật nhân vật thèm, để nhân vật khoe hoặc năn nỉ'),
     ('ai_ngo', 'câu chốt "muốn A… lại thành B"', r'ai ngờ|lại thành|ra thành|biến thành|mình thành', 'goi_y chung kết'),
     ('khong_biet', 'câu chốt "không biết A… mà/thì B"', r'^(không|hổng|đâu có) biết .*(mà|thì)', 'goi_y chung kết'),
     ('ban_hoi', 'câu hỏi cuối "Bạn …?"', r'^bạn\b.*\?|chỗ bạn|cho bạn\?', 'goi_y chung hỏi'),
-    ('a_hay_b', 'câu hỏi chọn phe "A hay B?"', r'\bhay\b[^?]*\?', 'goi_y chung hỏi'),
+    ('a_hay_b', 'câu hỏi chọn phe "A hay B?"', r'\w\s+hay\b\s+\w[^?]*\?', 'goi_y chung hỏi'),
     ('theo_doi', '"Theo dõi …"', r'^theo dõi', 'goi_y chung mời'),
     ('binh_luan', '"Bình luận nhé"', r'bình luận', 'hỏi câu trả lời được bằng một chữ thì khỏi nhắc'),
     ('tru_tui', 'Ai cũng … TRỪ TUI!', r'ai cũng .*trừ', 'câu này nghỉ ít nhất 5 tập sau mỗi lần dùng'),
@@ -364,9 +364,9 @@ def soi_loi_thoai(kb, cu, gan=5):
     y_dinh = set()
     for t, ai, s, d in C:
         lap = []; kh = khuon(s, d['loai'])
-        if not kh and not la_tuong_thanh(s):
+        if not la_tuong_thanh(s):           # luôn so câu; câu thuộc khuôn thì chỉ tính khi y hệt, phần đổi chữ để khuôn lo
             g = [(gan_giong(s, x), ten(c), x, c in gan_) for c in cu for _, _, x, _ in cau(c) if not la_tuong_thanh(x)]
-            g = [x for x in g if x[0] >= .75]
+            g = [x for x in g if x[0] >= (.99 if kh else .75)]
             if g:
                 m = max(g, key=lambda x: (x[3], x[0])); noi = ', '.join(dict.fromkeys(x[1] for x in g))
                 ngan = len(chu_tran(s).replace('?', '').split()) < 3
@@ -387,6 +387,11 @@ def soi_loi_thoai(kb, cu, gan=5):
     for k, v in dem.items():
         if len(v) >= 3:
             tk = next(x[1] for x in KHUON if x[0] == k); (vang if any(co_y(d) for _, d in v) else do).append((f'khuôn {tk} dùng {len(v)} lần ngay trong tập (giây {", ".join(f"{t:g}" for t, _ in v)})', 'từ lần ba người xem đoán trước được: đổi hoặc cắt ngang'))
+    trong = {}
+    for t, ai, s, d in C:
+        if len(chu_tran(s).split()) >= 3 and not la_tuong_thanh(s): trong.setdefault(chu_tran(s), [s, []])[1].append((t, d))
+    for x, v in trong.values():
+        if len(v) >= 2 and not any(co_y(d) for _, d in v) and not khuon(x): vang.append((f'"{x}" nói {len(v)} lần trong tập (giây {", ".join(f"{t:g}" for t, _ in v)})', 'lần sau đổi chữ hoặc đổi nghĩa; cố ý thì ghi co_y='))
     cham3 = [s for _, _, s, _ in C if re.search(r'\w…\s*\w', s)]
     if len(C) >= 5 and len(cham3) > .4 * len(C): vang.append((f'{len(cham3)}/{len(C)} câu ngắt giữa bằng dấu ba chấm', 'chỉ giữ ở câu có cú bẻ thật, còn lại nói thẳng một hơi'))
     # giọng thu sẵn
@@ -398,6 +403,7 @@ def soi_loi_thoai(kb, cu, gan=5):
 
 
 def in_loi_thoai(kb, k):
+    if not k['so_cau']: print(f"\n## Lời thoại {kb['ten']}: chưa có câu chữ nào để so"); return
     print(f"\n## Lời thoại {kb['ten']}: {k['moi']:.0%} câu mới ({k['so_cau']} câu, so với {len(k['so_voi'])} tập trước)" + ('  CÒN CHỖ PHẢI ĐỔI' if k['do'] else '  được'))
     for y, t in k['do']: print(f'  ⛔ {y}\n      → {t}')
     for y, t in k['vang']: print(f'  ⚠ {y}\n      → {t}')
@@ -543,13 +549,13 @@ def main():
     p = s.add_parser('giu_chan'); p.add_argument('tap'); p.add_argument('--kb'); p.add_argument('--du_lieu', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'du_lieu', 'giu_chan_kenh.json'))
     p = s.add_parser('bang'); p.add_argument('file'); s.add_parser('mau')
     p = s.add_parser('loi_thoai'); p.add_argument('file', nargs='*'); p.add_argument('--cu', default=os.path.join(GOC, 'tap_cu')); p.add_argument('--gan', type=int, default=5)
-    p = s.add_parser('goi_y'); p.add_argument('ai'); p.add_argument('tinh', nargs='?', default=''); p.add_argument('--n', type=int, default=8); p.add_argument('--cu', default=os.path.join(GOC, 'tap_cu')); p.add_argument('--kho', default=os.path.join(GOC, 'kho_loi_thoai.txt')); x = a.parse_args()
+    p = s.add_parser('goi_y'); p.add_argument('ai'); p.add_argument('tinh', nargs='*', default=[]); p.add_argument('--n', type=int, default=8); p.add_argument('--cu', default=os.path.join(GOC, 'tap_cu')); p.add_argument('--kho', default=os.path.join(GOC, 'kho_loi_thoai.txt')); x = a.parse_args()
     if x.lenh == 'mau': print(MAU); return 0
     if x.lenh == 'giu_chan': giu_chan(x.tap, x.du_lieu, doc(x.kb) if x.kb else None); return 0
     if x.lenh == 'bang': bang_giay(doc(x.file)); return 0
     if x.lenh == 'ma': ma(doc(x.file), x.bpm); return 0
     if x.lenh == 'so_ban_dung': return 1 if so_ban_dung(doc(x.file), x.chu) else 0
-    if x.lenh == 'goi_y': goi_y(x.ai, x.tinh, doc_cu(x.cu), max(1, x.n), x.kho); return 0
+    if x.lenh == 'goi_y': goi_y(x.ai, ' '.join(x.tinh), doc_cu(x.cu), max(1, x.n), x.kho); return 0
     if x.lenh == 'loi_thoai':
         cu = doc_cu(x.cu)
         if not cu: raise Loi(f'{x.cu}: không có tập cũ nào để so')
