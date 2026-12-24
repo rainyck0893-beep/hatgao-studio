@@ -359,14 +359,17 @@ def _tam_co(kieu, seed):
     return AS._ve_cairo(ve, 1500, 460, 0)
 
 
-def tien_canh(img, cam, t, kieu='co_hoa', cao=170, mo=2.2, gio=1.0, nhay=0.0):
+def tien_canh(img, cam, t, kieu='co_hoa', cao=170, mo=2.2, gio=1.0, nhay=0.0, giua=1.0):
     """Lấp dải trống ở đáy khung bằng tiền cảnh gần máy: cỏ hoa đung đưa hai lớp, trượt nhanh hơn cảnh khi máy lia (thị sai). Dải này nằm dưới nút YouTube nên không che truyện.
         img = CANH().ve(...); img = BC.tien_canh(img, cam, T); img = cham(hau_ky(img, ...))        # trước hậu kỳ, trước chữ
     kieu: 'co_hoa' (trưa) | 'co_chieu' | 'lua' (lúa chín) | 'khan_gia' (khán giả hạt gạo, gà con nhìn từ sau lưng, nhún theo nhịp; cho cảnh sân khấu, thi thố).
     nhay (0..1, riêng khán giả): nhảy cẫng, tung nón; đặt theo cú cười, ví dụ nhay=max(0, 1 - (T - t_cu) / .8). Khán giả nên đặt cao=250.
+    giua (0..1): độ đầy ở giữa khung; 0 là chỉ còn hai góc (nhân vật thoáng chân, hợp cảnh đông hoặc có nhiều đồ dưới đất).
     cao: chiều cao dải ở giữa khung (px, hai mép cao hơn). Đặt dưới 330 để không chạm nhân vật. Mỗi tập chỉ 2–4 cảnh rộng, và các cảnh cùng góc thì cùng có hoặc cùng không. Tốn khoảng 15 mili giây mỗi khung."""
     import cv2, numpy as np
     from core import W, H
+    if kieu != 'khan_gia' and kieu not in MAU_TC: raise ValueError(f'tien_canh: chưa có kiểu {kieu!r}, chọn {tuple(MAU_TC)} hoặc khan_gia')
+    if cao < 40: return img
     if kieu == 'khan_gia': return _khan_gia(img, cam, t, cao, mo, nhay)
     img = np.ascontiguousarray(img).copy(); Z = cam['zoom']; dx = cam['may_x'] * 1.5 * (1 + .3 * (Z - 1)); k = cao / 400 * (1 + .18 * min(1.0, Z - 1))
     for i, (sd, tl, day, them) in enumerate(((1, 1.12, 0, 0), (2, 1.0, 1, 34))):
@@ -376,7 +379,9 @@ def tien_canh(img, cam, t, kieu='co_hoa', cao=170, mo=2.2, gio=1.0, nhay=0.0):
             if not i: a[:, :, :3] = (a[:, :, :3] * .62).astype(np.uint8)
             _TC[khoa] = a
         a = _TC[khoa]; h, w = a.shape[:2]; y0 = H - h + int(them * k); lac = gio * (9 * math.sin(t * 1.5 + i * 1.3) + 4 * math.sin(t * 3.7 + i)) * k
-        M = np.float32([[1, -lac / h, lac - (w - W) / 2 - np.clip(dx * (1 + .35 * i), -(w - W) / 2 + 30, (w - W) / 2 - 30)], [0, 1, 0]]); b = cv2.warpAffine(a, M, (W, h), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0)); vung = np.ascontiguousarray(img[y0:H]); AS._ghep(vung, b[:H - y0]); img[y0:H] = vung
+        M = np.float32([[1, -lac / h, lac - (w - W) / 2 - np.clip(dx * (1 + .35 * i), -(w - W) / 2 + 30, (w - W) / 2 - 30)], [0, 1, 0]]); b = cv2.warpAffine(a, M, (W, h), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
+        if giua < 1: q = np.clip((np.abs(np.linspace(-1, 1, W)) - .42) / .38, 0, 1); q = giua + (1 - giua) * q * q * (3 - 2 * q); b = (b * q[None, :, None]).astype(np.uint8)
+        vung = np.ascontiguousarray(img[y0:H]); AS._ghep(vung, b[:H - y0]); img[y0:H] = vung
     return img
 
 
@@ -510,7 +515,7 @@ def _vuon_xa(chieu=False):
         for x, h in ((-70, 560), (1010, 640), (1165, 470), (120, 400)): _dua(c, x, 1262, h, LA[2], LA[1], r, 13, LA[3])
         tan_la(c, [(-150, 1180, 120), (-30, 1205, 95), (70, 1215, 74), (1230, 1165, 135), (1120, 1200, 100), (1020, 1218, 72), (925, 1228, 52), (165, 1230, 50)], hg, 21, .55, 34, LA)
         for x, h, sg in ((598, 205, 1), (838, 262, -1)): _chuoi(c, x, 1262, h, LA, r)
-    ss = [AS.Lop(rang_xa, z=8, suong=0.0, mo=2.2), AS.Lop(ruong, z=4, suong=0.0, mo=2.0), AS.Lop(vuon, z=2.0, suong=0.0, mo=2.6)]      # mờ nhẹ sau hàng rào: nhân vật nét hơn nền
+    ss = [AS.Lop(rang_xa, z=8, suong=0.0, mo=4.0), AS.Lop(ruong, z=4, suong=0.0, mo=2.0), AS.Lop(vuon, z=2.0, suong=0.0, mo=2.6)]      # mờ nhẹ sau hàng rào: nhân vật nét hơn nền
     return ss
 
 

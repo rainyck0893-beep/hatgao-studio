@@ -441,7 +441,7 @@ def phoi_cuoi(m, muc=None, phong='san', vang=.5, kick_moc=(), bom=.25, noi=7.0, 
     3 Tiếng động (kênh sfx) được nhường chỗ: nhạc hạ xuống 30 ms TRƯỚC tiếng lớn cho tới khi tiếng đó nổi hơn nhạc `noi` LU, hạ tối đa `ha` dB, trả lại trong 0,25 s. Giọng tương tự với `noi_giong`.
       nin: các giây có cú gây cười lớn: nhạc nín 0,14 s ngay trước cú đó (hạ thêm 14 dB) để tai đang trống thì tiếng tới.
     4 Vang bằng phòng `phong` ('bep' | 'san' | 'hoi_truong'), nhỏ hơn âm khô. 5 Chỉnh sáng tối về `chat` dB (dải 2,5–5 kHz so với 500–2000 Hz sau loa; bài Tiệc âm nhạc là -5; -6,5 chừa thêm chỗ cho lời, cảnh nhạc không lời có thể đặt -5). 6 Chặn đỉnh, đưa về `dich`.
-    7 (24/12) Giai điệu nổi: đưa bè chính vào kênh 'giai' (m.them('giai', …)): lúc bè chính kêu, dải giữa của phần đệm tự nhường tới khi bè chính nổi hơn `giai_noi` LU sau loa điện thoại, tối đa 7 dB.
+    7 (24/12) Giai điệu nổi: đưa bè chính vào kênh 'giai' (m.them('giai', …)): lúc bè chính kêu, dải giữa của phần đệm tự nhường tới khi bè chính nổi hơn `giai_noi` LU sau loa điện thoại (mức nhắm tới; nhường tối đa 7 dB nên bài dày đạt khoảng 5–6). muc['giai'] chỉnh riêng bè chính.
     8 (24/12) Không gian: canh='vuon' | 'ruong' | 'bien' | 'bep' | 'san_khau' | 'dem' (am_thanh2.canh) hoặc mảng (2, n), nhỏ hơn nhạc `canh_muc` LU, tự lớn lên 7 dB lúc nhạc tắt để khoảng lặng không bị chết tiếng."""
     import do_loa_dien_thoai as DL
     K = {q: v.copy() for q, v in (m.k if isinstance(m, Ban) else m).items()}; n = next(iter(K.values())).shape[1]; gui = m.gui.copy() if isinstance(m, Ban) else np.zeros((2, n)); muc = muc or {}; ghi_ = {}
@@ -461,9 +461,9 @@ def phoi_cuoi(m, muc=None, phong='san', vang=.5, kick_moc=(), bom=.25, noi=7.0, 
         if can and co[q] and q in CAN and not (q == 'nhac' and giai is not None): x = np.clip(ref + CAN[q] - DL.lufs(DL.loa(K[q])), -8, 8); K[q] *= _db(x); ghi_['can_' + q] = round(float(x), 1)
         K[q] *= muc.get(q, 1.0)
     if giai is not None:                                                                # phần đệm nhường dải giữa cho bè chính, rồi bè chính nhập vào kênh nhạc
-        Lg, La = _muc5(giai, .12), _muc5(K['nhac'] + K['bass'] + K['trong'], .12); y = np.where(Lg > np.percentile(Lg, 95) - 16, np.clip(La + giai_noi - Lg, 0, 7), 0); gg = _tron(_db(-y), .02, .18); GG = np.interp(np.arange(n), np.arange(len(gg)) * int(.005 * SR), gg)
+        giai = giai * muc.get('giai', muc.get('nhac', 1.0)); Lg, La = _muc5(giai, .12), _muc5(K['nhac'] + K['bass'] + K['trong'], .12); y = np.where(Lg > np.percentile(Lg, 95) - 16, np.clip(La + giai_noi - Lg, 0, 7), 0); gg = _tron(_db(-y), .02, .18); GG = np.interp(np.arange(n), np.arange(len(gg)) * int(.005 * SR), gg)
         for q in ('nhac', 'bass', 'trong'): b = np.stack([loc(loc(c, 450, None, 1), None, 5500, 1) for c in K[q]]); K[q] = K[q] - b * (1 - GG)
-        ghi_['dem_nhuong'] = round(float(-20 * np.log10(gg.mean())), 1); keu = Lg > np.percentile(Lg, 95) - 16; Ls = _muc5(K['nhac'] + K['bass'] + K['trong'], .12); ghi_['giai_hon_dem'] = tuple(round(float(np.percentile((Lg - q)[keu], 25)), 1) for q in (La, Ls)); ghi_['giai_phan_%'] = tuple(round(float(100 * _db(Lg[keu] * 2).sum() / (_db(Lg[keu] * 2) + _db(q[keu] * 2)).sum())) for q in (La, Ls)); K['nhac'] = K['nhac'] + giai * muc.get('nhac', 1.0)
+        ghi_['dem_nhuong'] = round(float(-20 * np.log10(gg.mean())), 1); keu = Lg > np.percentile(Lg, 95) - 16; Ls = _muc5(K['nhac'] + K['bass'] + K['trong'], .12); ghi_['giai_hon_dem'] = tuple(round(float(np.percentile((Lg - q)[keu], 25)), 1) for q in (La, Ls)); ghi_['giai_phan_%'] = tuple(round(float(100 * _db(Lg[keu] * 2).sum() / (_db(Lg[keu] * 2) + _db(q[keu] * 2)).sum())) for q in (La, Ls)); K['nhac'] = K['nhac'] + giai
     nen = K['nhac'] + K['bass'] + K['trong']; Ln = _muc5(nen, .30); g = np.zeros(len(Ln)); to = np.percentile(Ln, 60)
     if co['sfx'] and can_sfx is not None: x = float(np.clip(to + can_sfx - _muc5(K['sfx'], .2).max(), -5, 8)); K['sfx'] *= _db(x); ghi_['can_sfx'] = round(x, 1)
     for q, x, nguong in (('sfx', noi, -14.), ('giong', noi_giong, -14.)):                 # tiếng càng lớn nhạc càng nhường: tiếng nhỏ chỉ cần nổi hơn 0,3 × x
@@ -476,7 +476,9 @@ def phoi_cuoi(m, muc=None, phong='san', vang=.5, kick_moc=(), bom=.25, noi=7.0, 
     ir = ir_phong(phong); wet = np.stack([sg.fftconvolve(gui[c] * (.4 + .6 * G) + .10 * (K['nhac'][c] + K['giong'][c]), ir[c])[:n] for c in (0, 1)]); o = kho + vang * wet
     if canh is not None:                                                                # không gian: không bị nhạc, tiếng động kéo xuống; lớn lên khi nhạc tắt
         if isinstance(canh, str): import am_thanh2 as A2; canh = A2.canh(canh, n / SR)
-        cc = np.zeros((2, n)); w = np.asarray(canh)[:, :n]; cc[:, :w.shape[1]] = w; tat = np.clip((to - 14 - _muc5(nen * G, .25)) / 10, 0, 1); lon = _tron(_db(-7 * (1 - tat)), .15, .35); cc *= _db(to + canh_muc + 7 - DL.lufs(DL.loa(cc))); o = o + cc * np.interp(np.arange(n), np.arange(len(lon)) * int(.005 * SR), lon)
+        cc = np.zeros((2, n)); w = np.atleast_2d(np.asarray(canh, float))[:, :n]; cc[:, :w.shape[1]] = w; moc_ = to
+        if to < -55: moc_ = DL.lufs(DL.loa(K['giong'] + K['sfx'])) - 6                      # phim không có nhạc: neo theo giọng, tiếng động
+        tat = np.clip((to - 14 - _muc5(nen * G, .25)) / 10, 0, 1); lon = _tron(_db(-7 * (1 - tat)), .15, .35); cc *= _db(moc_ + canh_muc + 7 - DL.lufs(DL.loa(cc))); o = o + cc * np.interp(np.arange(n), np.arange(len(lon)) * int(.005 * SR), lon)
     o = np.stack([loc(c, 32) for c in o]); e = np.sqrt(sg.lfilter([1 - .99985], [1, -.99985], (o ** 2).mean(0))) + 1e-6; th = np.percentile(e, 80); o = o * np.minimum(1, (th / e)) ** .18            # dính nhẹ, tỉ lệ khoảng 1,2 : 1
     for _ in range(2):
         L = DL.loa(o); f, Q = sg.welch(L, SR, nperseg=4096); x = chat - 10 * np.log10(Q[(f >= 2500) & (f < 5000)].sum() / Q[(f >= 500) & (f < 2000)].sum()); x = float(np.clip(x, -5, 5)); o = np.stack([sg.sosfilt(DL.bq('dinh', 3400, x, .75), c) for c in o]); ghi_['sang'] = round(ghi_.get('sang', 0) + x, 1)

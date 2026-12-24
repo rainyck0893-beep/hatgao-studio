@@ -503,6 +503,8 @@ try:
         return m_
     c_, d_ = NN.phoi_cuoi(bai_('nhac')), NN.phoi_cuoi(bai_('nhac')); assert np.array_equal(c_, d_), 'phoi_cuoi phải lặp lại được'
     m_ = bai_('giai'); g_ = NN.phoi_cuoi(m_); h_ = NN.phoi_cuoi(bai_('giai'), giai_noi=-40); assert not np.array_equal(g_, h_), 'giai_noi không có tác dụng'
+    import trend_rieng as TR_; m_ = bai_('giai'); TR_.lo_im(m_, 1.0, .25); assert np.abs(m_.k['giai'][:, int(1.05 * NN.SR):int(2.2 * NN.SR)]).max() < 1e-9, 'lo_im phải tắt cả kênh giai điệu'
+    assert DN.tron(DN.P(), dict(DN.P(), bt=('nam', None)), 1.0)['bt'] == ('nam', None) and 'bt' not in DN.tron(dict(DN.P(), bt=('nam', None)), DN.P(), 1.0)
     r_ = lambda x: 20 * np.log10(np.sqrt((x[:, int(3.6 * NN.SR):] ** 2).mean()) + 1e-9); k_ = NN.phoi_cuoi(bai_('nhac'), canh='vuon'); assert r_(k_) > r_(c_) + 6, f'lúc nhạc tắt phải nghe được không gian: {r_(k_):.1f} so với {r_(c_):.1f}'
     print(f'  OK  Xưởng 24/12: bàn tay (tắt thì y cũ), {len(NC.TAY)} dáng tay, 4 tiền cảnh, nền rõ (cháy trắng {sang_[0]:.0%} còn {sang_[1]:.0%}), 6 không gian, giai điệu nổi, kèn, đàn xếp')
 except Exception as e:

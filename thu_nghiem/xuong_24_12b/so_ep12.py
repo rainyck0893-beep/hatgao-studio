@@ -13,7 +13,7 @@ if MOI:
         return E._SAN[0]
     def ra(ve, t, cam, chu=None, bong=(), hop=(), sau=None, co=.75):
         cam = BC.giu_khung(cam, list(hop)); img = E.san().ve(t, ve_nhan_vat=ve, bong=bong, huong_nang=E.HN, co_nv=co, **cam)
-        if co == .75 and cam['zoom'] < 1.35: img = BC.tien_canh(img, cam, t, 'co_hoa')      # cảnh rộng cùng góc thì cùng có cỏ, cận cảnh thì không
+        if co == .75 and cam['zoom'] < 1.35: img = BC.tien_canh(img, cam, t, 'co_hoa', giua=0)      # cỏ ở hai góc cảnh rộng, cận cảnh thì không
         img = E.cham(E.hau_ky(img, BC.proj(cam, *E.SUN), t, tia=0, hat=1.6, am=.12))
         if sau: img = sau(img)
         return E.ve_chu_len(img, chu) if chu else img

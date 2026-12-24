@@ -221,11 +221,12 @@ def nhac_tru_tui(m, t0, PH, kieu='khoe', giong=True, a=1.0, dut=False):
     if giong: m.them('giong', tieng_tui(79 + G if not x else 72 + G, .34 if not x else .55), g(3) - .02, .95 * a, 0, .18)
 
 
-def lo_im(m, t0, PH, tu=3.35, den=5.0, con=0.0, kenh=('trong', 'bass', 'nhac')):
+def lo_im(m, t0, PH, tu=3.35, den=5.0, con=0.0, kenh=('trong', 'bass', 'nhac', 'giai')):
     """Khoét lỗ im trong nhạc nền đã phối (gọi TRƯỚC khi thêm nhac_tru_tui): cả nhạc nền nhường hẳn 4 phách của câu và phách im."""
     import nhac_nhay as N
     t = np.arange(m.n) / N.SR; g = np.interp(t, [t0 - .02, t0, t0 + den * PH - .01, t0 + den * PH], [1, con, con, 1])
-    for q in kenh: m.k[q] *= g
+    for q in kenh:
+        if q in m.k: m.k[q] *= g
     m.gui *= g
 
 

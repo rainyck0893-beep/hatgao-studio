@@ -60,7 +60,8 @@ def song(p, t, hat=0, manh=1.0, giat=None):
 def tron(p, q, k):
     """Hoà hai tư thế (k: 0 → p, 1 → q)."""
     f = lambda a, b: tuple(f(x, y) for x, y in zip(a, b)) if isinstance(a, tuple) else lerp(a, b, k)
-    return {n: (p if k < .5 else q).get(n) if n == 'bt' else f(p[n], q[n]) if n in q else p[n] for n in p}
+    o = {n: f(p[n], q[n]) if n in q and n != 'bt' else p[n] for n in p}; o.pop('bt', None); bt = (p if k < .5 else q).get('bt')      # dáng bàn tay thì đổi hẳn ở giữa chừng
+    return o if bt is None else dict(o, bt=bt)
 
 
 # ------------------------------------------------------------------ động tác (b: phách)
