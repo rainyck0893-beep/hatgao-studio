@@ -150,6 +150,8 @@ try:
         r_ = lt_(('Nhưng thành bồn… cao quá trời!', '', ''), ('Ăn hết nhà, tối nay NGỦ ĐÂU?', '', ''), ('Đói quá hay là mình nằm?', '', '')); assert '"Ăn hết nhà… tối nay NGỦ ĐÂU?!" (Tập 12)' in r_.stdout and 'y hệt "Nhưng thành bồn' in r_.stdout, r_.stdout[-600:]   # câu chép y nguyên có dính khuôn vẫn phải bắt
         r_ = lt_(('Ai để đất ở đây vậy?!', '', ''), ('Xin lỗi cái nhà nha.', '', '')); assert r_.returncode == 0 and '100% câu mới' in r_.stdout and '⛔' not in r_.stdout, r_.stdout[-600:]
         r_ = lt_(('Ủa, cái gì vậy?', '', 'co_y=lật nghĩa'), ('Ngộ ghê ta', '', '')); assert r_.returncode == 0 and 'cố ý' in r_.stdout, r_.stdout[-600:]
+        r_ = lt_(('Bạn ăn CỬA hay VÁCH trước?', '', ''), ('Ai để đất ở đây vậy?!', '', '')); assert 'chỉ đổi một chữ so với "Bạn ăn CỬA hay MÁI trước?" (Tập 12)' in r_.stdout and '50% câu mới' in r_.stdout, r_.stdout[-600:]   # câu khuôn đổi một chữ
+        r_ = lt_(('', '', ''), ('', '', '')); assert r_.returncode == 2, 'file không có chữ phải trả mã 2'
     r_ = goi_('loi_thoai'); assert r_.returncode == 0 and '| TUA LẠI… |' in r_.stdout and 'cm_a_a_a' in r_.stdout, r_.stderr[-200:]
     r_ = goi_('goi_y', 'Trâu', 'hoang'); assert r_.returncode == 0 and 'câu chưa dùng' in r_.stdout and goi_('goi_y', 'Ma').stderr.startswith('Lỗi:'), r_.stderr[-200:]
     for f_ in (lambda c: V.bot(c, 540, 1500, 500, 500, 'non', 'lu', .5), lambda c: V.nha(c, 540, 1500, 700, 800, 1, 1, 1, 1), lambda c: V.nha(c, 540, 1500, 700, 800, do=.6, mai=.4), lambda c: V.banh(c, 540, 1500, 700, 800, .6),

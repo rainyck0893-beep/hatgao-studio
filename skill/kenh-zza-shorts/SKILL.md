@@ -438,6 +438,8 @@ python3 cham_kich_ban.py giu_chan 8 --du_lieu <file.json>         # 6. có số 
 python3 cham_kich_ban.py goi_y Nếp hoảng                 # tên có dấu cách thì để ngoặc kép: goi_y "Cà Phê" thất bại
                                                          # lúc viết: câu trong kho theo nhân vật, tình huống, đã bỏ câu dùng rồi
 python3 cham_kich_ban.py loi_thoai /tmp/tap14.kb         # BẮT BUỘC trước khi dựng: ⛔ phải đổi (mã thoát 1), ⚠ nên xem
+#   câu khuôn chỉ đổi một chữ so với tập cũ ('Bạn ăn CỬA hay MÁI…' → '…hay VÁCH…') báo ⚠ và không tính câu mới (Xưởng 25/12);
+#   file không có câu chữ nào: mã thoát 2 (thường là sai file)
 python3 cham_kich_ban.py loi_thoai                       # bảng đếm câu, khuôn, giọng thu sẵn của mọi tập, dùng ở họp tuần
 ```
 - **Dựng khi hết ⛔ và từ 80% câu mới.** `cham` cũng in một dòng tóm tắt, không tính vào điểm.
