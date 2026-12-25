@@ -561,6 +561,33 @@ V.la_to(c, 'GỚM!', 'EWW!', 640, 330, 190, T, t0, t1)                          
 - **Nhạc** `python3 bai_dep_xau.py nhac.wav`: Đô trưởng, 120 BPM, mộc cầm và sáo hỏi, kèn trầm luyến đáp; mỗi lần ĐẸP là câu hỏi, mỗi lần XẤU là câu đáp. Bè chính nằm trong dải giữa, không dùng giọng hát hay tiếng kêu lặp làm nền: bản trước lặp tiếng "cục cục" làm nền thì nghe khó chịu.
 - **Bài học dựng:** 27 cảnh còn 10, mỗi cảnh 2–4 giây, một trò duy nhất cả phim; chữ nhanh nhất từ 23 còn 15 ký tự mỗi giây.
 
+## 3r. Bộ cú cười: cú dứt khoát, khựng khung chạm, giật mình so le, nhép miệng theo tiếng (Lớp 25/12) – `dieu_nhay.py`, `cach_quay.py`, `nang_cap.py`
+
+Nhắm hai chỗ yếu của phim: **2 giây mở đầu** và **cú cười**. Chín người chấm mù (ba vòng, chỉ xem ảnh khung, không tiếng) đều xếp cách mới trên cách cũ: 60,2 so với 42,5, thang 80. Chỉ là hàm thêm vào, không gọi thì tập cũ vẽ y như trước. Cần `NC.bat_hinh_moi(HN)` (mục 3m).
+```python
+q  = CQ.khung_hinh(T, (1.50, (4.0, .13)))                                # giây DIỄN: hình khựng ở khung chạm rồi chạy bù, tiếng không lệch. Mỗi cú: giây, hoặc (giây, khựng bao lâu)
+p  = D.cu(p, q, 1.50, da=.24, manh=1.2, huong=(0, 1))                    # lấy đà → vươn 2 khung → chạm, bẹp → nảy; (0, 1) dậm hoặc bị đập xuống, (1, 0) vung phải, (0, -1) bật lên
+pb = D.giat_minh(pb, q, 1.57 + .09 * i); bc = D.mat_giat(q, 1.57 + .09 * i, 'vui', 'hoang')    # bạn thứ i: thụt, nhắm tịt, bắn lên xoè tay, nón bay
+D.no_va(c, x, y, 330, q - 1.50)                                          # sao va chạm kiểu truyện tranh, vẽ TRƯỚC nhân vật để ló ra sau lưng
+bc = NC.nhep('gian', T, t0, t1, 'Ai LIỆNG trúng TUI vậy?!')              # miệng đi theo từng tiếng; mắt, mày giữ nét 'gian'; ngoài t0..t1 trả lại 'gian'
+img = CQ.nhoe_that(canh, T, khi=[(1.38, 1.48)], n=8)                     # nhoè thật; canh(giây) → ảnh CHƯA có chữ, gọi ở ngoài cùng rồi mới ve_chu_len
+```
+**Dùng theo thứ tự đáng làm:**
+1. **Mở phim kể trọn một chuyện nhỏ trong 2,75 giây:** mặt to kín nửa khung dưới, nét mặt khớp câu thoại NGAY khung đầu, kẻ gây chuyện có mặt sẵn; việc bất ngờ đầu tiên trước giây 1, cú đập khoảng giây 1,5, dư âm và cái lườm trước giây 2,75.
+2. **`cu` đi cùng `khung_hinh`** cho mỗi cú va, dậm, vung. Đưa `q` vào tư thế, vật bay, bụi; máy rung, chữ, nhạc vẫn theo `T`. Mỗi giây tối đa một cú khựng lớn; khựng 0,06 cú nhỏ, 0,10–0,14 cú lớn.
+3. **Mặt to đúng cú cười.** Đầu to thì vẽ kèm thân (đầu không thân bị chê ngay); không bàn tay, nón, chữ nào che mặt.
+4. **Nhép miệng** cho mọi câu thoại: một dòng mỗi câu, gần như không tốn giờ vẽ. Chữ VIẾT HOA há to và lâu hơn, dấu … là ngậm miệng. `t1` là lúc nói xong, thường sớm hơn lúc chữ tắt 0,2–0,4 giây.
+5. **Giật mình so le:** mỗi bạn trễ nhau 0,07–0,1 giây; sau khoảng 0,8 giây cho mỗi bạn một nét mặt khác.
+6. **Nhỏ rồi mới nổ:** trước cú lớn nhất phim cho một tiếng nhỏ xíu, cả nhóm tỉnh queo nửa giây, rồi mới nổ. Nổ ngay thì xẹp.
+7. **`no_va`** chỉ cho 3–4 cú lớn nhất phim. **`nhoe_that`** chỉ 2–5 khung ngay TRƯỚC khung chạm và chỉ khi vật bay đi xa; khung chạm phải nét. Từ 8 mẫu trở lên, ít hơn thì thành bóng nhiều mắt.
+
+- **Thiếu giờ thì bỏ dần:** nhoè thật (tốn n lần giờ vẽ) → sao va chạm → giật mình so le → nhép miệng. Đừng bỏ 1, 2, 3.
+- **Vật rơi trúng đầu:** `cu` làm nhân vật vươn cao 2 khung rồi bẹp hẳn, nên tới khung chạm vật phải còn ở trên chóp nón lúc VƯƠN, và đúng khung chạm nằm trên chóp nón lúc BẸP (xem `CHOP`, `DINH` trong mẫu).
+- **Đừng:** nhìn từ trên xuống ở câu mở (nón che hết mặt); cho cả nhóm xoay tròn lúc cú va (quay lưng, mất mặt); chớp trắng cả khung lúc nổ; chữ tiếng động nhảy chỗ theo từng bạn.
+- **Tiếng** đập đúng khung chạm rất gắt: ghép xong đo lại đỉnh, cao hơn -1 dBTP thì hạ rồi ghép lại.
+- **Chưa chắc:** chưa ai nghe bằng tai; đoạn nhảy dựng bằng `cu` không thay được động tác riêng dễ bắt chước.
+- **Mẫu 5 giây** `thu_nghiem/xuong_25_12/mau_cu_cuoi.py`: xoài rơi trúng nón, `MOI=1` và `MOI=0` cùng truyện, cùng mốc giây; lệnh chạy ở đầu tệp.
+
 ## 4. Đăng video
 
 - Minh tự đăng từ điện thoại. Claude không đăng, không sửa, không xoá video trên YouTube.

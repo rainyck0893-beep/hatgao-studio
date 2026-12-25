@@ -441,7 +441,7 @@ def _tron_so(a, b, k):
 
 def ten_bc(bc):
     """Tên biểu cảm đang rõ nhất (bc là tên, hoặc bộ (a, b, k) đang chuyển dần từ a sang b)."""
-    return bc if isinstance(bc, str) else (bc[0] if bc[2] < 0.5 else bc[1])
+    return (bc if isinstance(bc, str) else (bc[0] if bc[2] < 0.5 else bc[1])).split('~')[0]      # 'vui~a' (đang nhép chữ a) vẫn là 'vui'
 
 
 def _bc3(bc):
@@ -573,6 +573,39 @@ def _khoi_non(c, rong):
     c.set_source(g); c.paint(); g = cairo.LinearGradient(s * rong * .95, 0, s * rong * .10, 0)
     for k, a in ((0, .15), (.35, .50), (.62, .10), (1, 0)): g.add_color_stop_rgba(k, 1, .97, .78, a * m)
     c.set_source(g); c.paint()
+
+
+# ------------------------------------------------------------------ nhép miệng theo từng tiếng (Lớp 25/12)
+_AM = {'a': (8.6, 12.5, 1.0, 0, .17, 0, .85), 'o': (4.9, 9.6, -1.4, 0, 0, 0, .35), 'u': (3.5, 5.6, -1.0, 0, 0, 0, 0), 'e': (9.4, 7.4, 1.5, 0, .30, 0, .55), 'm': (5.6, 1.1, .5, 0, 0, 0, 0)}
+_NGUYEN = {**dict.fromkeys('aăâ', 'a'), **dict.fromkeys('oô', 'o'), **dict.fromkeys('uươ', 'u'), **dict.fromkeys('eêiy', 'e')}
+
+
+def _tieng(cau):
+    """Tách câu thành từng tiếng: [(khẩu hình, độ mở, trọng số thời gian)]. Tiếng VIẾT HOA há to và ngân lâu hơn; dấu … là một quãng ngậm miệng."""
+    import re, unicodedata
+    ra = []
+    for w in re.findall(r'[^\W\d_]+|…', cau):
+        if w == '…': ra.append(('m', .8, .7)); continue
+        g = ''.join(q for q in unicodedata.normalize('NFD', w.lower().replace('ươ', 'ơ')) if q not in '\u0300\u0301\u0303\u0309\u0323'); g = unicodedata.normalize('NFC', g); to = w.isupper() and len(w) > 1
+        v = [_NGUYEN[q] for q in g if q in _NGUYEN] or ['u']; k = 'a' if 'a' in v else v[-1] if len(v) > 1 and v[-1] == 'o' else v[0]; ra.append((k, 1.30 if to else .92, 1.5 if to else 1.0))
+    return ra or [('m', .8, 1.0)]
+
+
+def nhep(bc, T, t0, t1, cau, manh=1.0):
+    """Nhép miệng đúng từng tiếng Việt trong lúc bong bóng thoại đang hiện. Trả về bieu_cam mới (mắt, mày giữ nguyên, chỉ miệng đổi):
+        bc = NC.nhep('gian', T, 13.0, 14.3, 'Nón TUI đâu mất rồi?!');  D.ve(c, 'gao', x, y, s, p, bc, …)
+    t0, t1: lúc bắt đầu và nói xong (thường chữ hiện t0, nói xong sớm hơn lúc chữ tắt 0,2–0,4 giây). Ngoài khoảng đó trả lại bc cũ. Cần bat_hinh_moi()."""
+    if not t0 <= T < t1 or not HINH['bat']: return bc
+    goc = ten_bc(bc); ds = _tieng(cau); tong = sum(w for *_, w in ds); u = (T - t0) / (t1 - t0) * tong; i = 0
+    while i < len(ds) - 1 and u >= ds[i][2]: u -= ds[i][2]; i += 1
+    def ten(k, mo):
+        n = f'{goc}~{k}{int(mo * 100)}'
+        if n not in BC3: w, h, kh, le, rt, rd, lu = _AM[k]; g = BC3[goc]['mieng']; kh = kh + .45 * g[2] if g[2] >= 0 else -.55 * abs(kh) + .60 * g[2]; BC3[n] = dict(BC3[goc], mieng=(w * (.80 + .20 * mo), h * mo, kh, .4 * g[3], rt, rd, lu))      # mặt đang buồn, giận, hoảng thì khoé miệng vẫn trễ xuống
+        return n
+    k, mo, w = ds[i]; f = u / w; mo *= manh; truoc = ds[i - 1] if i else ('m', .8, 1); a = ten(truoc[0], truoc[1] * manh * .55); b = ten(k, mo)
+    if f < .30: return (a, b, _de(f / .30))                                  # mở ra
+    if f < .62: return b                                                     # giữ
+    return (b, ten(k, mo * .50) if i < len(ds) - 1 else ten('m', .8), _de((f - .62) / .38))      # khép bớt trước tiếng sau
 
 
 # ------------------------------------------------------------------ đường diễn mặt: mắt đi trước, đầu theo sau, chớp khi quay

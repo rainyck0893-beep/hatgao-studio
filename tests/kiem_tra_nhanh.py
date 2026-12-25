@@ -544,6 +544,38 @@ except Exception as e:
     print(f'  LỖI Tập 13: {e}')
     traceback.print_exc()
 
+# Bộ cú cười (25/12, SKILL.md 3r): nhép miệng theo tiếng, cú dứt khoát, giật mình, sao va chạm, khựng khung chạm, nhoè thật
+try:
+    import numpy as np, nang_cap as NC, dieu_nhay as DN, cach_quay as CQ, ruong_muoi as RM_
+    hinh_cu, bc3_cu = dict(NC.HINH), set(NC.BC3)
+    try:
+        assert NC.nhep('gian', 1.5, 1, 2, 'Nón TUI đâu?') == 'gian', 'chưa bật hình mới thì nhep phải trả lại đúng biểu cảm cũ'
+        NC.bat_hinh_moi((.5, -.85)); assert NC.nhep('gian', .9, 1, 2, 'Nón TUI đâu?') == NC.nhep('gian', 2, 1, 2, 'Nón TUI đâu?') == 'gian', 'ngoài lúc nói phải trả lại biểu cảm cũ'
+        assert [k_ for k_, *_ in NC._tieng('Nón TUI đâu mất rồi… hả?!')] == ['o', 'u', 'a', 'a', 'o', 'm', 'a'] and NC._tieng('?!')[0][0] == 'm', NC._tieng('Nón TUI đâu mất rồi… hả?!')
+        for bc_ in list(NC.BC3):                                                    # mọi biểu cảm, kể cả đang chuyển dần, và câu không có chữ
+            for x_ in (1.02, 1.3, 1.77, 1.99): m_ = NC._bc3(NC.nhep((bc_, 'vui', .2), x_, 1, 2, 'Ủa… TRỜI ơi!')); assert m_['mt'] == NC._bc3(bc_)['mt'] and all(np.isfinite(m_['mieng'])), bc_
+        ve_ = lambda bc: _ve(lambda c: (DN.ve(c, 'gao', 300, 1500, 300, DN.P(), bc, (0, 0), 0, ('non',), .4), RM_.muoi(c, 800, 1500, 260, DN.P(), bc, (0, 0), 0, .4)))
+        g_, n_ = ve_('gian'), ve_(NC.nhep('gian', 1.45, 1, 2, 'Nón TUI đâu?')); assert not np.array_equal(g_, n_) and NC.ten_bc(NC.nhep('gian', 1.45, 1, 2, 'TUI')) == 'gian', 'miệng phải cử động'
+    finally:
+        NC.HINH.clear(); NC.HINH.update(hinh_cu); [NC.BC3.pop(k_) for k_ in set(NC.BC3) - bc3_cu]
+    p_ = DN.P(tay=((-50, 20), (52, -26))); goc_ = repr(p_)
+    for ham_ in (lambda t, m: DN.cu(p_, t, 2, manh=m), lambda t, m: DN.cu(p_, t, 2, manh=m, huong=(1, 0)), lambda t, m: DN.cu(p_, t, 2, manh=m, huong=(0, -1)), lambda t, m: DN.giat_minh(p_, t, 2, m)):
+        assert ham_(1.5, 1) == p_ == ham_(3.4, 1) and repr(p_) == goc_, 'ngoài cú phải giữ nguyên tư thế, không sửa dáng gốc'
+        for m_ in (.6, 1.6): d_ = [ham_(1.7 + i_ / 60, m_) for i_ in range(100)]; assert all(.3 < q_['sq'] < 1.8 for q_ in d_) and len({round(q_['sq'], 3) for q_ in d_}) > 20
+    assert DN.cu(p_, 1.95, 2)['sq'] > 1.1 and DN.cu(p_, 2.0, 2)['sq'] < .8, 'vươn dài ngay trước, bẹp đúng khung chạm'
+    assert [DN.mat_giat(t_, 2, 'vui', 'lo') for t_ in (1.9, 2.05, 2.2)] == ['vui', 'nham', 'lo']
+    assert _ve(lambda c: DN.no_va(c, 540, 960, 300, 0)).any() and not _ve(lambda c: DN.no_va(c, 540, 960, 300, .2)).any() and not _ve(lambda c: DN.no_va(c, 540, 960, 300, -.01)).any()
+    for cu_ in ((1.0,), (1.0, (1.5, .13)), (1.0, 1.2, (1.4, .14)), (1.0, 1.1), ((2.0, .1), 1.0)):    # khựng rồi chạy bù: thời gian diễn không lùi, không vượt giờ thật, bù xong thì khớp lại
+        d_ = [CQ.khung_hinh(i_ / 30, cu_) for i_ in range(90)]; assert all(b_ >= a_ - 1e-9 for a_, b_ in zip(d_, d_[1:])) and all(q_ <= i_ / 30 + 1e-9 for i_, q_ in enumerate(d_)) and d_[-1] == 89 / 30 and d_[20] == 20 / 30, cu_
+        for t_ in [x_ if isinstance(x_, float) else x_[0] for x_ in cu_]: assert abs(CQ.khung_hinh(t_, cu_) - t_) < 1e-9, f'khung chạm {t_} phải hiện đúng lúc: {cu_}'
+    dem_ = []; anh_ = lambda t: (dem_.append(t), np.full((8, 8, 3), int(100 + 100 * t), np.uint8))[1]
+    assert CQ.nhoe_that(anh_, .5, khi=[(.6, .7)])[0, 0, 0] == 150 and dem_ == [.5]; dem_.clear(); x_ = CQ.nhoe_that(anh_, .65, khi=[(.6, .7)], n=8); assert len(dem_) == 8 and dem_[-1] == .65 and x_.dtype == np.uint8 and 160 <= x_[0, 0, 0] <= 165
+    print('  OK  bộ cú cười: nhép miệng 13 biểu cảm, cú dứt khoát 3 hướng, giật mình, sao va chạm, khựng khung chạm không lệch giờ, nhoè thật')
+except Exception as e:
+    loi.append(f'bộ cú cười: {e}')
+    print(f'  LỖI bộ cú cười: {e}')
+    traceback.print_exc()
+
 # Kho công khai: không được có file tiếng (giọng anh Minh giữ lại, 23/12)
 try:
     ds_ = subprocess.run(['git', '-C', ROOT, 'ls-files', '-c', '-o', '--exclude-standard'], capture_output=True, text=True, check=True).stdout.splitlines()
