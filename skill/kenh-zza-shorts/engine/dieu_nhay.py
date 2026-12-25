@@ -62,7 +62,7 @@ def cu(p, t, t0, da=.24, manh=1.0, huong=(0.0, 1.0)):
     """CÚ DỨT KHOÁT (Lớp 25/12): lấy đà ngược hướng → 2 khung vươn dài theo hướng → CHẠM đúng t0 → bẹp quá mức → nảy lò xo rồi lắng. Bọc quanh tư thế sẵn có:
         p = D.cu(p, T, 48.0)                       # dậm xuống;  huong=(1, 0): vung sang phải, (0, -1): bật lên
     da: thời gian lấy đà (0,2–0,35 giây; ngắn quá thì người xem không kịp biết sắp có gì). manh: 0,6 nhẹ … 1,6 cú lớn nhất phim. Kèm CQ.khung_hinh để khựng đúng khung chạm."""
-    x = t - t0; F = 1 / 30
+    x = t - t0 + 1e-6; F = 1 / 30                                                # 1e-6: mốc rơi đúng khung thì khung đó là khung chạm, không lệch vì số lẻ
     if x < -da - .02 or x > 1.1: return p
     p = dict(p); hx, hy = huong
     if x < -2.5 * F:                                                              # lấy đà: co lại, ngả ngược hướng, nón tụt
@@ -72,23 +72,24 @@ def cu(p, t, t0, da=.24, manh=1.0, huong=(0.0, 1.0)):
     p['tay'] = tuple((a * (1 + .10 * e), c_ + 9 * e * hy) for a, c_ in p['tay']); return p
 def giat_minh(p, t, t0, manh=1.0):
     """GIẬT MÌNH kiểu hoạt hình: thụt xuống 3 khung (nhắm tịt) → bắn thẳng lên, tay xoè, nón bay khỏi đầu → lơ lửng run run → rớt xuống. Mặt đi kèm: mat_giat(t, t0, trước, sau)."""
-    x = t - t0
+    x = t - t0 + 1e-6
     if x < 0 or x > 1.3: return p
     p = dict(p); q = dict(p)
     if x < .10: k = ease(x / .07); p['sq'] *= 1 - .30 * k * manh; p['dy'] += 8 * k; p['ndy'] += 9 * k; p['tay'] = tuple((a * (1 - .35 * k), b + 6 * k) for a, b in p['tay']); return p
     y = x - .10; k = min(1, y / .06); lo = 1 - ease((y - .55) / .35); h = 46 * manh * math.sin(math.pi * min(1, y / .62)) ** .7 if y < .62 else 0; run = math.sin(t * 95) * (y < .6)
     p['sq'] *= 1 + (.24 * k * lo + .10 * _xo(y, 5, 8)) * manh; p['h'] += h; p['rot'] += .018 * run; p['ndy'] -= 34 * manh * math.sin(math.pi * min(1, y / .58)) ** .8 if y < .58 else -9 * abs(_xo(y - .58, 5, 9)); g = k * lo
     p['tay'] = tuple((lerp(a, sd * 56, g), lerp(b, -34 + 3 * run * sd, g)) for sd, (a, b) in zip((-1, 1), q['tay'])); p['chan'] = tuple((lerp(a, sd * 25, g), lerp(b, 7, g)) for sd, (a, b) in zip((-1, 1), q['chan'])); return p
-def mat_giat(t, t0, truoc='vui', sau='hoang'): return truoc if t < t0 else 'nham' if t < t0 + .10 else sau
+def mat_giat(t, t0, truoc='vui', sau='hoang'): x = t - t0 + 1e-6; return truoc if x < 0 else 'nham' if x < .10 else sau
 def no_va(c, x, y, r, t, mau=('#ffffff', '#ffe14d', '#ff8a2a'), n=13, seed=2, dai=.20):
     """Ngôi sao va chạm kiểu truyện tranh, nở hết cỡ ngay khung đầu rồi co lại trong `dai` giây. Vẽ TRƯỚC nhân vật (ló ra sau lưng) để không che mặt."""
-    if not 0 <= t < dai: return
+    if not -1e-6 <= t < dai: return
     import random
-    k = 1 - ease(t / dai) ** 2; rd = random.Random(seed + int(t * 30)); G = [(i * math.pi / n + rd.uniform(-.06, .06), rd.uniform(.86, 1.16)) for i in range(2 * n)]
+    c.save(); k = 1 - ease(max(0., t) / dai) ** 2; rd = random.Random(seed + int(t * 30)); G = [(i * math.pi / n + rd.uniform(-.06, .06), rd.uniform(.86, 1.16)) for i in range(2 * n)]
     for q, m in zip((1.0, .80, .52), (mau[2], mau[1], mau[0])):
         for i, (g, z) in enumerate(G): R = r * k * q * (z if i % 2 == 0 else .56 * z); (c.line_to if i else c.move_to)(x + R * math.cos(g), y + R * .92 * math.sin(g))
         c.close_path(); c.set_source_rgba(*rgb(m)); c.fill_preserve() if q == 1.0 else c.fill()
         if q == 1.0: c.set_source_rgba(*INK); c.set_line_width(9); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+    c.restore()
 def tron(p, q, k):
     """Hoà hai tư thế (k: 0 → p, 1 → q)."""
     f = lambda a, b: tuple(f(x, y) for x, y in zip(a, b)) if isinstance(a, tuple) else lerp(a, b, k)

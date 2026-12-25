@@ -583,10 +583,10 @@ _NGUYEN = {**dict.fromkeys('aăâ', 'a'), **dict.fromkeys('oô', 'o'), **dict.fr
 def _tieng(cau):
     """Tách câu thành từng tiếng: [(khẩu hình, độ mở, trọng số thời gian)]. Tiếng VIẾT HOA há to và ngân lâu hơn; dấu … là một quãng ngậm miệng."""
     import re, unicodedata
-    ra = []
+    ra = []; cau = unicodedata.normalize('NFC', cau).replace('...', '…')
     for w in re.findall(r'[^\W\d_]+|…', cau):
         if w == '…': ra.append(('m', .8, .7)); continue
-        g = ''.join(q for q in unicodedata.normalize('NFD', w.lower().replace('ươ', 'ơ')) if q not in '\u0300\u0301\u0303\u0309\u0323'); g = unicodedata.normalize('NFC', g); to = w.isupper() and len(w) > 1
+        g = ''.join(q for q in unicodedata.normalize('NFD', w.lower().replace('ươ', 'ơ')) if q not in '\u0300\u0301\u0303\u0309\u0323'); g = re.sub('^(q)u|^(g)i(?=[aăâeêoôơuư])', lambda m: m[1] or m[2], unicodedata.normalize('NFC', g)); to = w.isupper() and len(w) > 1
         v = [_NGUYEN[q] for q in g if q in _NGUYEN] or ['u']; k = 'a' if 'a' in v else v[-1] if len(v) > 1 and v[-1] == 'o' else v[0]; ra.append((k, 1.30 if to else .92, 1.5 if to else 1.0))
     return ra or [('m', .8, 1.0)]
 

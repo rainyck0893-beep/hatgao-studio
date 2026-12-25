@@ -19,9 +19,9 @@ def kep(x): return max(0.0, min(1.0, x))
 
 
 def xoai(q):
-    """Đường xoài: rơi nhanh dần tới chóp nón, nảy sang phải rồi lăn ra khỏi khung."""
+    """Đường xoài: rơi nhanh dần tới chóp nón, nảy sang phải rồi văng ra khỏi khung, không đè nón, không ngang mặt Nếp."""
     if q < T_CHAM: k = kep((q - T_ROI) / (T_CHAM - T_ROI)) ** 2; return GX - 60 + 60 * k, 330 + (CHOP - 330) * k, 2.2 * k
-    x = q - T_CHAM; return GX + 430 * x, min(GY - 20, DINH - 40 - 1250 * x + 2500 * x * x), 2.2 + 7 * x
+    x = q - T_CHAM; return GX + 640 * x, min(GY - 20, DINH - 40 - 2600 * x + 4200 * x * x), 2.2 + 9 * x
 
 
 def canh(T, chu=True):
@@ -51,7 +51,7 @@ def canh(T, chu=True):
 
 
 def phim(c0, t, dur):
-    if MOI and T_CHAM - .12 <= t < T_CHAM - .02: return CQ.nhoe_that(canh, t, n=8)      # nhoè thật 3 khung ngay trước cú chạm, khung chạm vẫn nét
+    if MOI and T_CHAM - .07 <= t < T_CHAM - .02: return CQ.nhoe_that(canh, t, n=8)      # nhoè thật 2 khung ngay trước cú chạm, sau khi đã vươn xong, khung chạm vẫn nét
     return canh(t)
 
 

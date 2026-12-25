@@ -5,19 +5,50 @@ Chạy: python3 tests/kiem_tra_nhanh.py
 - Vẽ 1 khung ở giữa mỗi cảnh của mọi tập (không render video) để bắt lỗi mã.
 - Tạo thử nhạc nền 5 giây và trộn hiệu ứng âm thanh.
 - In KẾT QUẢ: ĐẠT hoặc KHÔNG ĐẠT. Thoát mã 1 nếu có lỗi.
+Mỗi khối try/with/for ở lề trái là một MỤC, chạy trong tiến trình riêng (mục này không để lại trạng thái cho mục khác, và máy nhiều lõi chạy cùng lúc).
+Mục mới: thêm một khối try ở lề trái theo mẫu các mục cũ, tự import thứ mình dùng. Chỉ chạy vài mục: python3 tests/kiem_tra_nhanh.py --loc "cú cười" (chữ có trong khối mã).
 """
-import glob, importlib, os, sys, subprocess, tempfile, time, traceback
+import ast, glob, importlib, os, sys, subprocess, tempfile, time, traceback
+
+
+def _dieu_phoi():
+    """Tiến trình chính: chia mục cho từng tiến trình con rồi gom kết quả theo đúng thứ tự trong file."""
+    from concurrent.futures import ThreadPoolExecutor
+    t0 = time.time(); src = open(__file__, encoding='utf-8').read(); loc = sys.argv[sys.argv.index('--loc') + 1] if '--loc' in sys.argv else None; viec = []
+    tap = sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'skill', 'kenh-zza-shorts', 'engine', 'ep*.py')))
+    for i, n in enumerate(_muc(ast.parse(src))):
+        ma = ast.get_source_segment(src, n)
+        if loc and loc not in ma: continue
+        viec += [(i, t) for t in tap] if "'ep*.py'))):\n    ten =" in ma else [(i, '')]
+    if not viec: sys.exit(f'Không mục nào có chữ "{loc}"')
+
+    def mot(v):
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), '--muc', str(v[0]), v[1]], capture_output=True, text=True, env=dict(os.environ, OPENBLAS_NUM_THREADS='1', PYTHONIOENCODING='utf-8'))
+        dong = r.stdout.splitlines(); xong = dong and dong[-1].startswith('@@'); l = ast.literal_eval(dong.pop()[2:]) if xong else [f'mục {v[0]} {v[1]}: tiến trình dừng giữa chừng (mã {r.returncode}): {r.stderr[-300:]}']
+        return dong, r.stderr if l else '', l
+    loi = []
+    with ThreadPoolExecutor(os.cpu_count() or 2) as p:
+        for dong, err, l in p.map(mot, viec):
+            print('\n'.join(dong + ([err] if err else [])), flush=True); loi += l
+    print(f'Thời gian: {time.time() - t0:.1f} giây, {len(viec)} mục')
+    if loi: print('KẾT QUẢ: KHÔNG ĐẠT'); print('\n'.join(f' - {l}' for l in loi)); sys.exit(1)
+    print('KẾT QUẢ: ĐẠT' if not loc else 'CÁC MỤC ĐÃ LỌC: ĐẠT (muốn gộp phải chạy đủ, không --loc)'); sys.exit(0)
+
+
+def _muc(cay): return [n for n in cay.body if isinstance(n, (ast.Try, ast.With, ast.For))]
+
+
+if '--muc' not in sys.argv: _dieu_phoi()
+elif __name__ == '__main__':                                                     # tiến trình con: phần chung (import, hàm phụ) + đúng một mục
+    _cay = ast.parse(open(__file__, encoding='utf-8').read()); _chon = _muc(_cay)[int(sys.argv[2])]; _bo = set(map(id, _muc(_cay))) - {id(_chon)}
+    _cay.body = [n for n in _cay.body if id(n) not in _bo]; exec(compile(_cay, __file__, 'exec'), {'__name__': 'muc', '__file__': os.path.abspath(__file__)}); sys.exit(0)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE = os.path.join(ROOT, 'skill', 'kenh-zza-shorts', 'engine')
 sys.path.insert(0, ENGINE)
 
 loi = []
-t0 = time.time()
-try:
-    from core import frame
-except Exception:
-    print('Không nạp được core.py'); traceback.print_exc(); sys.exit(1)
+from core import frame
 
 import anh_sang as _AS, nang_cap as _NC
 _goc = (dict(_NC.HINH), _AS.MEP_LIEN, _NC.VIEN_MIENG)
@@ -30,6 +61,7 @@ def _tra_ve():
 
 for f in sorted(glob.glob(os.path.join(ENGINE, 'ep*.py'))):
     ten = os.path.splitext(os.path.basename(f))[0]
+    if sys.argv[3:] != [ten]: continue                                       # mỗi tập một tiến trình
     try:
         mod = importlib.import_module(ten)
         scenes = getattr(mod, 'SCENES')
@@ -215,7 +247,7 @@ except Exception as e:
 
 # Thư viện tập ngắn (ĐX07): 5 bối cảnh dựng được + cảnh mẫu viết ngắn vẽ được
 try:
-    import boi_canh as _BC
+    import boi_canh as _BC; from core import frame as _frame
     for _ten in ('cho_noi', 'bau_troi', 'ruong_lua', 'song', 'bien'):
         _f = _BC.lay(_ten).ve(1.0, **_BC.may(1.0, [(0, (540, 1200), (540, 1100), 1.0)]))
         assert _f.shape == (1920, 1080, 3), f'{_ten}: khung sai {_f.shape}'
@@ -406,7 +438,7 @@ except Exception as e:
 
 # Trend riêng của Hạt Gạo (24/12)
 try:
-    import trend_rieng as TR, nhac_nhay as NN, dieu_nhay as DN, ruong_muoi as RM_
+    import numpy as _np, trend_rieng as TR, nhac_nhay as NN, dieu_nhay as DN, nang_cap as NC, ruong_muoi as RM_
     NC.bat_hinh_moi(bat=False)
     try: TR.mat_tru_tui(0); raise AssertionError('chưa bật hình mới mà không báo')
     except RuntimeError: pass
@@ -551,6 +583,7 @@ try:
     try:
         assert NC.nhep('gian', 1.5, 1, 2, 'Nón TUI đâu?') == 'gian', 'chưa bật hình mới thì nhep phải trả lại đúng biểu cảm cũ'
         NC.bat_hinh_moi((.5, -.85)); assert NC.nhep('gian', .9, 1, 2, 'Nón TUI đâu?') == NC.nhep('gian', 2, 1, 2, 'Nón TUI đâu?') == 'gian', 'ngoài lúc nói phải trả lại biểu cảm cũ'
+        assert [k_ for k_, *_ in NC._tieng('Quê giờ... gì')] == ['e', 'u', 'm', 'e'] and NC._tieng('A\u0301')[0][0] == 'a' and NC._tieng('TUI')[0][1:] > NC._tieng('tui')[0][1:], 'qu, gi, ba chấm, dấu tách rời, chữ hoa há to và lâu hơn'
         assert [k_ for k_, *_ in NC._tieng('Nón TUI đâu mất rồi… hả?!')] == ['o', 'u', 'a', 'a', 'o', 'm', 'a'] and NC._tieng('?!')[0][0] == 'm', NC._tieng('Nón TUI đâu mất rồi… hả?!')
         for bc_ in list(NC.BC3):                                                    # mọi biểu cảm, kể cả đang chuyển dần, và câu không có chữ
             for x_ in (1.02, 1.3, 1.77, 1.99): m_ = NC._bc3(NC.nhep((bc_, 'vui', .2), x_, 1, 2, 'Ủa… TRỜI ơi!')); assert m_['mt'] == NC._bc3(bc_)['mt'] and all(np.isfinite(m_['mieng'])), bc_
@@ -562,12 +595,17 @@ try:
     for ham_ in (lambda t, m: DN.cu(p_, t, 2, manh=m), lambda t, m: DN.cu(p_, t, 2, manh=m, huong=(1, 0)), lambda t, m: DN.cu(p_, t, 2, manh=m, huong=(0, -1)), lambda t, m: DN.giat_minh(p_, t, 2, m)):
         assert ham_(1.5, 1) == p_ == ham_(3.4, 1) and repr(p_) == goc_, 'ngoài cú phải giữ nguyên tư thế, không sửa dáng gốc'
         for m_ in (.6, 1.6): d_ = [ham_(1.7 + i_ / 60, m_) for i_ in range(100)]; assert all(.3 < q_['sq'] < 1.8 for q_ in d_) and len({round(q_['sq'], 3) for q_ in d_}) > 20
+    a_, b_, c_ = (DN.cu(p_, t_, 2, huong=(1, 0)) for t_ in (1.85, 1.95, 2.0)); assert a_['dx'] < 0 > a_['rot'] and b_['dx'] > 0 < b_['rot'] and c_['dx'] > 0, 'vung phải: lấy đà sang trái rồi mới vươn sang phải'
+    assert DN.cu(p_, 1.85, 2, huong=(0, -1))['dy'] > 0 > DN.cu(p_, 1.85, 2)['dy'], 'bật lên thì thụt xuống trước, dậm thì nhón lên trước'
+    a_ = DN.giat_minh(p_, 2.35, 2); assert a_['h'] > 30 and a_['ndy'] < -20 and a_['tay'][0][1] < 0 and DN.giat_minh(p_, 2.07, 2)['sq'] < .8, 'giật mình: thụt trước, rồi rời đất, nón bay, tay giơ'
+    assert DN.cu(p_, 2 - 1e-9, 2)['sq'] < .8 and DN.mat_giat(2 - 1e-9, 2) == 'nham' and _ve(lambda c: DN.no_va(c, 540, 960, 300, -1e-9)).any(), 'sai số số lẻ không được làm trễ khung chạm'
     assert DN.cu(p_, 1.95, 2)['sq'] > 1.1 and DN.cu(p_, 2.0, 2)['sq'] < .8, 'vươn dài ngay trước, bẹp đúng khung chạm'
     assert [DN.mat_giat(t_, 2, 'vui', 'lo') for t_ in (1.9, 2.05, 2.2)] == ['vui', 'nham', 'lo']
     assert _ve(lambda c: DN.no_va(c, 540, 960, 300, 0)).any() and not _ve(lambda c: DN.no_va(c, 540, 960, 300, .2)).any() and not _ve(lambda c: DN.no_va(c, 540, 960, 300, -.01)).any()
     for cu_ in ((1.0,), (1.0, (1.5, .13)), (1.0, 1.2, (1.4, .14)), (1.0, 1.1), ((2.0, .1), 1.0)):    # khựng rồi chạy bù: thời gian diễn không lùi, không vượt giờ thật, bù xong thì khớp lại
         d_ = [CQ.khung_hinh(i_ / 30, cu_) for i_ in range(90)]; assert all(b_ >= a_ - 1e-9 for a_, b_ in zip(d_, d_[1:])) and all(q_ <= i_ / 30 + 1e-9 for i_, q_ in enumerate(d_)) and d_[-1] == 89 / 30 and d_[20] == 20 / 30, cu_
         for t_ in [x_ if isinstance(x_, float) else x_[0] for x_ in cu_]: assert abs(CQ.khung_hinh(t_, cu_) - t_) < 1e-9, f'khung chạm {t_} phải hiện đúng lúc: {cu_}'
+    assert [round(CQ.khung_hinh(1 + i_ / 30, (1.0,)), 6) for i_ in range(4)] == [1, 1, 1, 1] and CQ.khung_hinh(1.2, ([1.0, .1],)) == CQ.khung_hinh(1.2, ((1.0, .1),)), 'khựng phải giữ đúng dáng chạm'
     dem_ = []; anh_ = lambda t: (dem_.append(t), np.full((8, 8, 3), int(100 + 100 * t), np.uint8))[1]
     assert CQ.nhoe_that(anh_, .5, khi=[(.6, .7)])[0, 0, 0] == 150 and dem_ == [.5]; dem_.clear(); x_ = CQ.nhoe_that(anh_, .65, khi=[(.6, .7)], n=8); assert len(dem_) == 8 and dem_[-1] == .65 and x_.dtype == np.uint8 and 160 <= x_[0, 0, 0] <= 165
     print('  OK  bộ cú cười: nhép miệng 13 biểu cảm, cú dứt khoát 3 hướng, giật mình, sao va chạm, khựng khung chạm không lệch giờ, nhoè thật')
@@ -587,10 +625,4 @@ except (OSError, subprocess.CalledProcessError):
 except AssertionError as e:
     loi.append(str(e)); print(f'  LỖI {e}')
 
-print(f'Thời gian: {time.time() - t0:.1f} giây')
-if loi:
-    print('KẾT QUẢ: KHÔNG ĐẠT')
-    for l in loi:
-        print(' -', l)
-    sys.exit(1)
-print('KẾT QUẢ: ĐẠT')
+print('@@' + repr(loi))
