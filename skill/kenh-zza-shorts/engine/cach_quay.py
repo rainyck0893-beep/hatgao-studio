@@ -397,6 +397,29 @@ def doi_toc(t, moc, mem=.05):
     f = lambda q: float(np.interp(q, [a for a, _ in moc], [b for _, b in moc])); return sum(f(t + mem * (i - 2) / 2) for i in range(5)) / 5 if mem > 0 and moc[0][0] + mem < t < moc[-1][0] - mem else f(t)
 
 
+def khung_hinh(t, cu, giu=.10, bu=.28):
+    """KHỰNG KHUNG (Lớp 25/12): đúng khung chạm thì hình đứng lại `giu` giây rồi chạy bù cho kịp trong `bu` giây, nên tiếng và nhạc không lệch.
+        q = CQ.khung_hinh(T, (1.60, (2.0, .13)))       # q là giây DIỄN: đưa vào tư thế, vật bay, bụi. Máy rung, chữ và nhạc vẫn theo T.
+    cu: các giây va chạm, mỗi cái là số hoặc (giây, giữ). Cú nhỏ 0,06, cú lớn 0,10–0,14. Hai cú gần nhau thì cú trước tự rút ngắn đoạn chạy bù cho kịp cú sau."""
+    M = sorted(a if isinstance(a, tuple) else (a, giu) for a in cu)
+    for i, (t0, g) in enumerate(M):
+        x = t - t0 - 1 / FPS                                                     # khung chạm hiện trọn rồi mới khựng
+        if i + 1 < len(M): g = min(g, max(0., (M[i + 1][0] - t0) * .4)); bu_ = min(bu, max(2 / FPS, M[i + 1][0] - t0 - g - 2 / FPS), max(0., M[i + 1][0] - t0 - g - 1 / FPS))      # sát nhau dưới 0,16 giây vẫn kịp khung chạm sau
+        else: bu_ = bu
+        if 0 <= x < g + bu_: return t0 + 1 / FPS + (0.0 if x < g else (g + bu_) * ((x - g) / bu_))
+    return t
+
+
+def nhoe_that(ham, t, khi=None, n=5, man=.55):
+    """NHOÈ THẬT (Lớp 25/12): vẽ n lần trong một khung rồi trộn theo ánh sáng, nên tay vung, lưỡi phóng, nhân vật xoay đều có vệt mềm, khác `nhoe` chỉ nhoè theo máy quay.
+        img = CQ.nhoe_that(lambda q: canh(q), t, khi=[(1.5, 1.8), (2.0, 2.2)])
+    ham(giây) → ảnh BGR chưa có chữ (chữ vẽ sau). khi: các khoảng giây có chuyển động nhanh; ngoài khoảng đó chỉ vẽ một lần. Tốn n lần giờ vẽ nên khoanh khoảng cho gọn. Đừng để khung chạm nằm trong khoảng: khung chạm phải nét."""
+    if khi is not None and not any(a <= t < b for a, b in khi): return ham(t)
+    o = None
+    for i in range(n): a = ham(t + (i / (n - 1) - 1) * man / FPS).astype(np.float32) ** 2; o = a if o is None else o + a
+    return np.sqrt(o / n).astype(np.uint8)
+
+
 def nac(t, moi_giay=8):
     """Giật nấc: giữ nguyên dáng, mỗi giây đổi `moi_giay` lần (8 ở 120 BPM là nửa phách một dáng nếu đặt 4)."""
     return math.floor(t * moi_giay + 1e-6) / moi_giay
