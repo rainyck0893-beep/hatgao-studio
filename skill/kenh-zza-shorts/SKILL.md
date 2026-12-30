@@ -35,6 +35,8 @@ Anh điều chỉnh gì thì thêm ngay một dòng vào "Yêu cầu của anh M
 - **Hai video mỗi ngày:** ca làm sáng 5:30, ca chiều 17:40. Mô hình làm video theo STT 6 trong "Yêu cầu của anh Minh".
 - **Tiếng Việt là chính, phụ đề tiếng Anh nhỏ** từ Tập 10.
 
+Các con số và cách làm cụ thể ở những mục sau là đội đặt ra từ lời anh. Anh góp ý thì theo lời anh.
+
 ## 2. Kịch bản
 
 **Định vị:** hoạt hình dễ thương mang chất Việt (miền Tây, đồng quê, món ăn, phong tục). Nhân vật chính là Hạt Gạo đội nón lá.
@@ -77,7 +79,7 @@ Anh điều chỉnh gì thì thêm ngay một dòng vào "Yêu cầu của anh M
 - Mỗi tập soạn một bài mới: vui, nhịp rõ, có một câu nhạc dễ nhớ, đi theo truyện, giữ chất Hạt Gạo. Bài anh khen: Tiệc âm nhạc (Trâu nhảy), Tập 13 bản 3, Tập 15, Chuông Trâu (Tập 16), Tập 20 dọn nhà, Tập 21.
 - Hướng anh thích: bass trầm, nhạc cụ quê ấm như mộc cầm, sáo, dây gảy. Tránh kèn chói, giọng hát tổng hợp lặp lại, trống đảo phách làm lạc nhịp bước chân.
 - Chỉ mượn giai điệu đã hết bản quyền.
-- Đo trước khi gửi: độ rõ nhịp từ 0,55 trở lên, độ chói không quá 8%, độ to khoảng -14 LUFS, cú va lớn nổi hơn nhạc trên loa điện thoại (mục 3k). Số đo đạt chưa có nghĩa là nhạc hay. Đội không nghe được bằng tai, nên nói thật và nhờ anh nghe.
+- Đo trước khi gửi: độ rõ nhịp từ 0,55 trở lên, độ chói không quá 8%, độ to khoảng -14 LUFS, cú va lớn nổi hơn nhạc trên loa điện thoại (mục 3k). Độ rõ nhịp đo bằng `do_nhac.py` (trong `/mnt/project-files/hatgao/ma/tap16/ban2/`); độ chói là phần năng lượng ở dải 1.500–3.000 Hz, đo bằng `kho_nghe.py` (trong `/mnt/project-files/hatgao/ma/tet_tay_2027/tap22_vuon/`). Số đo đạt chưa có nghĩa là nhạc hay. Đội không nghe được bằng tai, nên nói thật và nhờ anh nghe.
 - **Giọng:** dùng câu anh Minh tự thu, đổi thành giọng riêng cho từng bạn. Hạt Gạo dùng giọng em bé Mức 1 (khoảng 320 Hz). Không dùng giọng máy. Khi có lời thì nhạc tự nhỏ khoảng 10 dB, miệng há theo câu.
 
 ## 5. Nhân vật (giữ nhất quán)
@@ -89,7 +91,7 @@ Anh điều chỉnh gì thì thêm ngay một dòng vào "Yêu cầu của anh M
 - Bạn mới vẽ cùng phong cách, mỗi bạn một phụ kiện nhận diện, rồi giữ nguyên cho các tập sau.
 - Không dùng nhân vật, linh vật, logo có bản quyền, người nổi tiếng hay nhạc của người khác.
 
-Hàm vẽ từng bạn: mục 3a (bản đầu), 3g và 3m (bản mới hơn).
+Hàm vẽ từng bạn trong kho: mục 3a (bản đầu), 3g và 3m (bản mới hơn), Chú Trâu ở 3d, Hạt Muối ở 3i.
 
 ## 6. Quy trình làm một tập
 
@@ -116,6 +118,8 @@ Một người chấm độc lập, tối đa hai vòng, vòng hai chỉ chấm 
 - Đối chiếu từng dòng "Đang áp dụng" trong "Yêu cầu của anh Minh". Dòng nào chưa đạt thì nói thật với anh.
 - Chấm thang 80 và ghi điểm vào "Nhật ký tập".
 
+Công cụ kiểm tự động (mục 3b) đo giùm độ to, khoảng lặng, đoạn đứng hình trên file phim. Nó hỗ trợ người chấm chứ không thay.
+
 ## 8. Gửi anh và đăng
 
 - Gửi đủ: file phim, ảnh bìa, tiêu đề, mô tả, hashtag tách riêng để dễ chép, giờ nên đăng.
@@ -137,7 +141,7 @@ Một người chấm độc lập, tối đa hai vòng, vòng hai chỉ chấm 
 ## 10. Công cụ ở đâu
 
 - **Trong kho này:** `engine/` là bộ công cụ tới tối 25/12, kèm mã các tập đã đăng tới Tập 13 (không có Tập 3 và 4). Cách gọi từng công cụ ở mục 3a tới 3r.
-- **Từ Tập 14, mã từng tập nằm ngoài kho,** trong thư mục dự án `/mnt/project-files/hatgao/ma/`. Từ Tập 16 dựng bằng bộ máy vẽ mới hơn bản trong kho: đọc `CACH_DUNG.md` của tập gần nhất ở đó để biết lấy gói nào và lệnh nháp, lệnh vẽ thật.
+- **Từ Tập 14, mã từng tập nằm ngoài kho,** trong thư mục dự án `/mnt/project-files/hatgao/ma/`. Từ Tập 16 dựng bằng bộ máy vẽ mới hơn bản trong kho: đọc `CACH_DUNG.md` của tập gần nhất ở đó để biết lấy gói nào và lệnh nháp, lệnh vẽ thật (Tập 21 trở đi nằm trong `ma/tet_tay_2027/` và `ma/trau_oi_day_di/`). Câu "lịch làm video lấy bộ công cụ từ `main`" trong `README.md` và `CLAUDE.md` là cách làm trước Tập 16.
 - **Hai bộ mới cũng chưa lên kho:** bộ hình 2 (`/mnt/project-files/hatgao/cong_cu_25-12/hinh_anh/DOC_TRUOC.md`, dùng cho mọi tập mới từ Tập 23) và bộ góc quay (`/mnt/project-files/hatgao/cong_cu_25-12/goc_quay_dung_canh/DOC_TRUOC.md`, dùng từ Tập 25).
 - **Không thấy `/mnt/project-files`** (như lần chạy theo lịch) thì đừng dựng tập mới bằng bộ cũ trong kho: nói rõ là thiếu bộ công cụ mới và để phiên có thư mục đó làm.
 - **Làm công cụ mới, đưa công cụ lên kho:** đang nghỉ theo lời anh từ 25/12. Anh nhắn làm tiếp thì mới làm, mỗi lần một việc.
@@ -161,16 +165,17 @@ Vài chữ hay gặp: **Cổng 2** là lúc duyệt khung tranh hoặc bản nh�
 ## 3a. Lệnh cơ bản và hàm vẽ nhân vật bản đầu – `engine/make.py`, `core.py`, `fx.py`, `sfx.py`
 
 1. **Cài:** `pip install cairocffi opencv-python-headless scipy --break-system-packages`. Chép thư mục `engine/` vào thư mục làm việc.
-2. **File tập** `epNN_<ten>.py` đặt trong thư mục engine: `from core import *`, `from fx import *`; mỗi cảnh là hàm `scene(c, t, dur)`; nền tĩnh vẽ một lần bằng `make_bg()`; cuối file khai báo `SCENES = [(scene1, giây), ...]`, `MOOD = 'vui'`, `SFX = [(giây, 'tên'), ...]`.
+2. **File tập** `epNN_<ten>.py` đặt trong thư mục engine: `from core import *`, `from fx import *`; mỗi cảnh là hàm `scene(c, t, dur)`; nền tĩnh vẽ một lần bằng `make_bg()`; cuối file khai báo `SCENES = [(scene1, giây), ...]`, `MOOD = 'vui'`, `SFX = [(giây, 'tên'), ...]`. Chữ và chuyển cảnh kiểu cũ: `caption()`, `title_text()`, `dip()` trong `core.py`.
 3. **Xem khung trước:** vẽ một khung giữa mỗi cảnh bằng `frame(fn, t, d)`, ghép thành một ảnh rồi xem.
 4. **Vẽ:** `python3 make.py epNN_<ten> /home/claude/out/HatGao_TapNN.mp4 --seed NN`. Nhiều tiến trình thì dùng `render_song_song.py` (mục 3g).
 5. **Kiểm tự động:** mục 3b.
 
-- **Hiệu ứng** (`fx.py`): `Cam`, `punch`, `shake_at` (máy quay), `pop_text` (chữ bật, viền nâu đậm `#6b3410`), `caption_pop` (hộp chữ nảy, ngắt dòng bằng `\n`), `confetti`, `speed_lines`, `trail`, `dust`, `zzz`, `sweat`, `back`, `elastic`.
+- **Hiệu ứng** (`fx.py`): `Cam`, `punch`, `shake_at` (máy quay), `pop_text` (chữ bật, viền nâu đậm `#6b3410`), `caption_pop` (hộp chữ nảy, ngắt dòng bằng `\n`), `confetti`, `speed_lines`, `trail`, `dust`, `zzz`, `sweat`, `back`, `elastic`, `hop` và `squash_from_hop` (nhảy tưng có bẹp, giãn).
 - **Tiếng có sẵn** (`sfx.py`): pop, boing, whoosh, click, crack, plink, clink, ding, fanfare, sizzle, snore, slide, thud, cheer.
 - **Hạt Gạo** `grain()` trong `core.py`: `eyes` (1 mở, 0.1 ngủ, -1 cười híp), `smile` (>0.8 là há miệng cười), `mouth='o'|'wide'|'yawn'|'wavy'`, `brows`, `star=True`, `wave`, `arm_up`, `legs_sit`, `look`, `squash`, `rot`.
 - **Hạt Nếp** `nep()` trong `ep01_hatnep.py`. Cùng file: `strands()` (sợi nếp kéo giãn), `banh_tet()`, `heart()`, `qmark()`, `drop()`, nền bếp `kitchen_bg`.
 - **Hạt Cà Phê** `caphe()` trong `ep02_caphe.py`: `stage='cherry'` là quả chín đỏ, `stage='bean'` là hạt với `roast` từ 0 (xanh nhạt) đến 1 (nâu rang), `shades=True` đeo kính râm. Cùng file: `gui()` (gùi Tây Nguyên), `phin()`, `glass_back()`, `sun_face()`, `leaf()`, `bean_small()`, nền `hill_bg`, `yard_bg`, `roast_bg`, `cafe_bg`.
+- **Đồ vẽ Tập 0** trong `ep01_hatgao_phieuluu.py` (cũng là file tập mẫu đơn giản nhất): `draw_bowl`, `draw_bowl_front`, `draw_rice_heap`, `draw_girl`, `draw_hands`, `steam`, `boat`, `basket_back`, `basket_front`, nền `s1_land`. Viền nhân vật màu nâu `#6e5238`.
 
 ## 3b. Kiểm duyệt tự động (ĐX04) – `engine/kiem_duyet_tu_dong.py`
 
@@ -247,7 +252,7 @@ Chạy ở **Cổng 2**, mất dưới 1 giây, không cần render: `cd engine 
 
 ## 3c. Ánh sáng, chiều sâu và nền chi tiết (ĐX08) – `engine/anh_sang.py`, `engine/nen_chi_tiet.py`
 
-> **Nay làm khác (30/12):** đây là bộ vẽ nền của các tập tới Tập 13. Tập mới dựng theo mục 10.
+> **Nay làm khác (30/12):** đây là bộ vẽ nền của các tập tới Tập 15. Tập mới dựng theo mục 10.
 
 Dùng cho MỌI tập mới. Cảnh không còn là một tờ giấy phẳng: dựng thành nhiều lớp theo độ sâu, có trời mây, nắng, sương xa, nước phản chiếu, bóng đổ, viền nắng trên nhân vật và máy quay 2.5D. **Mẫu đầy đủ, chạy được:** `thu_nghiem/DX08/canh_mau_chonoi.py` (chợ nổi 5 giây). Đọc file mẫu trước khi viết tập.
 
